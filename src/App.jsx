@@ -67,7 +67,7 @@ const hashOf = s => s.screen === 'app' ? `#/${s.pid}/${s.day}/${s.tab}` : s.scre
 const keys = s => { const k = s.pid === 'custom' ? 'custom' : s.pid; return [k, k + '|' + s.day]; };
 export function viewOf(R) {
   const [pk, dk] = keys(R);
-  return { ...R, done: R.doneBy[dk] || {}, flags: R.flagsBy[dk] || [], questions: R.qBy[pk] || [], adj: R.adjBy[dk] || null };
+  return { ...R, done: R.doneBy[dk] || {}, flags: R.flagsBy[dk] || [], questions: R.qBy[pk] || [], adj: R.adjBy[dk] || null, ex: R.adjBy[dk] || null };
 }
 export function applyPatch(s, patch) {
   const p = { ...patch }, [k, d] = keys({ ...s, ...('pid' in p ? { pid: p.pid } : {}), ...('day' in p ? { day: p.day } : {}) });
@@ -75,6 +75,7 @@ export function applyPatch(s, patch) {
   if ('flags' in p) { p.flagsBy = { ...s.flagsBy, [d]: p.flags }; delete p.flags; }
   if ('questions' in p) { p.qBy = { ...s.qBy, [k]: p.questions }; delete p.questions; }
   if ('adj' in p) { p.adjBy = { ...s.adjBy, [d]: p.adj }; delete p.adj; }
+  delete p.ex; /* what was heard is the day's adjustment record; it is never global */
   return { ...s, ...p };
 }
 export { INIT };

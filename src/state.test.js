@@ -21,6 +21,11 @@ describe('state scoping and safety', () => {
     expect(viewOf(s).adj.itch).toBe(true);
     expect(viewOf({ ...s, day: 11 }).adj).toBeNull();
   });
+  it('what a check-in heard belongs to its own day', () => {
+    let s = applyPatch({ ...INIT, pid: 'maya', day: 14 }, { ex: { itch: true }, adj: { itch: true } });
+    expect(viewOf(s).ex.itch).toBe(true);
+    expect(viewOf({ ...s, day: 10 }).ex).toBeNull();
+  });
   it('bad stored state falls back to safe values', () => {
     const o = sanitize({ ...INIT, pid: 'hacker', day: 99, tab: 'admin', screen: 'x', doneBy: [] });
     expect(o).toMatchObject({ pid: 'maya', day: 14, tab: 'today', screen: 'start', doneBy: {} });
