@@ -91,6 +91,14 @@ class Boundary extends React.Component {
 export default function App() {
   const [R, setS] = useState(load);
   const [msg, setMsg] = useState('');
+  const [compact, setCompact] = useState(false);
+  /* Header shrinks once the person scrolls: window on phones, the device frame on wide screens. */
+  useEffect(() => {
+    const a = document.querySelector('.device .app');
+    const on = () => setCompact((a && a.scrollHeight > a.clientHeight ? a.scrollTop : window.scrollY) > 80);
+    window.addEventListener('scroll', on, { passive: true }); a && a.addEventListener('scroll', on, { passive: true });
+    return () => { window.removeEventListener('scroll', on); a && a.removeEventListener('scroll', on); };
+  }, []);
   /* Routine ticks, red flags and check-in adjustments belong to one person on one day; questions to one person.
      Views read and write plain done / flags / questions / adj; these are mapped to the scoped stores here. */
   const S = useMemo(() => viewOf(R), [R]);
@@ -164,7 +172,7 @@ export default function App() {
       <p className="fine">Prototype for L'Oréal Brandstorm 2027. Seeded demo data, no clinical claims. Education and support only, never a medical assessment.</p>
     </aside>
     <div className="device">
-    <div className="app" data-screen={S.screen}>
+    <div className="app" data-screen={S.screen} data-compact={compact ? '' : undefined}>
       {inApp && (
         <header className="top">
           <div className="brand"><b>REBOUND</b><span className="demo">Demo model · seeded data</span></div>
@@ -174,12 +182,12 @@ export default function App() {
           <div className="phases" aria-label="Recovery phases">{PHASES.map(p => { const on = day >= p.from && day <= p.to; return <span key={p.k} className={'ph ' + (on ? 'on' : '')} style={on ? { background: p.c } : undefined}>{p.k}</span>; })}</div>
           <label className="scrub" htmlFor="scrub">Demo day <input type="range" id="scrub" min="1" max="14" step="1" value={day} onChange={e => up({ day: +e.target.value, ex: null })} /><output htmlFor="scrub">D{day} · {fmt(day)}</output></label>
         </header>)}
-      <main><Boundary key={S.screen + S.tab} onReset={resetDemo}>{body}</Boundary></main>
+      <main><Boundary key={S.screen + S.tab} onReset={resetDemo}><div className="view" key={S.screen + S.tab + S.pid}>{body}</div></Boundary></main>
       {inApp && (
         <nav className="tabs" aria-label="Sections">
           {NAV.map(([k, t, d]) => (<button key={k} aria-current={nav === k ? 'page' : undefined} onClick={() => go(k)}><svg viewBox="0 0 24 24"><path d={d} /></svg>{t}</button>))}
         </nav>)}
-      {msg && <div className="toast" role="status">{msg}</div>}
+      {msg && <div className="toast" role="status" key={msg}><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style={{ verticalAlign: -3, marginRight: 6 }}><path className="tick" d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#5FD0DC" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>{msg}</div>}
     </div>
     </div>
     </div>

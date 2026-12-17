@@ -10,6 +10,19 @@ export default function Chart({ c, m, day, extra = [], hint }) {
   const X = d => pl + (d / XMAX) * (W - pl - pr);
   const Y = v => pt + (1 - clamp(v, 0, YMAX) / YMAX) * (H - pt - pb);
   const path = pts => pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('');
+  /* Smooth line through the daily points (Catmull-Rom to cubic Bezier, tension kept low so it never overshoots much). */
+  const smooth = pts => {
+    const q = pts.map(p => [X(p[0]), Y(p[1])]);
+    if (q.length < 3) return path(pts);
+    let d = `M${q[0][0].toFixed(1)} ${q[0][1].toFixed(1)}`;
+    for (let i = 0; i < q.length - 1; i++) {
+      const p0 = q[i - 1] || q[i], p1 = q[i], p2 = q[i + 1], p3 = q[i + 2] || p2, t = 0.18;
+      const c1 = [p1[0] + (p2[0] - p0[0]) * t, p1[1] + (p2[1] - p0[1]) * t], c2 = [p2[0] - (p3[0] - p1[0]) * t, p2[1] - (p3[1] - p1[1]) * t];
+      d += `C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+    }
+    return d;
+  };
+  const gid = 'g' + m;
   const up = [], lo = [], ex = [], ac = [], pp = [];
   for (let d = 0; d <= XMAX; d++) { const e = E(m, d); up.push([d, e + band(e)]); lo.push([d, Math.max(0, e - band(e))]); ex.push([d, e]); }
   for (let d = 0; d <= day; d++) ac.push([d, A(m, d)]);
@@ -34,7 +47,8 @@ export default function Chart({ c, m, day, extra = [], hint }) {
   };
   return (
     <>
-      <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${M[m].label} over recovery days: your curve, expected curve and usual band`} onPointerMove={onMove} onPointerDown={onMove}>
+      <svg key={day + m} className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${M[m].label} over recovery days: your curve, expected curve and usual band`} onPointerMove={onMove} onPointerDown={onMove}>
+        <defs><linearGradient id={gid} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0A6B78" stopOpacity=".28" /><stop offset="1" stopColor="#0A6B78" stopOpacity="0" /></linearGradient></defs>
         {PHASES.filter(p => p.from < XMAX).map(p => {
           const b = Math.min(p.to + 1, XMAX), on = day >= p.from && day <= p.to;
           return (<g key={p.k}><rect x={X(p.from)} y="6" width={X(b) - X(p.from) - 1} height="14" rx="3" fill={p.c} opacity={on ? 0.95 : 0.28} /><text x={X(p.from) + 4} y="16" fontSize="9" fontWeight="700" fill="#fff">{X(b) - X(p.from) > 34 ? p.k : ''}</text></g>);
@@ -51,8 +65,10 @@ export default function Chart({ c, m, day, extra = [], hint }) {
           return <path key={x.k} d={path(q)} fill="none" stroke={x.c} strokeWidth="2.4" strokeDasharray={x.dash ? '6 3' : undefined} />;
         })}
         <line x1={X(day)} x2={X(day)} y1="22" y2={H - pb} stroke="#0E1B2B" strokeOpacity=".35" />
-        <path className="draw" pathLength="1" d={path(ac)} fill="none" stroke="var(--me)" strokeWidth="2.6" strokeLinejoin="round" />
-        {ac.map(p => <circle key={p[0]} cx={X(p[0])} cy={Y(p[1])} r="2" fill="#fff" stroke="var(--me)" strokeWidth="1.4" />)}
+        <path className="area" d={smooth(ac) + `L${X(day).toFixed(1)} ${Y(0).toFixed(1)}L${X(0).toFixed(1)} ${Y(0).toFixed(1)}Z`} fill={`url(#${gid})`} />
+        <path className="draw" pathLength="1" d={smooth(ac)} fill="none" stroke="var(--me)" strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round" />
+        {ac.map((p, i) => <circle key={p[0]} className="dotin" style={{ animationDelay: (0.15 + (i / Math.max(1, ac.length)) * 1.1).toFixed(2) + 's' }} cx={X(p[0])} cy={Y(p[1])} r="2" fill="#fff" stroke="var(--me)" strokeWidth="1.4" />)}
+        <circle className="halo" cx={X(last[0])} cy={Y(last[1])} r="5.5" fill="var(--me)" />
         <circle className="pulse" cx={X(last[0])} cy={Y(last[1])} r="5.5" fill="var(--me)" stroke="#fff" strokeWidth="2" />
         <text x={X(day) + 7} y={Y(last[1]) - 9} fontSize="10" fontWeight="700" fill="#0E1B2B">Today</text>
         {hov !== null && <line x1={X(hov)} x2={X(hov)} y1="22" y2={H - pb} stroke="#0E1B2B" strokeWidth="1" pointerEvents="none" />}
