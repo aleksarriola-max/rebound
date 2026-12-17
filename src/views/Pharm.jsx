@@ -24,6 +24,7 @@ export default function Pharm({ c, S, up, exit }) {
         <div className="list">
           <div className="row"><div className="t"><b>Clinician says</b><span>{P.clinic[0].replace(' (review)', '')}</span></div></div>
           {show.checkins && <div className="row"><div className="t"><b>Trend</b><span>{d === 'reversing' ? 'Changed direction today · suggest the clinic call' : d === 'settling' ? 'Settling vs yesterday' : 'Flat vs yesterday'}</span></div></div>}
+          {!show.checkins && <div className="row"><div className="t"><b>Trend</b><span>Hidden by the owner's privacy setting</span></div></div>}
           {show.shelf ? <div className="row"><div className="t"><b>Paused now</b><span>{SHELF.filter(x => !x.ask && x.from > day).map(x => x.cls.split(' (')[0]).join(', ') || 'none'}</span></div></div> : <div className="row"><div className="t"><b>Shelf</b><span>Hidden by the owner's privacy setting</span></div></div>}
           {sc && sc.exp && <div className="row"><div className="t"><b>Shared until</b><span>{new Date(sc.exp).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span></div></div>}
         </div></section>
