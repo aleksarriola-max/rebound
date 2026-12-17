@@ -93,3 +93,15 @@ export const PROCS=['Fractional laser','Chemical peel','Microneedling','Injectab
 export const SENS=['Fragrance','Retinoid irritation','Sun sensitivity','Adhesives','None that I know'];
 export const SAMPLE="It itches a little, I slept badly, and I got sun yesterday on the walk to work.";
 export const OSAMPLE="No retinoids until day 28. No acids or benzoyl peroxide until day 21. SPF 50 every morning.";
+
+/* Catalogue for "Check before you buy". k = the shelf rule class it follows. Demo list, L'Oréal Dermatological Beauty brands. */
+export const CATALOG=[
+ ['Toleriane Hydrating Gentle Cleanser','La Roche-Posay','cl'],['Hydrating Facial Cleanser','CeraVe','cl'],
+ ['SA Smoothing Cleanser (salicylic acid)','CeraVe','bha'],['Effaclar Medicated Gel Cleanser (salicylic acid)','La Roche-Posay','bha'],
+ ['Hydrating B5 Gel','SkinCeuticals','ha'],['Minéral 89 Probiotic Fractions','Vichy','ha'],
+ ['Toleriane Double Repair Moisturizer','La Roche-Posay','mo'],['Moisturizing Cream','CeraVe','mo'],['Healing Ointment','CeraVe','cica'],['Cicaplast Baume B5+','La Roche-Posay','cica'],
+ ['Pure Vitamin C10 Serum','La Roche-Posay','vc'],['Skin Renewing Vitamin C Serum','CeraVe','vc'],['C E Ferulic','SkinCeuticals','vc'],
+ ['Resurfacing Retinol Serum','CeraVe','ret'],['Retinol 0.3','SkinCeuticals','ret'],['LiftActiv Retinol Specialist Serum','Vichy','ret'],['Retinol B3 Serum','La Roche-Posay','ret'],
+ ['Glycolic 10 Renew Overnight','SkinCeuticals','aha'],['Effaclar Duo (benzoyl peroxide 5.5%)','La Roche-Posay','bpo'],['Acne Foaming Cream Cleanser (benzoyl peroxide 4%)','CeraVe','bpo'],
+ ['Anthelios UVMune 400 Invisible Fluid SPF 50','La Roche-Posay','spf'],['Hydrating Mineral Sunscreen SPF 30','CeraVe','spf'],['Capital Soleil UV-Age Daily SPF 50','Vichy','spf'],['Physical Fusion UV Defense SPF 50','SkinCeuticals','spf']
+];

@@ -1,12 +1,24 @@
-import React from 'react';
-import { INTER } from '../data.js';
+import React, { useState } from 'react';
+import { INTER, CATALOG, SHELF_T } from '../data.js';
 
 export default function Shelf({ c, S }) {
   const { SHELF, statusOf } = c, day = S.day;
   const have = id => SHELF.some(p => p.id === id);
+  const [q, setQ] = useState('');
+  const pi = c.P.id === 'jordan' || (S.pid === 'custom' && S.custom && S.custom.base === 'jordan') ? 1 : 0;
+  const rule = k => SHELF.find(p => p.id === k) || (t => t && { ...t, from: t.f[pi], src: t.s[pi] })(SHELF_T.find(t => t.id === k));
+  const hits = q.trim().length < 2 ? [] : CATALOG.filter(([n, b]) => (n + ' ' + b).toLowerCase().includes(q.trim().toLowerCase())).slice(0, 6);
   return (
     <>
       <section className="card"><p className="eyebrow">My shelf · {SHELF.length} products</p><h2>Use, pause or ask</h2><p className="sub">Ingredient classes were read from the labels. Confirm each read before relying on it. Day {day} plan.</p></section>
+      <section className="card"><h2>Check before you buy</h2><p className="sub">Type a product. REBOUND checks its ingredient class against your clinician's dates and the rules.</p>
+        <input type="search" aria-label="Search a product" placeholder="Try retinol, vitamin C, Effaclar…" value={q} onChange={e => setQ(e.target.value)} />
+        {hits.length > 0 && <div className="list" style={{ marginTop: 6 }}>{hits.map(([n, b, k]) => {
+          const r = rule(k), st = r ? statusOf(r, day) : { k: 'ask', t: 'Ask clinician' };
+          return (<div className="row" key={n}><div className="t"><b>{n}</b><span>{b} · {r ? r.cls : 'Unknown class'}{r && st.k === 'wait' ? ` · ${r.src === 'c' ? 'clinician' : 'rule'} date, ${c.fmt(r.from)}` : ''}</span></div><span className={'pill ' + st.k}>{st.t}</span></div>);
+        })}</div>}
+        {q.trim().length >= 2 && !hits.length && <p className="sub" style={{ marginTop: 8 }}>Not in this demo catalogue. Ask your clinic or pharmacist, and check the label for retinoids, acids or benzoyl peroxide.</p>}
+      </section>
       {[['go', 'Use'], ['wait', 'Pause'], ['ask', 'Ask clinician']].map(([k, t]) => {
         const items = SHELF.filter(p => statusOf(p, day).k === k); if (!items.length) return null;
         return (<section className="card" key={k}><h2>{t} · {items.length}</h2><div className="list">{items.map(p => {
