@@ -1,3 +1,5 @@
+import QRCode from 'qrcode';
+import { makeCode, shareUrl } from '../passcode.js';
 import React from 'react';
 import { PATIENTS, LEARN } from '../data.js';
 
@@ -59,15 +61,21 @@ function qrCells(seed) {
   return out;
 }
 
+function QR({ text }) {
+  const [svg, setSvg] = React.useState('');
+  React.useEffect(() => { let on = true; QRCode.toString(text, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#0E1B2B', light: '#FFFFFF' } }).then(x => on && setSvg(x)); return () => { on = false; }; }, [text]);
+  return <div className="qrreal" role="img" aria-label="Scannable passport QR code" dangerouslySetInnerHTML={{ __html: svg }} />;
+}
 export function Passport({ c, S, up, go, copyLink, copy }) {
   const { P, SHELF, phaseOf, fmt, dir } = c, day = S.day, id = 'RBD-' + P.name.toUpperCase().slice(0, 5) + '-1202';
   const Sw = ({ k, t, s }) => <label className="sw2"><span>{t}<small>{s}</small></span><input type="checkbox" role="switch" checked={S.priv[k]} onChange={e => up({ priv: { ...S.priv, [k]: e.target.checked } })} /></label>;
   const paused = SHELF.filter(p => !p.ask && p.from > day).map(p => p.cls.split(' (')[0]).join(', ') || 'none';
+  const url = shareUrl(makeCode(S.pid, S.custom && S.custom.base, day, S.priv));
   return (
     <>
       <Back go={go} />
       <section className="card"><p className="eyebrow">Recovery passport</p>
-        <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}><div className="qr" aria-hidden="true">{qrCells(id)}</div><div><h2 style={{ marginBottom: 4 }}>{id}</h2><p className="sub" style={{ margin: 0 }}>Demo code. Not a scannable QR. In production it opens from the clinic checkout slip or a Cicaplast and Anthelios box.</p></div></div></section>
+        <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}><QR text={url} /><div><h2 style={{ marginBottom: 4 }}>{id}</h2><p className="sub" style={{ margin: 0 }}>Scan with any phone camera. It opens the pharmacist view with only what you chose to share, until {new Date(Date.now() + S.priv.days * 864e5).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}.</p></div></div></section>
       <section className="card"><h2>What a pharmacist or clinic sees</h2>
         <pre className="sum">{`${P.name} · Fitzpatrick ${P.fitz || 'not shared'} · ${P.proc}
 Day ${day} · ${phaseOf(day).k} · ${fmt(day)}
@@ -82,8 +90,8 @@ Photos: ${S.priv.photos ? 'shared by choice' : 'not shared'}`}</pre></section>
         <Sw k="photos" t="Share photos" s="Off by default. Photos stay on this device." />
         <label className="sw2"><span>Link expires<small>Anyone with the link can read the summary until then</small></span>
           <select style={{ width: 110 }} value={S.priv.days} onChange={e => up({ priv: { ...S.priv, days: +e.target.value } })}><option value="1">1 day</option><option value="7">7 days</option><option value="30">30 days</option></select></label>
-        <div className="btns"><button className="cta" onClick={() => copyLink(id)}>Copy share link</button><button className="cta sec" onClick={copy}>Copy summary</button></div>
-        <p className="note">Demo link, nothing is stored. Export and delete controls ship with the production build.</p></section>
+        <div className="btns"><button className="cta" onClick={() => copyLink(url)}>Copy share link</button><button className="cta sec" onClick={copy}>Copy summary</button></div>
+        <p className="note">The link carries only your recovery day, what you chose to share and the expiry. No name, ratings or photos. Demo personas only; export and delete ship with the production build.</p></section>
     </>
   );
 }

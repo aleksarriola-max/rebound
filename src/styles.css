@@ -221,3 +221,6 @@ details.fold>summary b{font:700 16px var(--disp)}
 details.fold>summary span{font-size:12.5px;color:#5A6778}
 details.fold>:not(summary){margin-left:14px;margin-right:14px}
 details.fold[open]{padding-bottom:14px}
+.qrreal{width:118px;height:118px;flex:none;border:1px solid var(--line);border-radius:10px;padding:4px;background:#fff}
+.qrreal svg{width:100%;height:100%;display:block}
+.ph-wrap{position:relative;margin-top:8px}.ph-wrap img{width:100%;max-height:240px;object-fit:cover;border-radius:10px;display:block}.ph-box{position:absolute;left:33%;top:33%;width:34%;height:34%;border:2px dashed rgba(255,255,255,.9);border-radius:8px;box-shadow:0 0 0 1px rgba(14,27,43,.4)}

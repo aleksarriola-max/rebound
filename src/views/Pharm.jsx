@@ -6,19 +6,26 @@ export default function Pharm({ c, S, up, exit }) {
   const sel = COUNTER.find(x => x[0] === S.counter) || COUNTER[0], p = SHELF.find(x => x.id === sel[0]), st = p ? statusOf(p, day) : { k: 'ask', t: 'Ask clinician' };
   const flagged = COUNTER.filter(x => { const q = SHELF.find(y => y.id === x[0]); return q && statusOf(q, day).k !== 'go'; }).length;
   const d = dir('red', day);
+  const sc = S.scanned, show = sc && sc.priv ? sc.priv : { checkins: true, shelf: true };
+  if (sc && sc.bad) return (
+    <section className="card"><button className="back" onClick={exit}>‹ Back</button>
+      <p className="eyebrow" style={{ marginTop: 8 }}>Pharmacist counter</p>
+      <h2>{sc.bad === 'expired' ? 'This passport is no longer shared' : 'This code did not work'}</h2>
+      <p className="sub">{sc.bad === 'expired' ? 'The owner chose an expiry date and it has passed. Ask them to share a new link.' : 'Ask the customer to open their passport and show the code again.'}</p></section>);
   return (
     <>
       <section className="card" style={{ background: '#0E1B2B', color: '#fff', border: 0 }}>
         <button className="back" onClick={exit} style={{ color: '#5FD0DC' }}>‹ Back</button>
-        <p className="eyebrow" style={{ color: '#9FB0C3', marginTop: 8 }}>Pharmacist counter · demo</p>
+        <p className="eyebrow" style={{ color: '#9FB0C3', marginTop: 8 }}>Pharmacist counter · demo{sc && sc.priv ? ' · opened from a QR' : ''}</p>
         <h2 style={{ color: '#fff' }}>Passport scanned</h2>
         <p className="sub" style={{ color: '#B9C6D6', margin: 0 }}>{P.name.slice(0, 1)}. · {P.proc} · day {day} · {phaseOf(day).k}</p>
       </section>
       <section className="card"><h2>30-second summary</h2>
         <div className="list">
           <div className="row"><div className="t"><b>Clinician says</b><span>{P.clinic[0].replace(' (review)', '')}</span></div></div>
-          <div className="row"><div className="t"><b>Trend</b><span>{d === 'reversing' ? 'Changed direction today · suggest the clinic call' : d === 'settling' ? 'Settling vs yesterday' : 'Flat vs yesterday'}</span></div></div>
-          <div className="row"><div className="t"><b>Paused now</b><span>{SHELF.filter(x => !x.ask && x.from > day).map(x => x.cls.split(' (')[0]).join(', ') || 'none'}</span></div></div>
+          {show.checkins && <div className="row"><div className="t"><b>Trend</b><span>{d === 'reversing' ? 'Changed direction today · suggest the clinic call' : d === 'settling' ? 'Settling vs yesterday' : 'Flat vs yesterday'}</span></div></div>}
+          {show.shelf ? <div className="row"><div className="t"><b>Paused now</b><span>{SHELF.filter(x => !x.ask && x.from > day).map(x => x.cls.split(' (')[0]).join(', ') || 'none'}</span></div></div> : <div className="row"><div className="t"><b>Shelf</b><span>Hidden by the owner's privacy setting</span></div></div>}
+          {sc && sc.exp && <div className="row"><div className="t"><b>Shared until</b><span>{new Date(sc.exp).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span></div></div>}
         </div></section>
       <section className="card"><h2>On the counter</h2><p className="sub">Pick what the customer was about to buy.</p>
         <div className="chips" role="group" aria-label="Counter products">{COUNTER.map(x => <button key={x[0]} aria-pressed={x[0] === sel[0]} onClick={() => up({ counter: x[0] })}>{x[1]}</button>)}</div>

@@ -18,7 +18,22 @@ const INIT = {
 };
 const NAV = [['today', 'Today', 'M3 17l5-6 4 3 4-7 5 5M3 21h18'], ['whatif', 'What if', 'M12 3v5M12 16v5M3 12h5M16 12h5'], ['shelf', 'Shelf', 'M4 3h6v18H4zM14 8h6v13h-6z'], ['checkin', 'Check-in', 'M9 3h6v11H9zM5 11a7 7 0 0014 0M12 18v3'], ['more', 'More', 'M5 12h.01M12 12h.01M19 12h.01']];
 
-function load() { try { const s = JSON.parse(localStorage.getItem(STORE) || 'null'); return s ? { ...INIT, ...s } : INIT; } catch (e) { return INIT; } }
+import { readCode } from './passcode.js';
+function fromLink() {
+  try {
+    const q = new URLSearchParams(location.search).get('scan');
+    if (!q) return null;
+    history.replaceState(null, '', location.pathname);
+    const r = readCode(q);
+    return r.ok ? { pid: r.pid, day: r.day, screen: 'pharm', scanned: { priv: r.priv, exp: r.exp } } : { screen: 'pharm', scanned: { bad: r.why } };
+  } catch (e) { return null; }
+}
+function load() {
+  const link = fromLink();
+  if (link) return { ...INIT, ...(loadSaved() || {}), ...link };
+  return loadSaved() ? { ...INIT, ...loadSaved() } : INIT;
+}
+function loadSaved() { try { return JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { return null; } }
 
 export default function App() {
   const [S, setS] = useState(load);
@@ -32,9 +47,9 @@ export default function App() {
   const loadPersona = p => up({ started: true, pid: p, day: 14, ex: null, flags: [], screen: 'app', tab: 'today', metric: 'red', wi: 'ret', counter: 'aha' });
   const copyText = async (t, ok) => { try { await navigator.clipboard.writeText(t); toast(ok); } catch (e) { toast('Copy is blocked here. Select the text instead.'); } };
   const copy = () => copyText(c.summaryText(S.day), 'Summary copied');
-  const copyLink = id => copyText(`https://rebound.example/p/${id} (demo link, expires in ${S.priv.days} days)`, 'Demo link copied');
+  const copyLink = url => copyText(url, 'Share link copied');
   const openPharm = () => up({ screen: 'pharm' });
-  const exitPharm = () => up({ screen: S.started ? 'app' : 'start' });
+  const exitPharm = () => up({ screen: S.started ? 'app' : 'start', scanned: null });
   const restart = () => up({ screen: 'start' });
   const startOnboard = () => up({ screen: 'onboard', ob: { ...S.ob, step: 0 } });
   const finish = () => {
@@ -62,7 +77,7 @@ export default function App() {
     ['Day 14 · what if I use glycolic?', 'Her clinician said day 21. The Twin draws both paths to her graduation photos.', () => demo('maya', { tab: 'whatif', wi: 'aha' })],
     ['Day 14 · a different skin, a different path', 'Jordan, Fitzpatrick II, fractional laser. Settling ahead of expected; retinoid allowed.', () => demo('jordan')],
     ['Clinic · who needs a call today', 'Patients sorted by trend reversal, red flags and missed check-ins.', () => demo('maya', { tab: 'clinic' })],
-    ['Pharmacy · stop a wrong purchase', 'Scan the passport, pick the product, get Use, Pause or Ask with the clinician date.', openPharm],
+    ['Pharmacy · stop a wrong purchase', 'Scan the passport, pick the product, get Use, Pause or Ask with the clinician date.', () => demo('maya', { screen: 'pharm', scanned: null })],
   ];
   return (
     <div className="stage">

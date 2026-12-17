@@ -3,6 +3,7 @@ import { SAMPLE } from '../data.js';
 import { r1 } from '../engine.js';
 import { readCheckin, SRC_LABEL } from '../ai.js';
 import useSpeech from '../useSpeech.js';
+import { measure, direction } from '../photoCompare.js';
 
 const FL = ['Pain that is getting worse', 'Swelling that is spreading', 'Oozing, blisters or yellow crust', 'Fever or feeling unwell', 'Changes near my eyes or to my vision'];
 
@@ -11,6 +12,22 @@ export default function Checkin({ c, S, up, copy, toast }) {
   const [text, setText] = useState(ex ? ex.text : '');
   const [photo, setPhoto] = useState(null);
   const [busy, setBusy] = useState(false);
+  const pk = key(), hist = (S.photoRef && S.photoRef[pk]) || [];
+  const base = hist[0], prev = hist.filter(h => h.day < day).slice(-1)[0];
+  const [cmp, setCmp] = useState(null);
+  const onPhoto = file => {
+    if (!file) return;
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      try {
+        const m = measure(img), nh = [...hist.filter(h => h.day !== day), { day, ...m }].sort((a, b) => a.day - b.day);
+        up({ photoRef: { ...(S.photoRef || {}), [pk]: nh } });
+        setCmp({ vsBase: base && base.day !== day ? direction(m, base) : null, vsPrev: prev ? direction(m, prev) : null, first: !base || base.day === day });
+      } catch (e) { setCmp({ err: true }); }
+      setPhoto(url);
+    };
+    img.src = url;
+  };
   const mic = useSpeech(setText);
   const read = async () => { if (mic.on) mic.stop(); const t = text.trim() || SAMPLE; setBusy(true); const r = await readCheckin(t); setBusy(false); up({ ex: { text: t, ...r } }); };
   const drop = k => up({ ex: { ...ex, [k]: k === 'sleep' ? null : false } });
@@ -55,9 +72,17 @@ export default function Checkin({ c, S, up, copy, toast }) {
       </section>
       <section className="card">
         <h2>Guided photo (optional)</h2>
-        <p className="sub">Same window light, same distance, no filter, no makeup. The photo stays on this device and is only compared with your own earlier photos.</p>
-        <input type="file" accept="image/*" aria-label="Choose a photo" onChange={e => { const f = e.target.files && e.target.files[0]; if (f) setPhoto(URL.createObjectURL(f)); }} />
-        {photo && <img src={photo} alt="Your check-in photo preview" style={{ width: '100%', maxHeight: 220, objectFit: 'cover', borderRadius: 10, marginTop: 8 }} />}
+        <p className="sub">Same window light, same distance, no filter, no makeup. Centre the area of your procedure in the frame. The photo is compared on this device and never uploaded; only two numbers are kept.</p>
+        <label className="cta sec" style={{ display: 'block', textAlign: 'center', cursor: 'pointer' }}>{photo ? 'Retake photo' : 'Take or choose a photo'}<input type="file" accept="image/*" capture="user" aria-label="Take or choose a photo" style={{ display: 'none' }} onChange={e => onPhoto(e.target.files && e.target.files[0])} /></label>
+        {photo && <div className="ph-wrap"><img src={photo} alt="Your check-in photo preview" /><i className="ph-box" aria-hidden="true" /></div>}
+        {cmp && !cmp.err && (<div className="list" style={{ marginTop: 8 }}>
+          {cmp.first && <div className="row"><div className="t"><b>Saved as your baseline</b><span>Future photos are compared with this one and with the day before.</span></div></div>}
+          {cmp.vsPrev && <div className="row"><div className="t"><b>Vs your last photo</b><span>Compared on this device</span></div><span className={'pill ' + (cmp.vsPrev === 'settling' ? 'go' : cmp.vsPrev === 'changed direction' ? 'warn' : 'neutral')}>{cmp.vsPrev}</span></div>}
+          {cmp.vsBase && <div className="row"><div className="t"><b>Vs your day {base.day} baseline</b><span>Direction only, never a score</span></div><span className={'pill ' + (cmp.vsBase === 'settling' ? 'go' : cmp.vsBase === 'changed direction' ? 'warn' : 'neutral')}>{cmp.vsBase}</span></div>}
+          {(cmp.vsPrev === 'changed direction' || cmp.vsBase === 'changed direction') && <p className="sub" style={{ margin: '6px 0 0' }}>REBOUND does not name causes. Light and angle can change a photo, so check your ratings too, and send your summary to your clinic if it keeps changing.</p>}
+        </div>)}
+        {cmp && cmp.err && <p className="note" role="alert">This photo could not be read. Try another one.</p>}
+        <p className="note">Experimental, demo thresholds, not validated. Design target: the same comparison runs on the phone's GPU and is checked across Fitzpatrick I to VI before release.</p>
       </section>
       <section className="card">
         <h2>Red-flag self-screen</h2>

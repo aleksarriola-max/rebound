@@ -44,3 +44,13 @@ describe('rule engine: clinician > rules > explanation', () => {
     for (const p of Object.values(PERS)) expect(p.clinic.join(' ')).not.toMatch(/diagnos|infect|severity|cure/i);
   });
 });
+
+import { makeCode, readCode } from './passcode.js';
+it('passport code round trip, privacy and expiry', () => {
+  const now = 1_800_000_000_000;
+  const c = makeCode('jordan', null, 9, { checkins: false, shelf: true, days: 7 }, now);
+  const r = readCode(c, now + 1000);
+  expect(r).toMatchObject({ ok: true, pid: 'jordan', day: 9, priv: { checkins: false, shelf: true } });
+  expect(readCode(c, now + 8 * 864e5)).toMatchObject({ ok: false, why: 'expired' });
+  expect(readCode('x.1.1.zz').ok).toBe(false);
+});
