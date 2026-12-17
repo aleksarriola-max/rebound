@@ -29,8 +29,8 @@ export default function Checkin({ c, S, up, copy, toast }) {
     img.src = url;
   };
   const mic = useSpeech(setText);
-  const read = async () => { if (mic.on) mic.stop(); const t = text.trim() || SAMPLE; setBusy(true); const r = await readCheckin(t); setBusy(false); up({ ex: { text: t, ...r } }); };
-  const drop = k => up({ ex: { ...ex, [k]: k === 'sleep' ? null : false } });
+  const read = async () => { if (mic.on) mic.stop(); const t = text.trim() || SAMPLE; setBusy(true); const r = await readCheckin(t); setBusy(false); const ex = { text: t, ...r }; up({ ex, adj: ex }); };
+  const drop = k => { const nx = { ...ex, [k]: k === 'sleep' ? null : false }; up({ ex: nx, adj: nx }); };
   const rv0 = A('red', day) + (ex && ex.sun ? 0.3 : 0), cv0 = A('com', day) + (ex && (ex.itch || ex.tight) ? 0.4 : 0);
   const [rv, setRv] = useState(+r1(rv0)), [cv, setCv] = useState(+r1(cv0));
   const chips = ex ? [ex.itch && ['itch', 'Mild itch'], ex.tight && ['tight', 'Tightness'], ex.sleep && ['sleep', 'Sleep: ' + ex.sleep], ex.sun && ['sun', 'Sun exposure'], ex.missed && ['missed', 'Missed a step'], ex.gym && ['gym', 'Exercise']].filter(Boolean) : [];

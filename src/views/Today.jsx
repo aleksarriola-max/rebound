@@ -54,6 +54,11 @@ export default function Today({ c, S, up, go, copy }) {
       <section className="card" id="routine">
         <h2>Today's routine</h2>
         <p className="sub">Built from your shelf, your phase and your clinician's dates.</p>
+        {S.adj && (S.adj.itch || S.adj.sun || S.adj.gym || S.adj.missed) && <div className="adj"><b>Adjusted from today's check-in</b><ul>
+          {S.adj.itch && <li>Vitamin C is skipped today because you mentioned itching.</li>}
+          {S.adj.sun && <li>Reapply SPF at lunchtime; second layer of Cicaplast tonight.</li>}
+          {S.adj.gym && <li>After exercise: cool rinse, then Cicaplast and SPF.</li>}
+          {S.adj.missed && <li>Pick the routine back up tonight. Nothing is doubled.</li>}</ul></div>}
         <div className="list">
           {['AM', 'PM'].map((slot, i) => (
             <div className="row" key={slot} style={{ borderTop: i ? '1px solid var(--line)' : 0 }}>

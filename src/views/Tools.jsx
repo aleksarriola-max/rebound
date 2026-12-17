@@ -6,7 +6,7 @@ import { PATIENTS, LEARN } from '../data.js';
 
 const Back = ({ go }) => <button className="back" onClick={() => go('more')}>‹ More</button>;
 
-export function More({ c, S, up, go, openPharm, loadPersona, restart }) {
+export function More({ c, S, up, go, openPharm, loadPersona, restart, resetDemo }) {
   const { P } = c;
   const Item = ({ t, s, tab, i, onClick }) => <button className="entry" onClick={onClick || (() => go(tab))}><i>{i}</i><div><b>{t}</b><span>{s}</span></div></button>;
   return (
@@ -21,7 +21,8 @@ export function More({ c, S, up, go, openPharm, loadPersona, restart }) {
       </div>
       <section className="card"><h2>Switch demo persona</h2>
         <div className="btns"><button className={'cta ' + (S.pid === 'maya' ? 'dark' : 'sec')} onClick={() => loadPersona('maya')}>Maya</button><button className={'cta ' + (S.pid === 'jordan' ? 'dark' : 'sec')} onClick={() => loadPersona('jordan')}>Jordan</button></div>
-        <button className="cta sec" style={{ marginTop: 8 }} onClick={restart}>Back to start screen</button></section>
+        <button className="cta sec" style={{ marginTop: 8 }} onClick={restart}>Back to start screen</button>
+        <button className="linkbtn" onClick={resetDemo}>Reset all demo data on this device</button></section>
     </>
   );
 }

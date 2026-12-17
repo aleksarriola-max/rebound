@@ -1,0 +1,29 @@
+import { describe, it, expect } from 'vitest';
+import { viewOf, applyPatch, sanitize, INIT } from './App.jsx';
+
+describe('state scoping and safety', () => {
+  it('routine ticks and red flags stay on one person and one day', () => {
+    let s = { ...INIT, pid: 'maya', day: 14 };
+    s = applyPatch(s, { done: { AMcl: true }, flags: ['Fever or feeling unwell'] });
+    expect(viewOf(s).done.AMcl).toBe(true);
+    expect(viewOf({ ...s, day: 13 }).done.AMcl).toBeUndefined();
+    expect(viewOf({ ...s, pid: 'jordan' }).flags).toEqual([]);
+    expect(viewOf(s).flags.length).toBe(1);
+  });
+  it('questions follow the person across days', () => {
+    let s = applyPatch({ ...INIT, pid: 'jordan', day: 9 }, { questions: ['Can I use azelaic acid?'] });
+    expect(viewOf({ ...s, day: 3 }).questions).toEqual(['Can I use azelaic acid?']);
+    expect(viewOf({ ...s, pid: 'maya' }).questions).toEqual([]);
+  });
+  it('check-in adjustments are kept after saving and scoped to the day', () => {
+    let s = applyPatch({ ...INIT, pid: 'maya', day: 10 }, { adj: { itch: true } });
+    s = applyPatch(s, { ex: null });
+    expect(viewOf(s).adj.itch).toBe(true);
+    expect(viewOf({ ...s, day: 11 }).adj).toBeNull();
+  });
+  it('bad stored state falls back to safe values', () => {
+    const o = sanitize({ ...INIT, pid: 'hacker', day: 99, tab: 'admin', screen: 'x', doneBy: [] });
+    expect(o).toMatchObject({ pid: 'maya', day: 14, tab: 'today', screen: 'start', doneBy: {} });
+    expect(sanitize({ ...INIT, pid: 'custom', custom: null }).pid).toBe('maya');
+  });
+});

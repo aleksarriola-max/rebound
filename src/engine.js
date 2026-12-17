@@ -108,7 +108,7 @@ This summary reports my own check-ins and the direction of change in my photos. 
 }
 
 /* ---------- Views ---------- */
-const routine=(day,slot)=>SHELF.filter(p=>!p.ask&&day>=p.from&&p.slot.includes(slot)&&!(p.id==='vc'&&S.ex&&S.ex.itch)).sort((a,b)=>a.step-b.step);
+const routine=(day,slot)=>SHELF.filter(p=>!p.ask&&day>=p.from&&p.slot.includes(slot)&&!(p.id==='vc'&&S.adj&&S.adj.itch)).sort((a,b)=>a.step-b.step);
 buildPersona();
 return {S,P,M,SHELF,WI,EVENT,UV,XMAX,key,A,E,lagOf,above,dir,proj,settle,statusOf,gapText,nextPause,changes,whatIf,explain,summaryText,routine,fmt,DEEP,PHASES,phaseOf};
 }

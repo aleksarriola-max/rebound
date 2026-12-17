@@ -10,11 +10,13 @@ import Start from './views/Start.jsx';
 import Onboard from './views/Onboard.jsx';
 import { More, Timeline, Passport, Clinic, Learn } from './views/Tools.jsx';
 
-const STORE = 'rebound.demo.v1';
+const STORE = 'rebound.demo.v2';
+const TABS = ['today', 'whatif', 'shelf', 'checkin', 'more', 'timeline', 'passport', 'clinic', 'learn'];
+const SCREENS = ['start', 'onboard', 'app', 'pharm'];
 const INIT = {
   screen: 'start', tab: 'today', pid: 'maya', day: 14, metric: 'red', wi: 'ret', over: {}, ex: null, flags: [], questions: [], done: {},
   ob: { step: 0, proc: 'Microneedling', name: '', fitz: 'V', instr: '', parsed: null, sens: [], evd: 21, evl: 'Wedding', owned: null },
-  custom: null, tl: 30, learn: 'all', open: {}, priv: { checkins: true, shelf: true, photos: false, days: 7 }, counter: 'aha', contacted: {}, clinicOpen: null, started: false
+  custom: null, doneBy: {}, flagsBy: {}, qBy: {}, adjBy: {}, tl: 30, learn: 'all', open: {}, priv: { checkins: true, shelf: true, photos: false, days: 7 }, counter: 'aha', contacted: {}, clinicOpen: null, started: false
 };
 const NAV = [['today', 'Today', 'M3 17l5-6 4 3 4-7 5 5M3 21h18'], ['whatif', 'What if', 'M12 3v5M12 16v5M3 12h5M16 12h5'], ['shelf', 'Shelf', 'M4 3h6v18H4zM14 8h6v13h-6z'], ['checkin', 'Check-in', 'M9 3h6v11H9zM5 11a7 7 0 0014 0M12 18v3'], ['more', 'More', 'M5 12h.01M12 12h.01M19 12h.01']];
 
@@ -29,28 +31,95 @@ function fromLink() {
   } catch (e) { return null; }
 }
 function load() {
-  const link = fromLink();
-  if (link) return { ...INIT, ...(loadSaved() || {}), ...link };
-  return loadSaved() ? { ...INIT, ...loadSaved() } : INIT;
+  const saved = loadSaved() || INIT, link = fromLink(), h = fromHash();
+  if (link) return sanitize({ ...saved, ...link });
+  if (h) return sanitize({ ...saved, ...h });
+  return saved;
 }
-function loadSaved() { try { return JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { return null; } }
+function loadSaved() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE) || 'null');
+    if (!s || typeof s !== 'object') return null;
+    return sanitize({ ...INIT, ...s });
+  } catch (e) { return null; }
+}
+/* Never trust stored or linked state: unknown values fall back to safe defaults. */
+export function sanitize(s) {
+  const o = { ...s };
+  if (!['maya', 'jordan', 'custom'].includes(o.pid) || (o.pid === 'custom' && !o.custom)) o.pid = 'maya';
+  o.day = Math.min(14, Math.max(1, Math.round(+o.day) || 14));
+  if (!TABS.includes(o.tab)) o.tab = 'today';
+  if (!SCREENS.includes(o.screen)) o.screen = 'start';
+  for (const k of ['doneBy', 'flagsBy', 'qBy', 'adjBy', 'over', 'open', 'contacted']) if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = {};
+  return o;
+}
+/* URL hash mirrors where you are, so Back works and every view has a link: #/maya/14/whatif */
+function fromHash() {
+  const m = /^#\/(maya|jordan|custom)\/(\d{1,2})\/([a-z]+)$/.exec(location.hash || '');
+  if (!m) return null;
+  return { pid: m[1], day: +m[2], tab: m[3], screen: 'app', started: true };
+}
+const hashOf = s => s.screen === 'app' ? `#/${s.pid}/${s.day}/${s.tab}` : s.screen === 'pharm' ? '#/pharmacy' : s.screen === 'onboard' ? '#/setup' : '#/';
 
+/* Routine ticks, red flags and check-in adjustments belong to one person on one day; questions to one person.
+   Views read and write plain done / flags / questions / adj; these map them to the scoped stores. */
+const keys = s => { const k = s.pid === 'custom' ? 'custom' : s.pid; return [k, k + '|' + s.day]; };
+export function viewOf(R) {
+  const [pk, dk] = keys(R);
+  return { ...R, done: R.doneBy[dk] || {}, flags: R.flagsBy[dk] || [], questions: R.qBy[pk] || [], adj: R.adjBy[dk] || null };
+}
+export function applyPatch(s, patch) {
+  const p = { ...patch }, [k, d] = keys({ ...s, ...('pid' in p ? { pid: p.pid } : {}), ...('day' in p ? { day: p.day } : {}) });
+  if ('done' in p) { p.doneBy = { ...s.doneBy, [d]: p.done }; delete p.done; }
+  if ('flags' in p) { p.flagsBy = { ...s.flagsBy, [d]: p.flags }; delete p.flags; }
+  if ('questions' in p) { p.qBy = { ...s.qBy, [k]: p.questions }; delete p.questions; }
+  if ('adj' in p) { p.adjBy = { ...s.adjBy, [d]: p.adj }; delete p.adj; }
+  return { ...s, ...p };
+}
+export { INIT };
+/* If one screen fails, show a way back instead of a blank page. */
+class Boundary extends React.Component {
+  constructor(p) { super(p); this.state = { err: null }; }
+  static getDerivedStateFromError(err) { return { err }; }
+  componentDidCatch(err) { console.error('REBOUND view error', err); }
+  render() {
+    if (!this.state.err) return this.props.children;
+    return (<section className="card"><h2>This screen hit a problem</h2><p className="sub">Your demo data is safe on this device. Reset the demo to start clean.</p>
+      <button className="cta" onClick={this.props.onReset}>Reset demo</button></section>);
+  }
+}
 export default function App() {
-  const [S, setS] = useState(load);
+  const [R, setS] = useState(load);
   const [msg, setMsg] = useState('');
-  const up = patch => setS(s => ({ ...s, ...patch }));
+  /* Routine ticks, red flags and check-in adjustments belong to one person on one day; questions to one person.
+     Views read and write plain done / flags / questions / adj; these are mapped to the scoped stores here. */
+  const S = useMemo(() => viewOf(R), [R]);
+  const up = patch => setS(s => applyPatch(s, patch));
   const c = useMemo(() => buildCtx(S), [S]);
-  useEffect(() => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* storage may be blocked */ } }, [S]);
-  useEffect(() => { window.scrollTo(0, 0); }, [S.tab, S.screen]);
+  useEffect(() => { try { localStorage.setItem(STORE, JSON.stringify(R)); } catch (e) { /* storage may be blocked */ } }, [R]);
+  /* Keep the URL in step: tab and screen changes add a history entry, day changes replace it. */
+  useEffect(() => {
+    const h = hashOf(R);
+    if (location.hash === h) return;
+    const prev = fromHash(), sameView = prev && prev.pid === R.pid && prev.tab === R.tab && R.screen === 'app';
+    history[sameView ? 'replaceState' : 'pushState'](null, '', h);
+  }, [R.screen, R.pid, R.day, R.tab]);
+  useEffect(() => {
+    const on = () => { const h = fromHash(); if (h) setS(s => sanitize({ ...s, ...h })); else if (location.hash === '#/' || !location.hash) setS(s => ({ ...s, screen: 'start' })); };
+    window.addEventListener('popstate', on);
+    return () => window.removeEventListener('popstate', on);
+  }, []);
+  useEffect(() => { window.scrollTo(0, 0); const a = document.querySelector('.device .app'); if (a) a.scrollTop = 0; }, [S.tab, S.screen]);
   const toast = t => { setMsg(t); clearTimeout(toast.t); toast.t = setTimeout(() => setMsg(''), 2400); };
   const go = tab => up({ tab });
-  const loadPersona = p => up({ started: true, pid: p, day: 14, ex: null, flags: [], screen: 'app', tab: 'today', metric: 'red', wi: 'ret', counter: 'aha' });
+  const loadPersona = p => up({ started: true, pid: p, day: 14, ex: null, screen: 'app', tab: 'today', metric: 'red', wi: 'ret', counter: 'aha' });
   const copyText = async (t, ok) => { try { await navigator.clipboard.writeText(t); toast(ok); } catch (e) { toast('Copy is blocked here. Select the text instead.'); } };
   const copy = () => copyText(c.summaryText(S.day), 'Summary copied');
   const copyLink = url => copyText(url, 'Share link copied');
   const openPharm = () => up({ screen: 'pharm' });
   const exitPharm = () => up({ screen: S.started ? 'app' : 'start', scanned: null });
   const restart = () => up({ screen: 'start' });
+  const resetDemo = () => { try { localStorage.removeItem(STORE); } catch (e) { /* ignore */ } setS({ ...INIT }); history.replaceState(null, '', '#/'); toast('Demo reset'); };
   const startOnboard = () => up({ screen: 'onboard', ob: { ...S.ob, step: 0 } });
   const finish = () => {
     const o = S.ob, base = o.proc === 'Fractional laser' ? 'jordan' : 'maya', over = {};
@@ -68,10 +137,10 @@ export default function App() {
   else if (S.screen === 'pharm') body = <Pharm c={c} S={S} up={up} exit={exitPharm} />;
   else body = ({
     today: <Today {...props} />, whatif: <WhatIf {...props} />, shelf: <Shelf {...props} />, checkin: <Checkin key={day + S.pid} {...props} />,
-    more: <More {...props} openPharm={openPharm} loadPersona={loadPersona} restart={restart} />, timeline: <Timeline {...props} />,
+    more: <More {...props} openPharm={openPharm} loadPersona={loadPersona} restart={restart} resetDemo={resetDemo} />, timeline: <Timeline {...props} />,
     passport: <Passport {...props} copyLink={copyLink} />, clinic: <Clinic {...props} />, learn: <Learn {...props} />
   })[S.tab];
-  const demo = (pid, patch) => setS(s => ({ ...s, started: true, pid, day: 14, ex: null, flags: [], screen: 'app', tab: 'today', metric: 'red', wi: 'ret', counter: 'aha', ...patch }));
+  const demo = (pid, patch) => setS(s => ({ ...s, started: true, pid, day: 14, ex: null, screen: 'app', tab: 'today', metric: 'red', wi: 'ret', counter: 'aha', ...patch }));
   const STEPS = [
     ['Day 4 · the trend turns', 'Maya, Fitzpatrick V. The Twin sees her warmth reverse and offers a one-tap clinic summary. It never names a cause.', () => demo('maya', { day: 4 })],
     ['Day 14 · what if I use glycolic?', 'Her clinician said day 21. The Twin draws both paths to her graduation photos.', () => demo('maya', { tab: 'whatif', wi: 'aha' })],
@@ -105,7 +174,7 @@ export default function App() {
           <div className="phases" aria-label="Recovery phases">{PHASES.map(p => { const on = day >= p.from && day <= p.to; return <span key={p.k} className={'ph ' + (on ? 'on' : '')} style={on ? { background: p.c } : undefined}>{p.k}</span>; })}</div>
           <label className="scrub" htmlFor="scrub">Demo day <input type="range" id="scrub" min="1" max="14" step="1" value={day} onChange={e => up({ day: +e.target.value, ex: null })} /><output htmlFor="scrub">D{day} · {fmt(day)}</output></label>
         </header>)}
-      <main>{body}</main>
+      <main><Boundary key={S.screen + S.tab} onReset={resetDemo}>{body}</Boundary></main>
       {inApp && (
         <nav className="tabs" aria-label="Sections">
           {NAV.map(([k, t, d]) => (<button key={k} aria-current={nav === k ? 'page' : undefined} onClick={() => go(k)}><svg viewBox="0 0 24 24"><path d={d} /></svg>{t}</button>))}
