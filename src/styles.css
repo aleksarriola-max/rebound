@@ -377,6 +377,9 @@ nav.tabs button[aria-current=page] svg{transform:translateY(-1px) scale(1.08);tr
 
 /* ===== Dark theme, follows the device ===== */
 @media (prefers-color-scheme:dark){
+ .tiers b{background:#E6EDF4;color:#0E1B2B}.tiers div:nth-child(2) b{background:var(--me);color:#06141A}.tiers div:nth-child(3) b{background:#8C99AB;color:#0E1B2B}
+ nav.tabs .navpill{background:color-mix(in srgb,var(--phase-c,#3FB8C6) 28%,var(--card))}
+ nav.tabs{background:var(--card);border-top-color:var(--line)}
  :root{--bg:#070D15;--bg2:#0B1420;--card:#111C29;--soft:#172433;--tint:#0F2E35;--track:#22334A;--ink:#E6EDF4;--mute:#9AABBD;--line:#22324A;
   --me:#3FB8C6;--exp:#8C99AB;--band:rgba(150,170,195,.14);--go:#4CC38A;--wait:#E0A24A;--ask:#8EA2FF;--warn:#FF7A70;
   --go-bg:#0F2A1F;--wait-bg:#2E2111;--ask-bg:#17203F;--warn-bg:#2E1514}

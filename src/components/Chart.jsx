@@ -63,12 +63,12 @@ export default function Chart({ c, m, day, extra = [], hint, fresh, cost }) {
         {cost && (() => {
           /* The cost of acting today, drawn as the area between the two paths. */
           const top = [], bot = []; let best = [day, 0];
-          for (let d = day; d <= XMAX; d += 0.5) { const a = cost.today(d), b = cost.wait(d); top.push([d, Math.max(a, b)]); bot.push([d, Math.min(a, b)]); if (a - b > best[1]) best = [d, a - b]; }
+          for (let d = day; d <= XMAX; d += 0.5) { const a = cost.today(d), b = cost.wait(d); top.push([d, Math.max(a, b)]); bot.push([d, Math.min(a, b)]); if (d >= day + 3 && a - b > best[1]) best = [d, a - b]; }
           const dArea = path(top) + path(bot.slice().reverse()).replace('M', 'L') + 'Z';
           const lx = X(best[0]), ly = Y((cost.today(best[0]) + cost.wait(best[0])) / 2);
           return (<g className="cost">
             <path d={dArea} fill="#C9455E" opacity=".16" />
-            {best[1] > 0.15 && cost.label && <g transform={`translate(${Math.min(W - pr - 44, lx + 8)} ${ly - 8})`}><rect width="58" height="17" rx="8.5" fill="#C9455E" /><text x="29" y="12" fontSize="9.5" fontWeight="700" fill="#fff" textAnchor="middle">{cost.label}</text></g>}
+            {best[1] > 0.15 && cost.label && <g transform={`translate(${Math.min(W - pr - 60, lx + 6)} ${Math.max(pt + 18, ly - 30)})`}><rect width="58" height="17" rx="8.5" fill="#C9455E" /><text x="29" y="12" fontSize="9.5" fontWeight="700" fill="#fff" textAnchor="middle">{cost.label}</text></g>}
           </g>);
         })()}
         {extra.map(x => {
