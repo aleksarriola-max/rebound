@@ -57,3 +57,11 @@ supabase/schema.sql  planned data model with row-level security (not wired in ye
 - The passport code is a demo drawing, not a scannable QR.
 - Clinic triage list is seeded. Next: Supabase auth (magic link), real passports and shares, protocol editor.
 - Validate before quoting anything: 8 to 12 recent-procedure interviews, clinic and pharmacist input, a clinician review of every protocol card.
+
+
+## Real AI and voice (added)
+
+- `functions/api/extract.js` is a Cloudflare Pages Function. It sends check-in text or clinician instructions to Workers AI (`@cf/meta/llama-3.1-8b-instruct`) through the `AI` binding in `wrangler.toml`, then keeps only known fields and values. The AI reads; the person confirms each item; rules decide.
+- If the AI is not reachable (local `npm run dev`, offline, error), the app falls back to the on-device rules and says so.
+- Voice check-in uses the browser's speech recognition (Chrome, Edge, Safari). Other browsers show a typed box.
+- Local test of the function: `npx wrangler pages dev dist` after `npm run build` (needs a Cloudflare login for Workers AI).

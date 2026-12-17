@@ -8,6 +8,13 @@ export default function Today({ c, S, up, go, copy }) {
   const day = S.day, m = S.metric, ph = phaseOf(day), rev = dir('red', day) === 'reversing', uv = UV[day];
   const paused = SHELF.filter(p => p.ask || day < p.from);
   const d = dir('red', day);
+  const checked = !!(S.over[c.key()] && S.over[c.key()].red && S.over[c.key()].red[day] !== undefined);
+  const soon = SHELF.filter(p => !p.ask && p.from > day).sort((a, b) => a.from - b.from)[0];
+  const slots = ['AM', 'PM'].map(sl => { const r = routine(day, sl); return [sl, r.filter(p => S.done[sl + p.id]).length, r.length]; });
+  const status = rev ? ['warn', 'Trend changed'] : S.flags.length ? ['warn', 'Contact your clinic'] : d === 'settling' ? ['go', 'Settling'] : ['neutral', 'Steady'];
+  const next = S.flags.length ? null : !checked ? ['Do your 30-second check-in', 'It keeps your Twin accurate and rewrites tomorrow.', () => go('checkin'), 'Check in now']
+    : slots[0][1] < slots[0][2] ? ['Finish your morning routine', `${slots[0][1]} of ${slots[0][2]} steps done.`, () => document.getElementById('routine')?.scrollIntoView({ behavior: 'smooth' }), 'See routine']
+    : ['You are done for now', soon ? `${soon.name} comes back on day ${soon.from} (${fmt(soon.from)}).` : 'Nothing else today.', () => go('whatif'), 'Ask a what-if'];
   return (
     <>
       {rev && (
@@ -17,6 +24,16 @@ export default function Today({ c, S, up, go, copy }) {
           <div className="btns"><button className="cta" onClick={copy}>Copy clinic summary</button><button className="cta sec" onClick={() => go('checkin')}>Review</button></div>
         </section>
       )}
+      {!rev && (
+        <section className="card hero">
+          <div className="hero-top"><span className={'pill ' + status[0]}>{status[1]}</span><span className="uvchip" title="Seeded demo UV value">UV {uv} · {uv >= 6 ? 'SPF 50, reapply every 2 h' : 'SPF 50 this morning'}</span></div>
+          {next ? (<>
+            <h2>{next[0]}</h2>
+            <p className="sub" style={{ margin: '2px 0 10px' }}>{next[1]}</p>
+            <button className="cta" onClick={next[2]}>{next[3]}</button></>)
+            : (<><h2>Contact your clinic today</h2><p className="sub" style={{ margin: '2px 0 10px' }}>You ticked a red-flag item. REBOUND does not interpret it.</p><button className="cta" onClick={copy}>Copy clinic summary</button></>)}
+          <div className="prog">{slots.map(([sl, a, b]) => <span key={sl}><b>{sl}</b><i><em style={{ width: (b ? (a / b) * 100 : 0) + '%' }} /></i>{a}/{b}</span>)}</div>
+        </section>)}
       <section className="card">
         <PhaseRing day={day} size={96} />
         <p className="eyebrow">My Healing Twin · day {day} of recovery</p>
@@ -34,21 +51,7 @@ export default function Today({ c, S, up, go, copy }) {
         </div>
         <p className="note">Demo model: the expected curve and band are illustrative seeded values for Fitzpatrick {P.fitz} after {P.proc.toLowerCase()}. They are not clinical references. In production they start from clinician protocol templates and personalise as you check in.{DEEP(P.fitz) ? ' Warmth, tightness and darkening are tracked because redness is harder to see on deeper skin tones.' : ''}</p>
       </section>
-      <section className="card">
-        <p className="eyebrow">Who decides what, today</p>
-        <div className="hier">
-          <div><b>1 · Clinic</b>{P.clinic[0].replace(' (review)', '')}</div>
-          <div className="hot"><b>2 · Rules</b>{ph.k} phase, UV {uv}, pause windows by ingredient</div>
-          <div><b>3 · Explanation</b>Plain-language, with my dates</div>
-        </div>
-        <p className="sub" style={{ margin: 0 }}><b style={{ color: 'var(--ink)' }}>What changes today:</b> {changes(day)}</p>
-      </section>
-      <section className="card uv">
-        <b>{uv}</b>
-        <div><b style={{ font: '700 14px var(--body)', color: 'var(--ink)' }}>UV {uv >= 8 ? 'very high' : uv >= 6 ? 'high' : 'moderate'} today (seeded demo value)</b>
-          <div className="sub" style={{ margin: 0 }}>{uv >= 6 ? 'Rule: SPF 50 now, reapply every 2 hours, shade between 11 and 15.' : 'SPF 50 this morning as always.'}</div></div>
-      </section>
-      <section className="card">
+      <section className="card" id="routine">
         <h2>Today's routine</h2>
         <p className="sub">Built from your shelf, your phase and your clinician's dates.</p>
         <div className="list">
@@ -63,15 +66,25 @@ export default function Today({ c, S, up, go, copy }) {
             </div>))}
         </div>
       </section>
-      <section className="card">
-        <h2>Paused for you · {paused.length}</h2>
+      <details className="card fold">
+        <summary><b>Paused for you · {paused.length}</b><span>{soon ? `Next back: ${soon.name}, day ${soon.from}` : 'Nothing paused'}</span></summary>
         <p className="sub">Each date comes from your clinician or a rule, never from the explanation layer.</p>
         <div className="list">{paused.slice(0, 6).map(p => (
           <div className="row" key={p.id}><div className="t"><b>{p.name}</b><span>{p.cls} · {p.ask ? 'Ask your clinic' : `back on day ${p.from} (${fmt(p.from)})`}</span></div><span className={'pill ' + (p.ask ? 'ask' : 'wait')}>{p.ask ? 'Ask' : 'D' + p.from}</span></div>))}</div>
         <button className="cta sec" style={{ marginTop: 8 }} onClick={() => go('shelf')}>See my whole shelf</button>
-      </section>
-      <section className="card">
-        <h2>Visual trend</h2>
+      </details>
+      <details className="card fold">
+        <summary><b>Who decides what, today</b><span>Clinic, then rules, then explanation</span></summary>
+        <div className="hier">
+          <div><b>1 · Clinic</b>{P.clinic[0].replace(' (review)', '')}</div>
+          <div className="hot"><b>2 · Rules</b>{ph.k} phase, UV {uv}, pause windows by ingredient</div>
+          <div><b>3 · Explanation</b>Plain-language, with my dates</div>
+        </div>
+        <p className="sub" style={{ margin: 0 }}><b style={{ color: 'var(--ink)' }}>What changes today:</b> {changes(day)}</p>
+      </details>
+
+      <details className="card fold">
+        <summary><b>Visual trend</b><span>{d === 'reversing' ? 'Reversing' : d === 'settling' ? 'Settling' : 'Flat'} vs yesterday</span></summary>
         <p className="sub">Direction of change against my own baseline and yesterday. Never a score and never a conclusion.</p>
         <div className="swatches">{[0, 3, 6, 9, 12, 14].filter(x => x <= day).map(x => {
           const t = clamp(A('red', x) / 7.5, 0, 1);
@@ -80,7 +93,7 @@ export default function Today({ c, S, up, go, copy }) {
         })}</div>
         <p style={{ margin: '6px 0 0', fontSize: 14 }}><span className={'pill ' + (d === 'reversing' ? 'warn' : d === 'settling' ? 'go' : 'neutral')}>{d === 'reversing' ? 'Reversing' : d === 'settling' ? 'Settling' : 'Flat'}</span> vs yesterday · {A('red', day) <= A('red', 0) ? 'below' : 'above'} my day-0 baseline</p>
         <p className="note">Simulated tone chips, no photos in this demo. Design target: photo comparison runs on the phone, so face photos never have to leave the device.</p>
-      </section>
+      </details>
       <section className="card">
         <h2>{EVENT.day - day} days to {EVENT.label.toLowerCase()}</h2>
         <p className="sub">{fmt(EVENT.day)} · day {EVENT.day}. See how the next days line up.</p>

@@ -1,0 +1,7 @@
+# Cloudflare Pages config. The AI binding gives the /api/extract function access to Workers AI.
+name = "rebound"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-11-01"
+
+[ai]
+binding = "AI"

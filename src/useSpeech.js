@@ -1,0 +1,27 @@
+import { useEffect, useRef, useState } from 'react';
+
+/* Browser speech recognition (Chrome, Edge, Safari). Text only reaches the app as a transcript. */
+export default function useSpeech(onText) {
+  const Rec = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
+  const [on, setOn] = useState(false), [err, setErr] = useState('');
+  const rec = useRef(null), cb = useRef(onText);
+  cb.current = onText;
+  useEffect(() => () => rec.current && rec.current.abort(), []);
+  const start = () => {
+    if (!Rec) return;
+    const r = new Rec();
+    r.lang = 'en-US'; r.interimResults = true; r.continuous = true;
+    let base = '';
+    r.onresult = e => {
+      let fin = '', mid = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) (e.results[i].isFinal ? (fin += e.results[i][0].transcript) : (mid += e.results[i][0].transcript));
+      base += fin;
+      cb.current((base + mid).trim());
+    };
+    r.onerror = e => { setErr(e.error === 'not-allowed' ? 'Microphone permission was declined. You can type instead.' : 'Voice stopped. You can try again or type.'); setOn(false); };
+    r.onend = () => setOn(false);
+    rec.current = r; setErr(''); setOn(true); r.start();
+  };
+  const stop = () => { rec.current && rec.current.stop(); setOn(false); };
+  return { supported: !!Rec, on, err, start, stop };
+}

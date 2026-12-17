@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { SAMPLE } from '../data.js';
-import { extract, r1 } from '../engine.js';
+import { r1 } from '../engine.js';
+import { readCheckin, SRC_LABEL } from '../ai.js';
+import useSpeech from '../useSpeech.js';
 
 const FL = ['Pain that is getting worse', 'Swelling that is spreading', 'Oozing, blisters or yellow crust', 'Fever or feeling unwell', 'Changes near my eyes or to my vision'];
 
@@ -8,9 +10,13 @@ export default function Checkin({ c, S, up, copy, toast }) {
   const { M, A, summaryText, DEEP, P, key } = c, day = S.day, ex = S.ex;
   const [text, setText] = useState(ex ? ex.text : '');
   const [photo, setPhoto] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const mic = useSpeech(setText);
+  const read = async () => { if (mic.on) mic.stop(); const t = text.trim() || SAMPLE; setBusy(true); const r = await readCheckin(t); setBusy(false); up({ ex: { text: t, ...r } }); };
+  const drop = k => up({ ex: { ...ex, [k]: k === 'sleep' ? null : false } });
   const rv0 = A('red', day) + (ex && ex.sun ? 0.3 : 0), cv0 = A('com', day) + (ex && (ex.itch || ex.tight) ? 0.4 : 0);
   const [rv, setRv] = useState(+r1(rv0)), [cv, setCv] = useState(+r1(cv0));
-  const chips = ex ? [ex.itch && 'Mild itch', ex.tight && 'Tightness', ex.sleep && 'Sleep: ' + ex.sleep, ex.sun && 'Sun exposure', ex.missed && 'Missed a step', ex.gym && 'Exercise'].filter(Boolean) : [];
+  const chips = ex ? [ex.itch && ['itch', 'Mild itch'], ex.tight && ['tight', 'Tightness'], ex.sleep && ['sleep', 'Sleep: ' + ex.sleep], ex.sun && ['sun', 'Sun exposure'], ex.missed && ['missed', 'Missed a step'], ex.gym && ['gym', 'Exercise']].filter(Boolean) : [];
   const save = () => {
     const k = key(), o = S.over[k] || { red: {}, com: {} };
     up({ over: { ...S.over, [k]: { red: { ...o.red, [day]: rv }, com: { ...o.com, [day]: cv } } }, ex: null });
@@ -20,13 +26,16 @@ export default function Checkin({ c, S, up, copy, toast }) {
     <>
       <section className="card">
         <p className="eyebrow">30-second check-in · day {day}</p><h2>Tell me how today went</h2>
-        <p className="sub">Say it the way you would to a friend. Voice capture is a later step; for now type or paste what you would say.</p>
+        <p className="sub">Say it the way you would to a friend. {mic.supported ? 'Tap the microphone and talk, or type.' : 'Voice works in Chrome, Edge and Safari. Here, type what you would say.'}</p>
+        {mic.supported && <button className={'mic' + (mic.on ? ' on' : '')} aria-pressed={mic.on} onClick={mic.on ? mic.stop : mic.start}><span className="dot" aria-hidden="true" />{mic.on ? 'Listening… tap to stop' : 'Tap to talk'}</button>}
+        {mic.err && <p className="note" role="alert">{mic.err}</p>}
         <textarea aria-label="Check-in text" placeholder={SAMPLE} value={text} onChange={e => setText(e.target.value)} />
-        <div className="btns"><button className="cta sec" onClick={() => setText(SAMPLE)}>Use sample</button><button className="cta" onClick={() => up({ ex: { text: text.trim() || SAMPLE, ...extract(text.trim() || SAMPLE) } })}>Read my check-in</button></div>
+        <div className="btns"><button className="cta sec" onClick={() => setText(SAMPLE)}>Use sample</button><button className="cta" disabled={busy} onClick={read}>{busy ? 'Reading…' : 'Read my check-in'}</button></div>
       </section>
       {ex && (
         <section className="card"><h2>What I heard</h2>
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '6px 0' }}>{chips.length ? chips.map(x => <span key={x} className="pill neutral">{x}</span>) : <span className="sub">Nothing I could read. Try mentioning comfort, sleep or sun.</span>}</div>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '6px 0' }}>{chips.length ? chips.map(([k, l]) => <button key={k} className="pill neutral chipx" onClick={() => drop(k)} aria-label={'Remove ' + l}>{l} <span aria-hidden="true">×</span></button>) : <span className="sub">Nothing I could read. Try mentioning comfort, sleep or sun.</span>}</div>
+          {ex.src && <p className="note" style={{ marginTop: 2 }}>{SRC_LABEL[ex.src]}. Tap an item to remove it if I got it wrong.</p>}
           <p className="sub" style={{ margin: '6px 0 0' }}><b style={{ color: 'var(--ink)' }}>Changes to today's protocol (rules):</b></p>
           <ul style={{ margin: '4px 0 0 18px', padding: 0, fontSize: 13.5 }}>
             {ex.itch && <li>Skip the vitamin C patch test today.</li>}

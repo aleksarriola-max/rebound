@@ -1,0 +1,20 @@
+import { extract, parseClinic } from './engine.js';
+
+/* Ask Workers AI to read text into fields. If it is unavailable (offline, local dev, error),
+   fall back to the on-device rules so the flow never breaks. src says which one read it. */
+async function call(mode, text) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 9000);
+  try {
+    const r = await fetch('/api/extract', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mode, text }), signal: ctl.signal });
+    const d = await r.json();
+    if (!r.ok || !d.result) throw new Error(d.error || 'failed');
+    return d.result;
+  } finally { clearTimeout(t); }
+}
+export async function readCheckin(text) {
+  try { return { ...(await call('checkin', text)), src: 'ai' }; } catch { return { ...extract(text), src: 'rules' }; }
+}
+export async function readClinic(text) {
+  try { return { items: (await call('clinic', text)).items, src: 'ai' }; } catch { return { items: parseClinic(text), src: 'rules' }; }
+}
+export const SRC_LABEL = { ai: 'Read by Workers AI · you confirm each item', rules: 'Read by on-device rules (AI not reachable) · you confirm each item' };

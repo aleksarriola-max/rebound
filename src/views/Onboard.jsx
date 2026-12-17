@@ -1,10 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { readClinic, SRC_LABEL } from '../ai.js';
 import { FZ, PROCS, SENS, SHELF_T, OSAMPLE } from '../data.js';
 import { parseClinic } from '../engine.js';
 
 export default function Onboard({ S, up, restart, finish }) {
   const o = S.ob, st = o.step, N = 6;
   const set = patch => up({ ob: { ...o, ...patch } });
+  const [busy, setBusy] = useState(false);
+  const readIt = async () => { const t = o.instr || OSAMPLE; setBusy(true); const r = await readClinic(t); setBusy(false); set({ parsed: r.items, parsedSrc: r.src, instr: t }); };
   const all = SHELF_T.map(x => x.id), owned = o.owned || all;
   return (
     <section className="card">
@@ -17,9 +20,10 @@ export default function Onboard({ S, up, restart, finish }) {
         <p className="note">Demo: your Twin starts on day 14 so you can see a full curve.</p></>)}
       {st === 1 && (<><h2>Your clinician's instructions</h2><p className="sub">Paste them, or type the key dates. REBOUND reads them and you confirm.</p>
         <textarea aria-label="Clinician instructions" placeholder={OSAMPLE} value={o.instr} onChange={e => set({ instr: e.target.value })} />
-        <div className="btns"><button className="cta sec" onClick={() => set({ instr: OSAMPLE })}>Use sample</button><button className="cta" onClick={() => set({ parsed: parseClinic(o.instr || OSAMPLE), instr: o.instr || OSAMPLE })}>Read it</button></div>
+        <div className="btns"><button className="cta sec" onClick={() => set({ instr: OSAMPLE })}>Use sample</button><button className="cta" disabled={busy} onClick={readIt}>{busy ? 'Reading…' : 'Read it'}</button></div>
         {o.parsed && (<div style={{ marginTop: 10 }}><b style={{ fontSize: 13.5 }}>I found {o.parsed.length} date{o.parsed.length === 1 ? '' : 's'}. Confirm they are right:</b>
-          {o.parsed.map(x => <div className="row" key={x.id}><div className="t"><b>{x.lab}</b><span>Not before day {x.day}</span></div><span className="pill go">Clinician</span></div>)}
+          {o.parsed.map(x => <div className="row" key={x.id}><div className="t"><b>{x.lab}</b><span>Not before day {x.day}</span></div><button className="pill go chipx" aria-label={'Remove ' + x.lab} onClick={() => set({ parsed: o.parsed.filter(y => y.id !== x.id) })}>Clinician ×</button></div>)}
+          {o.parsedSrc && <p className="note">{SRC_LABEL[o.parsedSrc]}. Remove anything that is not in your instructions.</p>}
           {!o.parsed.length && <p className="sub">No dates found. Standard rules will apply.</p>}</div>)}</>)}
       {st === 2 && (<><h2>Skin tone</h2><p className="sub">The Fitzpatrick scale helps pick the right pigmentation guidance. You can skip it.</p>
         <div className="fz">{FZ.map(f => <button key={f[0]} aria-pressed={o.fitz === f[0]} onClick={() => set({ fitz: f[0] })}><i style={{ background: f[1] }} /><b>{f[0]}</b><br />{f[2]}</button>)}
