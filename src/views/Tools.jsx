@@ -122,7 +122,7 @@ export function Clinic({ c, S, up, go }) {
           const col = p.lvl >= 3 ? 'var(--warn)' : p.lvl === 2 ? 'var(--wait)' : p.lvl === 1 ? 'var(--ask)' : 'var(--go)', op = S.clinicOpen === p.n;
           return (<div className="pt" key={p.n} role="button" tabIndex={0} aria-expanded={op} onClick={() => up({ clinicOpen: op ? null : p.n })} onKeyDown={e => { if (e.key === 'Enter') up({ clinicOpen: op ? null : p.n }); }}>
             <span className="dot" style={{ background: col }} /><span style={{ flex: 1 }}>
-              <b style={{ display: 'block' }}>{p.n} · {p.proc} · D{p.day} <span style={{ fontWeight: 400, color: 'var(--mute)' }}>· Fitz {p.fz}</span>{p.live && <span className="live">Live from this demo</span>}</b>
+              <b style={{ display: 'block' }}>{p.n} · {p.proc} · D{p.day} <span style={{ fontWeight: 400, color: 'var(--mute)' }}>· Fitz {p.fz}</span>{p.live && <span className="live" title="Built from this demo session">Live</span>}</b>
               <span className="sub" style={{ margin: 0, display: 'block' }}>{p.why}</span>
               {op && (<><span style={{ display: 'block', marginTop: 6, fontSize: 13, background: '#F3F6F9', borderRadius: 10, padding: 8 }}><b>30-second summary</b><br />{p.sum}</span>
                 <span style={{ display: 'block', marginTop: 6 }}><span className={'pill ' + (S.contacted[p.n] ? 'go' : 'neutral')} role="button" tabIndex={0} onClick={e => { e.stopPropagation(); up({ contacted: { ...S.contacted, [p.n]: !S.contacted[p.n] } }); }}>{S.contacted[p.n] ? 'Contacted' : 'Mark contacted'}</span></span></>)}
