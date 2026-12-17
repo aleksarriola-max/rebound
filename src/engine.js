@@ -31,7 +31,7 @@ function buildPersona(){
   XMAX=Math.max(36,EVENT.day+2);
 }
 const key=()=>S.pid==='custom'?'custom':S.pid;
-const A=(m,d)=>{const o=S.over[key()]&&S.over[key()][m]&&S.over[key()][m][d];return o!==undefined?o:M[m].seed[d]};
+const A=(m,d)=>{const o=S.over[key()]&&S.over[key()][m]&&S.over[key()][m][d];return o!=null&&isFinite(o)?o:M[m].seed[d]};
 const E=(m,d)=>M[m].exp(d);
 
 function lagOf(m,day){

@@ -32,3 +32,15 @@ describe('state scoping and safety', () => {
     expect(sanitize({ ...INIT, pid: 'custom', custom: null }).pid).toBe('maya');
   });
 });
+
+import { buildCtx } from './engine.js';
+import { PERS } from './data.js';
+describe('custom persona from onboarding', () => {
+  const custom = { base: 'maya', over: { ret: 28 }, fields: { id: 'custom', name: 'Sofia', fitz: 'V', proc: 'Microneedling', goal: 'your recovery', event: { day: 35, label: 'Wedding' }, clinic: PERS.maya.clinic } };
+  it('missing or null stored ratings fall back to the curve, never null', () => {
+    for (const over of [{}, { custom: null }, { custom: { red: { 14: null } } }]) {
+      const c = buildCtx(viewOf({ ...INIT, screen: 'app', pid: 'custom', day: 14, custom, over }));
+      for (let d = 0; d <= 14; d++) expect(Number.isFinite(c.A('red', d))).toBe(true);
+    }
+  });
+});

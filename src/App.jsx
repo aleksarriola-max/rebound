@@ -104,7 +104,8 @@ export default function App() {
   /* Routine ticks, red flags and check-in adjustments belong to one person on one day; questions to one person.
      Views read and write plain done / flags / questions / adj; these are mapped to the scoped stores here. */
   const S = useMemo(() => viewOf(R), [R]);
-  const up = patch => setS(s => applyPatch(s, patch));
+  /* up(patch) or up(s => patch): the function form reads the latest state, so quick successive edits never overwrite each other. */
+  const up = patch => setS(s => applyPatch(s, typeof patch === 'function' ? patch(viewOf(s)) : patch));
   const c = useMemo(() => buildCtx(S), [S]);
   useEffect(() => { try { localStorage.setItem(STORE, JSON.stringify(R)); } catch (e) { /* storage may be blocked */ } }, [R]);
   /* Keep the URL in step: tab and screen changes add a history entry, day changes replace it. */
@@ -135,7 +136,7 @@ export default function App() {
     const o = S.ob, base = o.proc === 'Fractional laser' ? 'jordan' : 'maya', over = {};
     (o.parsed || []).forEach(x => { over[x.id] = x.day; });
     const clinic = (o.parsed && o.parsed.length ? o.parsed.map(x => `No ${x.lab} until day ${x.day}.`) : PERS[base].clinic.slice(0, 1)).concat(PERS[base].clinic.slice(1));
-    up({ custom: { base, over, fields: { id: 'custom', name: o.name.trim() || 'You', fitz: o.fitz, proc: o.proc, goal: 'your recovery', event: { day: 14 + o.evd, label: o.evl || 'Event' }, clinic } }, over: { ...S.over, custom: null } });
+    up({ custom: { base, over, fields: { id: 'custom', name: o.name.trim() || 'You', fitz: o.fitz, proc: o.proc, goal: 'your recovery', event: { day: 14 + o.evd, label: o.evl || 'Event' }, clinic } }, over: (({ custom, ...rest }) => rest)(S.over) });
     loadPersona('custom'); toast('Your Twin is ready. Curves use seeded demo data.');
   };
   const nav = ['timeline', 'passport', 'clinic', 'learn'].includes(S.tab) ? 'more' : S.tab;

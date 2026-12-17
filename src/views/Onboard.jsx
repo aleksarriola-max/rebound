@@ -5,7 +5,7 @@ import { parseClinic } from '../engine.js';
 
 export default function Onboard({ S, up, restart, finish }) {
   const o = S.ob, st = o.step, N = 6;
-  const set = patch => up({ ob: { ...o, ...patch } });
+  const set = patch => up(s => ({ ob: { ...s.ob, ...patch } }));
   const [busy, setBusy] = useState(false);
   const readIt = async () => { const t = o.instr || OSAMPLE; setBusy(true); const r = await readClinic(t); setBusy(false); set({ parsed: r.items, parsedSrc: r.src, instr: t }); };
   const all = SHELF_T.map(x => x.id), owned = o.owned || all;
