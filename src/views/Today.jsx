@@ -1,6 +1,7 @@
 import React from 'react';
 import Chart from '../components/Chart.jsx';
 import PhaseRing from '../components/PhaseRing.jsx';
+import Empty from '../components/Empty.jsx';
 import { r1, clamp } from '../engine.js';
 
 export default function Today({ c, S, up, go, copy }) {
@@ -45,7 +46,7 @@ export default function Today({ c, S, up, go, copy }) {
           <button aria-pressed={m === 'red'} onClick={() => up({ metric: 'red' })}>{M.red.label}</button>
           <button aria-pressed={m === 'com'} onClick={() => up({ metric: 'com' })}>Tightness</button>
         </div>
-        <Chart c={c} m={m} day={day} />
+        <Chart c={c} m={m} day={day} fresh={S.justSaved && Date.now() - S.justSaved < 4000} />
         <div className="leg">
           <span><i style={{ borderColor: 'var(--me)' }} />My curve</span>
           <span><i style={{ borderColor: 'var(--me)', borderTopStyle: 'dotted' }} />My projection</span>
@@ -86,6 +87,7 @@ export default function Today({ c, S, up, go, copy }) {
       <details className="card fold">
         <summary><b>Paused for you · {paused.length}</b><span>{soon ? `Next back: ${soon.name}, day ${soon.from}` : 'Nothing paused'}</span></summary>
         <p className="sub">Each date comes from your clinician or a rule, never from the explanation layer.</p>
+        {!paused.length && <Empty art="calm" title="Nothing paused">Everything on your shelf is cleared for today.</Empty>}
         <div className="list">{paused.slice(0, 6).map(p => (
           <div className="row" key={p.id}><div className="t"><b>{p.name}</b><span>{p.cls} · {p.ask ? 'Ask your clinic' : `back on day ${p.from} (${fmt(p.from)})`}</span></div><span className={'pill ' + (p.ask ? 'ask' : 'wait')}>{p.ask ? 'Ask' : 'D' + p.from}</span></div>))}</div>
         <button className="cta sec" style={{ marginTop: 8 }} onClick={() => go('shelf')}>See my whole shelf</button>
@@ -103,11 +105,13 @@ export default function Today({ c, S, up, go, copy }) {
       <details className="card fold">
         <summary><b>Visual trend</b><span>{d === 'reversing' ? 'Reversing' : d === 'settling' ? 'Settling' : 'Flat'} vs yesterday</span></summary>
         <p className="sub">Direction of change against my own baseline and yesterday. Never a score and never a conclusion.</p>
-        <div className="swatches">{[0, 3, 6, 9, 12, 14].filter(x => x <= day).map(x => {
-          const t = clamp(A('red', x) / 7.5, 0, 1);
-          const col = DEEP(P.fitz) ? `rgb(${Math.round(98 + 60 * t)},${Math.round(62 - 14 * t)},${Math.round(44 - 8 * t)})` : `rgb(${Math.round(232 + 8 * t)},${Math.round(190 - 70 * t)},${Math.round(170 - 80 * t)})`;
-          return <div className="sw" key={x} style={{ background: col }}><small>D{x}</small></div>;
-        })}</div>
+        <div className="strip" role="img" aria-label="Simulated tone from day 0 to today">
+          <div className="strip-fill" style={{ background: `linear-gradient(90deg, ${Array.from({ length: day + 1 }, (_, x) => {
+            const t = clamp(A('red', x) / 7.5, 0, 1);
+            const col = DEEP(P.fitz) ? `rgb(${Math.round(98 + 60 * t)},${Math.round(62 - 14 * t)},${Math.round(44 - 8 * t)})` : `rgb(${Math.round(232 + 8 * t)},${Math.round(190 - 70 * t)},${Math.round(170 - 80 * t)})`;
+            return `${col} ${(x / Math.max(1, day)) * 100}%`; }).join(',')})` }} />
+          <div className="strip-ticks">{[0, 3, 6, 9, 12, 14].filter(x => x <= day).map(x => <span key={x} style={{ left: (x / Math.max(1, day)) * 100 + '%' }}>D{x}</span>)}</div>
+        </div>
         <p style={{ margin: '6px 0 0', fontSize: 14 }}><span className={'pill ' + (d === 'reversing' ? 'warn' : d === 'settling' ? 'go' : 'neutral')}>{d === 'reversing' ? 'Reversing' : d === 'settling' ? 'Settling' : 'Flat'}</span> vs yesterday · {A('red', day) <= A('red', 0) ? 'below' : 'above'} my day-0 baseline</p>
         <p className="note">Simulated tone chips, no photos in this demo. Design target: photo comparison runs on the phone, so face photos never have to leave the device.</p>
       </details>

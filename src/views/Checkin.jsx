@@ -4,6 +4,7 @@ import { r1 } from '../engine.js';
 import { readCheckin, SRC_LABEL } from '../ai.js';
 import useSpeech from '../useSpeech.js';
 import { measure, direction } from '../photoCompare.js';
+import Empty from '../components/Empty.jsx';
 
 const FL = ['Pain that is getting worse', 'Swelling that is spreading', 'Oozing, blisters or yellow crust', 'Fever or feeling unwell', 'Changes near my eyes or to my vision'];
 
@@ -38,6 +39,7 @@ export default function Checkin({ c, S, up, copy, toast }) {
     const k = key(), o = S.over[k] || { red: {}, com: {} };
     up({ over: { ...S.over, [k]: { red: { ...o.red, [day]: rv }, com: { ...o.com, [day]: cv } } }, ex: null });
     toast('Saved. Your curve is updated');
+    setTimeout(() => up({ tab: 'today', justSaved: Date.now() }), 450);
   };
   return (
     <>
@@ -51,7 +53,7 @@ export default function Checkin({ c, S, up, copy, toast }) {
       </section>
       {ex && (
         <section className="card"><h2>What I heard</h2>
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '6px 0' }}>{chips.length ? chips.map(([k, l]) => <button key={k} className="pill neutral chipx" onClick={() => drop(k)} aria-label={'Remove ' + l}>{l} <span aria-hidden="true">×</span></button>) : <span className="sub">Nothing I could read. Try mentioning comfort, sleep or sun.</span>}</div>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '6px 0' }}>{chips.length ? chips.map(([k, l]) => <button key={k} className="pill neutral chipx" onClick={() => drop(k)} aria-label={'Remove ' + l}>{l} <span aria-hidden="true">×</span></button>) : <Empty art="listen" title="Nothing I could pick up">Try mentioning comfort, itching, sleep, sun or exercise.</Empty>}</div>
           {ex.src && <p className="note" style={{ marginTop: 2 }}>{SRC_LABEL[ex.src]}. Tap an item to remove it if I got it wrong.</p>}
           <p className="sub" style={{ margin: '6px 0 0' }}><b style={{ color: 'var(--ink)' }}>Changes to today's protocol (rules):</b></p>
           <ul style={{ margin: '4px 0 0 18px', padding: 0, fontSize: 13.5 }}>

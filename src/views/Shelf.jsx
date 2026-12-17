@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { INTER, CATALOG, SHELF_T } from '../data.js';
+import Empty from '../components/Empty.jsx';
 
 export default function Shelf({ c, S }) {
   const { SHELF, statusOf } = c, day = S.day;
@@ -17,7 +18,7 @@ export default function Shelf({ c, S }) {
           const r = rule(k), st = r ? statusOf(r, day) : { k: 'ask', t: 'Ask clinician' };
           return (<div className="row" key={n}><div className="t"><b>{n}</b><span>{b} · {r ? r.cls : 'Unknown class'}{r && st.k === 'wait' ? ` · ${r.src === 'c' ? 'clinician' : 'rule'} date, ${c.fmt(r.from)}` : ''}</span></div><span className={'pill ' + st.k}>{st.t}</span></div>);
         })}</div>}
-        {q.trim().length >= 2 && !hits.length && <p className="sub" style={{ marginTop: 8 }}>Not in this demo catalogue. Ask your clinic or pharmacist, and check the label for retinoids, acids or benzoyl peroxide.</p>}
+        {q.trim().length >= 2 && !hits.length && <Empty art="search" title="Not in this demo catalogue">Ask your clinic or pharmacist, and check the label for retinoids, acids or benzoyl peroxide.</Empty>}
       </section>
       {[['go', 'Use'], ['wait', 'Pause'], ['ask', 'Ask clinician']].map(([k, t]) => {
         const items = SHELF.filter(p => statusOf(p, day).k === k); if (!items.length) return null;

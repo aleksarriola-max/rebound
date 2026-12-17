@@ -4,7 +4,7 @@ import { clamp, r1, band } from '../engine.js';
 const W = 372, H = 214, pl = 28, pr = 10, pt = 28, pb = 24, YMAX = 8;
 
 /* Healing curve: my values, expected curve, usual band, projection, optional what-if paths. */
-export default function Chart({ c, m, day, extra = [], hint }) {
+export default function Chart({ c, m, day, extra = [], hint, fresh }) {
   const { XMAX, EVENT, PHASES, fmt, E, A, proj, M } = c;
   const [hov, setHov] = useState(null);
   const X = d => pl + (d / XMAX) * (W - pl - pr);
@@ -47,7 +47,7 @@ export default function Chart({ c, m, day, extra = [], hint }) {
   };
   return (
     <>
-      <svg key={day + m} className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${M[m].label} over recovery days: your curve, expected curve and usual band`} onPointerMove={onMove} onPointerDown={onMove}>
+      <svg key={day + m + (fresh ? 'f' : '')} className={'chart' + (fresh ? ' fresh' : '')} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${M[m].label} over recovery days: your curve, expected curve and usual band`} onPointerMove={onMove} onPointerDown={onMove}>
         <defs><linearGradient id={gid} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0A6B78" stopOpacity=".28" /><stop offset="1" stopColor="#0A6B78" stopOpacity="0" /></linearGradient></defs>
         {PHASES.filter(p => p.from < XMAX).map(p => {
           const b = Math.min(p.to + 1, XMAX), on = day >= p.from && day <= p.to;
@@ -58,7 +58,7 @@ export default function Chart({ c, m, day, extra = [], hint }) {
         <path className="fadein" d={bandPath} fill="var(--band)" />
         <path d={path(ex)} fill="none" stroke="var(--exp)" strokeWidth="1.6" strokeDasharray="4 3" />
         <line x1={X(EVENT.day)} x2={X(EVENT.day)} y1="22" y2={H - pb} stroke="#C9455E" strokeWidth="1.4" strokeDasharray="2 3" />
-        <text x={X(EVENT.day) - 3} y={H - pb - 5} fontSize="9" textAnchor="end" fill="#C9455E" fontWeight="700">Event D{EVENT.day}</text>
+        <g transform={`translate(${X(EVENT.day)} ${pt + 4})`}><rect x="-34" y="-1" width="32" height="13" rx="6" fill="#FBE9EC" /><text x="-18" y="9" fontSize="8.5" textAnchor="middle" fill="#C9455E" fontWeight="700">D{EVENT.day}</text></g>
         <path d={path(pp)} fill="none" stroke="var(--me)" strokeWidth="2" strokeDasharray="1.5 3.5" strokeLinecap="round" />
         {extra.map(x => {
           const q = []; for (let d = day; d <= XMAX; d += 0.5) q.push([d, x.fn(d)]);
@@ -68,6 +68,7 @@ export default function Chart({ c, m, day, extra = [], hint }) {
         <path className="area" d={smooth(ac) + `L${X(day).toFixed(1)} ${Y(0).toFixed(1)}L${X(0).toFixed(1)} ${Y(0).toFixed(1)}Z`} fill={`url(#${gid})`} />
         <path className="draw" pathLength="1" d={smooth(ac)} fill="none" stroke="var(--me)" strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round" />
         {ac.map((p, i) => <circle key={p[0]} className="dotin" style={{ animationDelay: (0.15 + (i / Math.max(1, ac.length)) * 1.1).toFixed(2) + 's' }} cx={X(p[0])} cy={Y(p[1])} r="2" fill="#fff" stroke="var(--me)" strokeWidth="1.4" />)}
+        {fresh && <text className="newpt" x={X(last[0])} y={Y(last[1]) + 20} fontSize="9.5" fontWeight="700" textAnchor="middle" fill="#0A6B78">Saved</text>}
         <circle className="halo" cx={X(last[0])} cy={Y(last[1])} r="5.5" fill="var(--me)" />
         <circle className="pulse" cx={X(last[0])} cy={Y(last[1])} r="5.5" fill="var(--me)" stroke="#fff" strokeWidth="2" />
         <text x={X(day) + 7} y={Y(last[1]) - 9} fontSize="10" fontWeight="700" fill="#0E1B2B">Today</text>
