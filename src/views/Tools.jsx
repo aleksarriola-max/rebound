@@ -98,8 +98,15 @@ Photos: ${S.priv.photos ? 'shared by choice' : 'not shared'}`}</pre></section>
   );
 }
 
-export function Clinic({ S, up, go }) {
-  const sorted = PATIENTS.slice().sort((a, b) => b.lvl - a.lvl), call = sorted.filter(p => p.lvl >= 2).length;
+export function Clinic({ c, S, up, go }) {
+  /* The demo person appears live, built from what they actually did in this session. */
+  const { P, dir, A, fmt } = c, d0 = S.day, rv = dir('red', d0) === 'reversing', q = S.questions || [];
+  const checked = !!S.adj || !!(S.over[c.key()] && S.over[c.key()].red && S.over[c.key()].red[d0] !== undefined);
+  const lvl = S.flags.length || rv ? 3 : !checked ? 2 : q.length ? 1 : 0;
+  const why = S.flags.length ? 'Self-screen: ' + S.flags[0].toLowerCase() : rv ? `Trend changed direction on day ${d0}` : !checked ? 'No check-in yet today' : q.length ? `${q.length} question${q.length > 1 ? 's' : ''} for the clinic` : 'Within the usual band';
+  const live = { n: P.name.slice(0, 1).toUpperCase() + '.', live: true, proc: P.proc, day: d0, fz: P.fitz || '–', lvl, why,
+    sum: `Day ${d0} (${fmt(d0)}). ${c.M.red.label} ${A('red', d0).toFixed(1)}, ${dir('red', d0)} vs yesterday. ${S.flags.length ? 'Ticked: ' + S.flags.join('; ') + '. ' : 'No red-flag items. '}${q.length ? 'Questions: ' + q.join('; ') + '.' : 'No questions.'}` };
+  const sorted = [live, ...PATIENTS].sort((a, b) => b.lvl - a.lvl), call = sorted.filter(p => p.lvl >= 2).length;
   const bands = [0, 190].map((x0, i) => {
     const w = i ? 10 : 26, pts = [];
     for (let d = 0; d <= 14; d++) { const e = 0.5 + 6.8 * Math.exp(-(d - 1) / 3.8) * (d ? 1 : 0.8); pts.push([x0 + 8 + d * 11, 100 - e * 10, w * Math.exp(-d / 9)]); }
@@ -110,12 +117,12 @@ export function Clinic({ S, up, go }) {
     <>
       <Back go={go} />
       <section className="card"><p className="eyebrow">Clinic triage · demo</p><h2>{call} patients need a call today</h2>
-        <p className="sub">Sorted by who needs attention first. Initials only, all seeded demo data. REBOUND flags a change in direction or a missed check-in, never a condition.</p>
+        <p className="sub">Sorted by who needs attention first. Initials only. The patient marked live is the person in this demo; the others are seeded. REBOUND flags a change in direction or a missed check-in, never a condition.</p>
         <div className="list">{sorted.map(p => {
           const col = p.lvl >= 3 ? 'var(--warn)' : p.lvl === 2 ? 'var(--wait)' : p.lvl === 1 ? 'var(--ask)' : 'var(--go)', op = S.clinicOpen === p.n;
           return (<div className="pt" key={p.n} role="button" tabIndex={0} aria-expanded={op} onClick={() => up({ clinicOpen: op ? null : p.n })} onKeyDown={e => { if (e.key === 'Enter') up({ clinicOpen: op ? null : p.n }); }}>
             <span className="dot" style={{ background: col }} /><span style={{ flex: 1 }}>
-              <b style={{ display: 'block' }}>{p.n} · {p.proc} · D{p.day} <span style={{ fontWeight: 400, color: 'var(--mute)' }}>· Fitz {p.fz}</span></b>
+              <b style={{ display: 'block' }}>{p.n} · {p.proc} · D{p.day} <span style={{ fontWeight: 400, color: 'var(--mute)' }}>· Fitz {p.fz}</span>{p.live && <span className="live">Live from this demo</span>}</b>
               <span className="sub" style={{ margin: 0, display: 'block' }}>{p.why}</span>
               {op && (<><span style={{ display: 'block', marginTop: 6, fontSize: 13, background: '#F3F6F9', borderRadius: 10, padding: 8 }}><b>30-second summary</b><br />{p.sum}</span>
                 <span style={{ display: 'block', marginTop: 6 }}><span className={'pill ' + (S.contacted[p.n] ? 'go' : 'neutral')} role="button" tabIndex={0} onClick={e => { e.stopPropagation(); up({ contacted: { ...S.contacted, [p.n]: !S.contacted[p.n] } }); }}>{S.contacted[p.n] ? 'Contacted' : 'Mark contacted'}</span></span></>)}

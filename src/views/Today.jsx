@@ -8,6 +8,9 @@ export default function Today({ c, S, up, go, copy }) {
   const day = S.day, m = S.metric, ph = phaseOf(day), rev = dir('red', day) === 'reversing', uv = UV[day];
   const paused = SHELF.filter(p => p.ask || day < p.from);
   const d = dir('red', day);
+  const lag = Math.round(c.lagOf ? c.lagOf(m, day) || 0 : 0), n = day + 1;
+  const outside = Array.from({ length: n }, (_, x) => x).filter(x => c.above(m, x)).length;
+  const conf = Math.min(1, n / 14), confT = conf < 0.4 ? 'Early' : conf < 0.85 ? 'Building' : 'Settled';
   const checked = !!S.adj || !!(S.over[c.key()] && S.over[c.key()].red && S.over[c.key()].red[day] !== undefined);
   const soon = SHELF.filter(p => !p.ask && p.from > day).sort((a, b) => a.from - b.from)[0];
   const slots = ['AM', 'PM'].map(sl => { const r = routine(day, sl); return [sl, r.filter(p => S.done[sl + p.id]).length, r.length]; });
@@ -48,6 +51,15 @@ export default function Today({ c, S, up, go, copy }) {
           <span><i style={{ borderColor: 'var(--me)', borderTopStyle: 'dotted' }} />My projection</span>
           <span><i className="d" style={{ borderColor: 'var(--exp)' }} />Expected, skin like mine</span>
           <span><i className="b" />Usual band</span>
+        </div>
+        <div className="learned">
+          <h3>What your Twin has learned<span className="pill neutral">{confT}</span></h3>
+          <div className="conf"><span>{n} check-ins</span><i><em style={{ width: conf * 100 + '%' }} /></i><span>{Math.round(conf * 100)}%</span></div>
+          <ul>
+            <li>Your pace: {lag === 0 ? 'right on the expected path' : `about ${Math.abs(lag)} day${Math.abs(lag) === 1 ? '' : 's'} ${lag > 0 ? 'slower' : 'faster'} than skin like yours`}. Projections and What-if dates now use your pace, not the average.</li>
+            <li>{outside === 0 ? 'Every day so far has stayed inside the usual band.' : `${outside} of ${n} days were above the usual band${dir(m, day) === 'reversing' ? ', including today' : ''}. Your summary for the clinic includes them.`}</li>
+            <li>{n < 7 ? 'A few more daily check-ins and your own band starts to replace the general one.' : 'From here, your own pattern carries more weight than the general curve for skin like yours.'}</li>
+          </ul>
         </div>
         <p className="note">Demo model: the expected curve and band are illustrative seeded values for Fitzpatrick {P.fitz} after {P.proc.toLowerCase()}. They are not clinical references. In production they start from clinician protocol templates and personalise as you check in.{DEEP(P.fitz) ? ' Warmth, tightness and darkening are tracked because redness is harder to see on deeper skin tones.' : ''}</p>
       </section>
