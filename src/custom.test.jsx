@@ -11,3 +11,14 @@ it('every screen renders for a custom persona with null overrides', () => {
     }
   }
 });
+
+import { scannedPersona } from './App.jsx';
+import PharmV from './views/Pharm.jsx';
+it('a scanned personal passport shows that person\'s clinician dates, not the demo base', () => {
+  const sc = scannedPersona({ base: 'maya', over: { ret: 28 } });
+  const S = viewOf({ ...INIT, screen: 'pharm', pid: 'maya', day: 14, scanned: { priv: { checkins: true, shelf: true }, exp: Date.now() + 1e6, day: 14, custom: sc }, counter: 'ret' });
+  const c = buildCtx({ ...S, pid: 'custom', custom: sc, day: 14, ob: { ...S.ob, owned: null }, over: {} });
+  const html = renderToString(<PharmV c={c} S={S} up={() => {}} exit={() => {}} />).replace(/<!-- -->/g, '');
+  expect(html).toContain('No retinoid until day 28');
+  expect(html).toContain('Pause until D28');
+});

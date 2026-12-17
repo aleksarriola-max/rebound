@@ -53,4 +53,6 @@ it('passport code round trip, privacy and expiry', () => {
   expect(r).toMatchObject({ ok: true, pid: 'jordan', day: 9, priv: { checkins: false, shelf: true } });
   expect(readCode(c, now + 8 * 864e5)).toMatchObject({ ok: false, why: 'expired' });
   expect(readCode('x.1.1.zz').ok).toBe(false);
+  const own = makeCode('custom', { base: 'jordan', over: { ret: 28, aha: 21 } }, 7, { checkins: true, shelf: true, days: 1 }, now);
+  expect(readCode(own, now)).toMatchObject({ ok: true, pid: 'jordan', day: 7, custom: { base: 'jordan', over: { ret: 28, aha: 21 } } });
 });

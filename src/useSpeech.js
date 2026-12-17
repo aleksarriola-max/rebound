@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 
 /* Browser speech recognition (Chrome, Edge, Safari). Text only reaches the app as a transcript. */
-export default function useSpeech(onText) {
+export default function useSpeech(onText, current = '') {
   const Rec = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
   const [on, setOn] = useState(false), [err, setErr] = useState('');
-  const rec = useRef(null), cb = useRef(onText);
-  cb.current = onText;
+  const rec = useRef(null), cb = useRef(onText), cur = useRef(current);
+  cb.current = onText; cur.current = current;
   useEffect(() => () => rec.current && rec.current.abort(), []);
   const start = () => {
     if (!Rec) return;
     const r = new Rec();
     r.lang = 'en-US'; r.interimResults = true; r.continuous = true;
-    let base = '';
+    let base = cur.current.trim() ? cur.current.trim() + ' ' : '';
     r.onresult = e => {
       let fin = '', mid = '';
       for (let i = e.resultIndex; i < e.results.length; i++) (e.results[i].isFinal ? (fin += e.results[i][0].transcript) : (mid += e.results[i][0].transcript));

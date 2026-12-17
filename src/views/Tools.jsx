@@ -72,7 +72,7 @@ export function Passport({ c, S, up, go, copyLink, copy }) {
   const { P, SHELF, phaseOf, fmt, dir } = c, day = S.day, id = 'RBD-' + P.name.toUpperCase().slice(0, 5) + '-1202';
   const Sw = ({ k, t, s }) => <label className="sw2"><span>{t}<small>{s}</small></span><input type="checkbox" role="switch" checked={S.priv[k]} onChange={e => up({ priv: { ...S.priv, [k]: e.target.checked } })} /></label>;
   const paused = SHELF.filter(p => !p.ask && p.from > day).map(p => p.cls.split(' (')[0]).join(', ') || 'none';
-  const url = shareUrl(makeCode(S.pid, S.custom && S.custom.base, day, S.priv));
+  const url = shareUrl(makeCode(S.pid, S.custom, day, S.priv));
   return (
     <>
       <Back go={go} />
@@ -103,7 +103,7 @@ export function Clinic({ c, S, up, go }) {
   const { P, dir, A, fmt } = c, d0 = S.day, rv = dir('red', d0) === 'reversing', q = S.questions || [];
   const checked = !!S.adj || !!(S.over[c.key()] && S.over[c.key()].red && S.over[c.key()].red[d0] !== undefined);
   const lvl = S.flags.length || rv ? 3 : !checked ? 2 : q.length ? 1 : 0;
-  const why = S.flags.length ? 'Self-screen: ' + S.flags[0].toLowerCase() : rv ? `Trend changed direction on day ${d0}` : !checked ? 'No check-in yet today' : q.length ? `${q.length} question${q.length > 1 ? 's' : ''} for the clinic` : 'Within the usual band';
+  const why = [S.flags.length && 'Self-screen: ' + S.flags[0].toLowerCase(), rv && `Trend changed direction on day ${d0}`, !checked && 'No check-in yet today', q.length && `${q.length} question${q.length > 1 ? 's' : ''} for the clinic`].filter(Boolean).join(' · ') || 'Within the usual band';
   const live = { n: P.name.slice(0, 1).toUpperCase() + '.', live: true, proc: P.proc, day: d0, fz: P.fitz || '–', lvl, why,
     sum: `Day ${d0} (${fmt(d0)}). ${c.M.red.label} ${A('red', d0).toFixed(1)}, ${dir('red', d0)} vs yesterday. ${S.flags.length ? 'Ticked: ' + S.flags.join('; ') + '. ' : 'No red-flag items. '}${q.length ? 'Questions: ' + q.join('; ') + '.' : 'No questions.'}` };
   const sorted = [live, ...PATIENTS].sort((a, b) => b.lvl - a.lvl), call = sorted.filter(p => p.lvl >= 2).length;

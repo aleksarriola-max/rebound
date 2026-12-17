@@ -30,6 +30,8 @@ describe('state scoping and safety', () => {
     const o = sanitize({ ...INIT, pid: 'hacker', day: 99, tab: 'admin', screen: 'x', doneBy: [] });
     expect(o).toMatchObject({ pid: 'maya', day: 14, tab: 'today', screen: 'start', doneBy: {} });
     expect(sanitize({ ...INIT, pid: 'custom', custom: null }).pid).toBe('maya');
+    expect(sanitize({ ...INIT, day: 0 }).day).toBe(1);
+    expect(sanitize({ ...INIT, day: 'x' }).day).toBe(14);
   });
 });
 

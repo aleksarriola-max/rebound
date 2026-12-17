@@ -2,7 +2,7 @@ import React from 'react';
 import { COUNTER } from '../data.js';
 
 export default function Pharm({ c, S, up, exit }) {
-  const { P, SHELF, statusOf, phaseOf, fmt, dir } = c, day = S.day;
+  const { P, SHELF, statusOf, phaseOf, fmt, dir } = c, day = S.scanned && S.scanned.custom ? S.scanned.day : S.day;
   const sel = COUNTER.find(x => x[0] === S.counter) || COUNTER[0], p = SHELF.find(x => x.id === sel[0]), st = p ? statusOf(p, day) : { k: 'ask', t: 'Ask clinician' };
   const flagged = COUNTER.filter(x => { const q = SHELF.find(y => y.id === x[0]); return q && statusOf(q, day).k !== 'go'; }).length;
   const d = dir('red', day);

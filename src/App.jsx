@@ -21,13 +21,20 @@ const INIT = {
 const NAV = [['today', 'Today', 'M3 17l5-6 4 3 4-7 5 5M3 21h18'], ['whatif', 'What if', 'M12 3v5M12 16v5M3 12h5M16 12h5'], ['shelf', 'Shelf', 'M4 3h6v18H4zM14 8h6v13h-6z'], ['checkin', 'Check-in', 'M9 3h6v11H9zM5 11a7 7 0 0014 0M12 18v3'], ['more', 'More', 'M5 12h.01M12 12h.01M19 12h.01']];
 
 import { readCode } from './passcode.js';
+/* A scanned personal passport becomes a read-only persona for the pharmacist view only; it never replaces this device's own data. */
+const LABS = { ret: 'retinoid', aha: 'AHA', bha: 'BHA', bpo: 'benzoyl peroxide' };
+export function scannedPersona({ base, over }) {
+  const B = PERS[base], lines = Object.entries(over).map(([k, d]) => `No ${LABS[k]} until day ${d}.`);
+  return { base, over, fields: { id: 'custom', name: 'Passport holder', fitz: '', proc: B.proc, goal: 'their recovery', event: B.event, clinic: (lines.length ? lines : B.clinic.slice(0, 1)).concat(B.clinic.slice(1)) } };
+}
 function fromLink() {
   try {
     const q = new URLSearchParams(location.search).get('scan');
     if (!q) return null;
     history.replaceState(null, '', location.pathname);
     const r = readCode(q);
-    return r.ok ? { pid: r.pid, day: r.day, screen: 'pharm', scanned: { priv: r.priv, exp: r.exp } } : { screen: 'pharm', scanned: { bad: r.why } };
+    if (!r.ok) return { screen: 'pharm', scanned: { bad: r.why } };
+    return r.custom ? { screen: 'pharm', scanned: { priv: r.priv, exp: r.exp, day: r.day, custom: scannedPersona(r.custom) } } : { pid: r.pid, day: r.day, screen: 'pharm', scanned: { priv: r.priv, exp: r.exp } };
   } catch (e) { return null; }
 }
 function load() {
@@ -48,7 +55,7 @@ function loadSaved() {
 export function sanitize(s) {
   const o = { ...s };
   if (!['maya', 'jordan', 'custom'].includes(o.pid) || (o.pid === 'custom' && !o.custom)) o.pid = 'maya';
-  o.day = Math.min(14, Math.max(1, Math.round(+o.day) || 14));
+  o.day = Number.isFinite(+o.day) && o.day !== null && o.day !== '' ? Math.min(14, Math.max(1, Math.round(+o.day))) : 14;
   if (!TABS.includes(o.tab)) o.tab = 'today';
   if (!SCREENS.includes(o.screen)) o.screen = 'start';
   for (const k of ['doneBy', 'flagsBy', 'qBy', 'adjBy', 'over', 'open', 'contacted']) if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = {};
@@ -106,7 +113,8 @@ export default function App() {
   const S = useMemo(() => viewOf(R), [R]);
   /* up(patch) or up(s => patch): the function form reads the latest state, so quick successive edits never overwrite each other. */
   const up = patch => setS(s => applyPatch(s, typeof patch === 'function' ? patch(viewOf(s)) : patch));
-  const c = useMemo(() => buildCtx(S), [S]);
+  const pharmView = S.screen === 'pharm' && S.scanned && S.scanned.custom;
+  const c = useMemo(() => buildCtx(pharmView ? { ...S, pid: 'custom', custom: S.scanned.custom, day: S.scanned.day, ob: { ...S.ob, owned: null }, over: {} } : S), [S, pharmView]);
   useEffect(() => { try { localStorage.setItem(STORE, JSON.stringify(R)); } catch (e) { /* storage may be blocked */ } }, [R]);
   /* Keep the URL in step: tab and screen changes add a history entry, day changes replace it. */
   useEffect(() => {
@@ -116,7 +124,7 @@ export default function App() {
     history[sameView ? 'replaceState' : 'pushState'](null, '', h);
   }, [R.screen, R.pid, R.day, R.tab]);
   useEffect(() => {
-    const on = () => { const h = fromHash(); if (h) setS(s => sanitize({ ...s, ...h })); else if (location.hash === '#/' || !location.hash) setS(s => ({ ...s, screen: 'start' })); };
+    const on = () => { const h = fromHash(); if (h) setS(s => sanitize({ ...s, ...h })); else if (location.hash === '#/' || !location.hash) setS(s => ({ ...s, screen: 'start' })); else setS(s => { history.replaceState(null, '', hashOf(s)); return s; }); };
     window.addEventListener('popstate', on);
     return () => window.removeEventListener('popstate', on);
   }, []);

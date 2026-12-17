@@ -25,11 +25,11 @@ export default function Checkin({ c, S, up, copy, toast }) {
         up({ photoRef: { ...(S.photoRef || {}), [pk]: nh } });
         setCmp({ vsBase: base && base.day !== day ? direction(m, base) : null, vsPrev: prev ? direction(m, prev) : null, first: !base || base.day === day });
       } catch (e) { setCmp({ err: true }); }
-      setPhoto(url);
+      setPhoto(old => { if (old) URL.revokeObjectURL(old); return url; });
     };
     img.src = url;
   };
-  const mic = useSpeech(setText);
+  const mic = useSpeech(setText, text);
   const read = async () => { if (mic.on) mic.stop(); const t = text.trim() || SAMPLE; setBusy(true); const r = await readCheckin(t); setBusy(false); const ex = { text: t, ...r }; up({ ex, adj: ex }); };
   const drop = k => { const nx = { ...ex, [k]: k === 'sleep' ? null : false }; up({ ex: nx, adj: nx }); };
   const rv0 = A('red', day) + (ex && ex.sun ? 0.3 : 0), cv0 = A('com', day) + (ex && (ex.itch || ex.tight) ? 0.4 : 0);
