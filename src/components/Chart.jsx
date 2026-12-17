@@ -41,7 +41,7 @@ export default function Chart({ c, m, day, extra = [], hint }) {
         })}
         {[0, 2, 4, 6, 8].map(v => (<g key={v}><line x1={pl} x2={W - pr} y1={Y(v)} y2={Y(v)} stroke="#E3E8EE" /><text x={pl - 5} y={Y(v) + 3} fontSize="9" textAnchor="end" fill="#5A6778">{v}</text></g>))}
         {Array.from({ length: Math.floor(XMAX / 7) + 1 }, (_, i) => i * 7).map(d => <text key={d} x={X(d)} y={H - 8} fontSize="9" textAnchor="middle" fill="#5A6778">D{d}</text>)}
-        <path d={bandPath} fill="var(--band)" />
+        <path className="fadein" d={bandPath} fill="var(--band)" />
         <path d={path(ex)} fill="none" stroke="var(--exp)" strokeWidth="1.6" strokeDasharray="4 3" />
         <line x1={X(EVENT.day)} x2={X(EVENT.day)} y1="22" y2={H - pb} stroke="#C9455E" strokeWidth="1.4" strokeDasharray="2 3" />
         <text x={X(EVENT.day) - 3} y={H - pb - 5} fontSize="9" textAnchor="end" fill="#C9455E" fontWeight="700">Event D{EVENT.day}</text>
@@ -51,9 +51,9 @@ export default function Chart({ c, m, day, extra = [], hint }) {
           return <path key={x.k} d={path(q)} fill="none" stroke={x.c} strokeWidth="2.4" strokeDasharray={x.dash ? '6 3' : undefined} />;
         })}
         <line x1={X(day)} x2={X(day)} y1="22" y2={H - pb} stroke="#0E1B2B" strokeOpacity=".35" />
-        <path d={path(ac)} fill="none" stroke="var(--me)" strokeWidth="2.6" strokeLinejoin="round" />
+        <path className="draw" pathLength="1" d={path(ac)} fill="none" stroke="var(--me)" strokeWidth="2.6" strokeLinejoin="round" />
         {ac.map(p => <circle key={p[0]} cx={X(p[0])} cy={Y(p[1])} r="2" fill="#fff" stroke="var(--me)" strokeWidth="1.4" />)}
-        <circle cx={X(last[0])} cy={Y(last[1])} r="5.5" fill="var(--me)" stroke="#fff" strokeWidth="2" />
+        <circle className="pulse" cx={X(last[0])} cy={Y(last[1])} r="5.5" fill="var(--me)" stroke="#fff" strokeWidth="2" />
         <text x={X(day) + 7} y={Y(last[1]) - 9} fontSize="10" fontWeight="700" fill="#0E1B2B">Today</text>
         {hov !== null && <line x1={X(hov)} x2={X(hov)} y1="22" y2={H - pb} stroke="#0E1B2B" strokeWidth="1" pointerEvents="none" />}
         <rect x={pl} y="22" width={W - pl - pr} height={H - pt - pb + 6} fill="transparent" />
