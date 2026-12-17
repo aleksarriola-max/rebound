@@ -56,7 +56,30 @@ export default function App() {
     more: <More {...props} openPharm={openPharm} loadPersona={loadPersona} restart={restart} />, timeline: <Timeline {...props} />,
     passport: <Passport {...props} copyLink={copyLink} />, clinic: <Clinic {...props} />, learn: <Learn {...props} />
   })[S.tab];
+  const demo = (pid, patch) => setS(s => ({ ...s, started: true, pid, day: 14, ex: null, flags: [], screen: 'app', tab: 'today', metric: 'red', wi: 'ret', counter: 'aha', ...patch }));
+  const STEPS = [
+    ['Day 4 · the trend turns', 'Maya, Fitzpatrick V. The Twin sees her warmth reverse and offers a one-tap clinic summary. It never names a cause.', () => demo('maya', { day: 4 })],
+    ['Day 14 · what if I use glycolic?', 'Her clinician said day 21. The Twin draws both paths to her graduation photos.', () => demo('maya', { tab: 'whatif', wi: 'aha' })],
+    ['Day 14 · a different skin, a different path', 'Jordan, Fitzpatrick II, fractional laser. Settling ahead of expected; retinoid allowed.', () => demo('jordan')],
+    ['Clinic · who needs a call today', 'Patients sorted by trend reversal, red flags and missed check-ins.', () => demo('maya', { tab: 'clinic' })],
+    ['Pharmacy · stop a wrong purchase', 'Scan the passport, pick the product, get Use, Pause or Ask with the clinician date.', openPharm],
+  ];
   return (
+    <div className="stage">
+    <aside className="side" aria-label="About this prototype">
+      <span className="wm">REBOUND</span>
+      <h1>The first system that learns how your skin heals.</h1>
+      <p className="lede">Your clinic does the procedure. REBOUND gives you the recovery: a Healing Twin that compares your daily check-ins with the expected path for skin like yours, and tells you what to do today.</p>
+      <div className="tiers" aria-label="Who decides">
+        <div><b>1</b><span><strong>Clinician instructions</strong> always win</span></div>
+        <div><b>2</b><span><strong>Rules</strong> decide anything safety-related</span></div>
+        <div><b>3</b><span><strong>AI</strong> only explains what was decided</span></div>
+      </div>
+      <p className="eyebrow">Demo in five moments</p>
+      <ol className="steps">{STEPS.map(([t, d, f], i) => <li key={i}><button onClick={f}><b>{t}</b><span>{d}</span></button></li>)}</ol>
+      <p className="fine">Prototype for L'Oréal Brandstorm 2027. Seeded demo data, no clinical claims. Education and support only, never a medical assessment.</p>
+    </aside>
+    <div className="device">
     <div className="app" data-screen={S.screen}>
       {inApp && (
         <header className="top">
@@ -73,6 +96,8 @@ export default function App() {
           {NAV.map(([k, t, d]) => (<button key={k} aria-current={nav === k ? 'page' : undefined} onClick={() => go(k)}><svg viewBox="0 0 24 24"><path d={d} /></svg>{t}</button>))}
         </nav>)}
       {msg && <div className="toast" role="status">{msg}</div>}
+    </div>
+    </div>
     </div>
   );
 }
