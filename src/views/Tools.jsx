@@ -116,7 +116,7 @@ export function Clinic({ c, S, up, go }) {
   return (
     <>
       <Back go={go} />
-      <section className="card"><p className="eyebrow">Clinic triage · demo</p><h2>{call} patients need a call today</h2>
+      <section className="card"><p className="eyebrow">Clinic triage · demo</p><h2>{call} patient{call === 1 ? '' : 's'} need{call === 1 ? 's' : ''} a call today</h2>
         <p className="sub">Sorted by who needs attention first. Initials only. The patient marked live is the person in this demo; the others are seeded. REBOUND flags a change in direction or a missed check-in, never a condition.</p>
         <div className="list">{sorted.map(p => {
           const col = p.lvl >= 3 ? 'var(--warn)' : p.lvl === 2 ? 'var(--wait)' : p.lvl === 1 ? 'var(--ask)' : 'var(--go)', op = S.clinicOpen === p.n;

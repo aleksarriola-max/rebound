@@ -57,7 +57,7 @@ export default function Today({ c, S, up, go, copy }) {
           <div className="conf"><span>{n} check-ins</span><i><em style={{ width: conf * 100 + '%' }} /></i><span>{Math.round(conf * 100)}%</span></div>
           <ul>
             <li>Your pace: {lag === 0 ? 'right on the expected path' : `about ${Math.abs(lag)} day${Math.abs(lag) === 1 ? '' : 's'} ${lag > 0 ? 'slower' : 'faster'} than skin like yours`}. Projections and What-if dates now use your pace, not the average.</li>
-            <li>{outside === 0 ? 'Every day so far has stayed inside the usual band.' : `${outside} of ${n} days were above the usual band${dir(m, day) === 'reversing' ? ', including today' : ''}. Your summary for the clinic includes them.`}</li>
+            <li>{outside === 0 ? 'Every day so far has stayed inside the usual band.' : `${outside} of ${n} days ${outside === 1 ? 'was' : 'were'} above the usual band${dir(m, day) === 'reversing' ? ', including today' : ''}. Your summary for the clinic includes them.`}</li>
             <li>{n < 7 ? 'A few more daily check-ins and your own band starts to replace the general one.' : 'From here, your own pattern carries more weight than the general curve for skin like yours.'}</li>
           </ul>
         </div>

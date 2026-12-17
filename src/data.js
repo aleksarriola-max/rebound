@@ -59,7 +59,6 @@ export const PERS={
 
 export const PATIENTS=[
  {n:'R.T.',proc:'Fractional laser',day:4,fz:'IV',lvl:3,why:'Trend reversed on day 4 · self-screen: pain getting worse',sum:'Day 4. Self-rated warmth 6.4, up from 5.5 yesterday, above the usual band. Ticked: pain that is getting worse. Routine followed. Asked to call today.'},
- {n:'M.K.',proc:'Microneedling',day:4,fz:'V',lvl:3,why:'Trend changed direction on day 4',sum:'Day 4. Warmth and tone 5.7 vs 5.2 yesterday, above the usual band (5.5). Routine followed, no red-flag items ticked. Patient asked about darkening.'},
  {n:'J.L.',proc:'Chemical peel',day:6,fz:'III',lvl:2,why:'Missed 2 check-ins',sum:'Day 6. Last check-in on day 3: settling as expected. No check-in for 2 days. Nothing reported. A friendly nudge is suggested.'},
  {n:'A.P.',proc:'Injectable',day:2,fz:'II',lvl:1,why:'Question about exercise',sum:'Day 2. Asked when exercise is fine. Clinician instruction says day 3. No concerns reported.'},
  {n:'S.O.',proc:'Fractional laser',day:9,fz:'VI',lvl:0,why:'Within the usual band',sum:'Day 9. Warmth and tone 2.4, expected 1.9, inside the usual band. All check-ins done.'},
