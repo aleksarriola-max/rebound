@@ -16,7 +16,7 @@ export default function Onboard({ S, up, restart, finish }) {
       {st === 0 && (<><h2>What did you have done?</h2>
         <div className="chips" style={{ marginTop: 8 }}>{PROCS.map(p => <button key={p} aria-pressed={o.proc === p} onClick={() => set({ proc: p })}>{p}</button>)}</div>
         <label htmlFor="ob-name" className="sub" style={{ display: 'block', marginTop: 12 }}>First name</label>
-        <input type="text" id="ob-name" value={o.name} placeholder="Your first name" autoComplete="off" onChange={e => set({ name: e.target.value })} />
+        <input type="text" id="ob-name" value={o.name} placeholder="Your first name" autoComplete="off" maxLength={30} onChange={e => set({ name: e.target.value })} />
         <p className="note">Demo: your Twin starts on day 14 so you can see a full curve.</p></>)}
       {st === 1 && (<><h2>Your clinician's instructions</h2><p className="sub">Paste them, or type the key dates. REBOUND reads them and you confirm.</p>
         <textarea aria-label="Clinician instructions" placeholder={OSAMPLE} value={o.instr} onChange={e => set({ instr: e.target.value })} />
@@ -32,8 +32,8 @@ export default function Onboard({ S, up, restart, finish }) {
       {st === 4 && (<><h2>Your shelf</h2><p className="sub">Tick what you own. In production you photograph the labels and confirm each read.</p>
         {SHELF_T.map(t => <label className="row" key={t.id} style={{ alignItems: 'center', cursor: 'pointer' }}><input type="checkbox" checked={owned.includes(t.id)} onChange={e => set({ owned: e.target.checked ? [...owned, t.id] : owned.filter(x => x !== t.id) })} /><span><b style={{ fontSize: 14 }}>{t.name}</b><br /><span style={{ fontSize: 12, color: 'var(--mute)' }}>{t.brand}</span></span></label>)}</>)}
       {st === 5 && (<><h2>Any event coming up?</h2><p className="sub">Your Twin plans backwards from it.</p>
-        <label htmlFor="ob-evl" className="sub" style={{ display: 'block' }}>What is it?</label><input type="text" id="ob-evl" value={o.evl} onChange={e => set({ evl: e.target.value })} />
-        <label htmlFor="ob-evd" className="sub" style={{ display: 'block', marginTop: 8 }}>Days from now</label><input type="number" id="ob-evd" min="3" max="80" value={o.evd} onChange={e => set({ evd: Math.max(3, +e.target.value || 21) })} /></>)}
+        <label htmlFor="ob-evl" className="sub" style={{ display: 'block' }}>What is it?</label><input type="text" id="ob-evl" value={o.evl} maxLength={40} onChange={e => set({ evl: e.target.value })} />
+        <label htmlFor="ob-evd" className="sub" style={{ display: 'block', marginTop: 8 }}>Days from now</label><input type="number" id="ob-evd" min="3" max="80" value={o.evd} onChange={e => set({ evd: Math.min(80, Math.max(3, +e.target.value || 21)) })} /></>)}
       <div className="btns" style={{ marginTop: 12 }}>
         {st > 0 ? <button className="cta sec" onClick={() => set({ step: st - 1 })}>Back</button> : <button className="cta sec" onClick={restart}>Cancel</button>}
         {st < N - 1 ? <button className="cta" onClick={() => set({ step: st + 1, parsed: st === 1 && !o.parsed ? parseClinic(o.instr || '') : o.parsed })}>Next</button> : <button className="cta" onClick={finish}>Build my Twin</button>}

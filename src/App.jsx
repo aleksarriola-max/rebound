@@ -144,7 +144,7 @@ export default function App() {
     const o = S.ob, base = o.proc === 'Fractional laser' ? 'jordan' : 'maya', over = {};
     (o.parsed || []).forEach(x => { over[x.id] = x.day; });
     const clinic = (o.parsed && o.parsed.length ? o.parsed.map(x => `No ${x.lab} until day ${x.day}.`) : PERS[base].clinic.slice(0, 1)).concat(PERS[base].clinic.slice(1));
-    up({ custom: { base, over, fields: { id: 'custom', name: o.name.trim() || 'You', fitz: o.fitz, proc: o.proc, goal: 'your recovery', event: { day: 14 + o.evd, label: o.evl || 'Event' }, clinic } }, over: (({ custom, ...rest }) => rest)(S.over) });
+    up({ custom: { base, over, fields: { id: 'custom', name: o.name.trim().slice(0, 30) || 'You', fitz: o.fitz, proc: o.proc, goal: 'your recovery', event: { day: 14 + o.evd, label: o.evl || 'Event' }, clinic } }, over: (({ custom, ...rest }) => rest)(S.over) });
     loadPersona('custom'); toast('Your Twin is ready. Curves use seeded demo data.');
   };
   const nav = ['timeline', 'passport', 'clinic', 'learn'].includes(S.tab) ? 'more' : S.tab;

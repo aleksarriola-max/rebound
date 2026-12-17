@@ -27,7 +27,7 @@ function buildPersona(){
     return p;});
   WI=WI_T.map(t=>{const w=P.wi[t.id];const o=S.pid==='custom'&&S.custom.over&&S.custom.over[t.id]!==undefined?S.custom.over[t.id]:undefined;
     return Object.assign({},t,{min:o!==undefined?o:w&&w[0],src:o!==undefined?'clinician':w?(w[1]==='c'?'clinician':'rule'):null})});
-  EVENT=P.event;UV=SW_UV[P.id==='custom'?(pi?'jordan':'maya'):P.id];
+  EVENT={...P.event,day:Number.isFinite(+P.event.day)?Math.min(120,Math.max(17,Math.round(+P.event.day))):35,label:String(P.event.label||'').trim().slice(0,40)||'Event'};UV=SW_UV[P.id==='custom'?(pi?'jordan':'maya'):P.id];
   XMAX=Math.max(36,EVENT.day+2);
 }
 const key=()=>S.pid==='custom'?'custom':S.pid;

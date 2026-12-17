@@ -30,7 +30,9 @@ export default function Checkin({ c, S, up, copy, toast }) {
     img.src = url;
   };
   const mic = useSpeech(setText, text);
-  const read = async () => { if (mic.on) mic.stop(); const t = text.trim() || SAMPLE; setBusy(true); const r = await readCheckin(t); setBusy(false); const ex = { text: t, ...r }; up({ ex, adj: ex }); };
+  const read = async () => { if (mic.on) mic.stop(); const t = text.trim() || SAMPLE; setBusy(true); const at = { pid: S.pid, day }; const r = await readCheckin(t); setBusy(false); const ex = { text: t, ...r };
+    /* The answer belongs to the day it was asked for; if the person moved to another day meanwhile, it is dropped, never filed under the wrong day. */
+    up(s => (s.pid === at.pid && s.day === at.day ? { adj: ex } : {})); };
   const drop = k => { const nx = { ...ex, [k]: k === 'sleep' ? null : false }; up({ ex: nx, adj: nx }); };
   const rv0 = A('red', day) + (ex && ex.sun ? 0.3 : 0), cv0 = A('com', day) + (ex && (ex.itch || ex.tight) ? 0.4 : 0);
   const [rv, setRv] = useState(+r1(rv0)), [cv, setCv] = useState(+r1(cv0));
