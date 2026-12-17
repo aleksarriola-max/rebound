@@ -8,7 +8,7 @@ export default function Today({ c, S, up, go, copy }) {
   const day = S.day, m = S.metric, ph = phaseOf(day), rev = dir('red', day) === 'reversing', uv = UV[day];
   const paused = SHELF.filter(p => p.ask || day < p.from);
   const d = dir('red', day);
-  const checked = !!(S.over[c.key()] && S.over[c.key()].red && S.over[c.key()].red[day] !== undefined);
+  const checked = !!S.adj || !!(S.over[c.key()] && S.over[c.key()].red && S.over[c.key()].red[day] !== undefined);
   const soon = SHELF.filter(p => !p.ask && p.from > day).sort((a, b) => a.from - b.from)[0];
   const slots = ['AM', 'PM'].map(sl => { const r = routine(day, sl); return [sl, r.filter(p => S.done[sl + p.id]).length, r.length]; });
   const status = rev ? ['warn', 'Trend changed'] : S.flags.length ? ['warn', 'Contact your clinic'] : d === 'settling' ? ['go', 'Settling'] : ['go', 'On track'];
