@@ -11,7 +11,7 @@ export default function Today({ c, S, up, go, copy }) {
   const checked = !!(S.over[c.key()] && S.over[c.key()].red && S.over[c.key()].red[day] !== undefined);
   const soon = SHELF.filter(p => !p.ask && p.from > day).sort((a, b) => a.from - b.from)[0];
   const slots = ['AM', 'PM'].map(sl => { const r = routine(day, sl); return [sl, r.filter(p => S.done[sl + p.id]).length, r.length]; });
-  const status = rev ? ['warn', 'Trend changed'] : S.flags.length ? ['warn', 'Contact your clinic'] : d === 'settling' ? ['go', 'Settling'] : ['neutral', 'Steady'];
+  const status = rev ? ['warn', 'Trend changed'] : S.flags.length ? ['warn', 'Contact your clinic'] : d === 'settling' ? ['go', 'Settling'] : ['go', 'On track'];
   const next = S.flags.length ? null : !checked ? ['Do your 30-second check-in', 'It keeps your Twin accurate and rewrites tomorrow.', () => go('checkin'), 'Check in now']
     : slots[0][1] < slots[0][2] ? ['Finish your morning routine', `${slots[0][1]} of ${slots[0][2]} steps done.`, () => document.getElementById('routine')?.scrollIntoView({ behavior: 'smooth' }), 'See routine']
     : ['You are done for now', soon ? `${soon.name} comes back on day ${soon.from} (${fmt(soon.from)}).` : 'Nothing else today.', () => go('whatif'), 'Ask a what-if'];
