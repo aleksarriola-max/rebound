@@ -169,10 +169,11 @@ button:active{transform:scale(.97)}
 .side{display:none}
 @media (min-width:1000px){
  body{background:radial-gradient(1200px 700px at 75% 20%,#E3EEF1 0,#EEF2F5 45%,#E8ECF1 100%)}
- .stage{display:grid;grid-template-columns:minmax(360px,520px) 402px;gap:64px;justify-content:center;align-items:center;min-height:100vh;padding:32px}
+ .stage{display:grid;grid-template-columns:minmax(360px,520px) 402px;gap:64px;justify-content:center;align-items:start;min-height:100vh;padding:24px 32px}
+ .side{padding-top:clamp(0px,6vh,64px)}
  .side{display:block;color:var(--ink)}
  .side .wm{font:700 14px var(--disp);letter-spacing:.2em;color:var(--me)}
- .side h1{font:700 40px/1.08 var(--disp);margin:12px 0 14px;letter-spacing:-.01em}
+ .side h1{font:700 36px/1.08 var(--disp);margin:12px 0 14px;letter-spacing:-.01em}
  .side .lede{font-size:16px;line-height:1.5;color:#3C4A5C;margin:0 0 22px}
  .tiers{display:flex;flex-direction:column;gap:8px;margin-bottom:26px}
  .tiers div{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
@@ -186,7 +187,7 @@ button:active{transform:scale(.97)}
  .steps button:focus-visible{outline:2px solid var(--me);outline-offset:2px}
  .steps b{font-size:14.5px}.steps span{font-size:13px;color:#5A6778;line-height:1.4}
  .fine{font-size:12px;color:#6B7888;line-height:1.45;max-width:440px}
- .device{width:402px;height:min(860px,calc(100vh - 64px));border-radius:46px;padding:10px;background:#0E1B2B;box-shadow:0 30px 80px rgba(14,27,43,.28),inset 0 0 0 2px #26364A}
+ .device{position:sticky;top:24px;align-self:start;width:402px;height:min(860px,calc(100vh - 48px));border-radius:46px;padding:10px;background:#0E1B2B;box-shadow:0 30px 80px rgba(14,27,43,.28),inset 0 0 0 2px #26364A}
  .device .app{height:100%;min-height:0;overflow-y:auto;border-radius:37px;box-shadow:none;display:flex;flex-direction:column;scrollbar-width:none}
  .device .app::-webkit-scrollbar{display:none}
  .device .app main{flex:1}
