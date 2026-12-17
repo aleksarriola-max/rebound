@@ -73,24 +73,25 @@ function whatIf(it,day){
   const s0=settle(base,day,M.red.settle),s1=settle(fn,day,M.red.settle);
   return {verdict,early,bump,tau,fn,base,s0,s1,delay:s0!==null&&s1!==null?Math.max(0,Math.round(s1-s0)):0,lag,uv,layer:it.src==='clinician'?"Your clinician's instructions":'REBOUND safety rule (demo)'};
 }
+/* Explanation layer: returns [label, text] points. It words what the clinician date or rule decided; it never changes the verdict. */
 function explain(it,w,day){
   const ph=phaseOf(day).k,lag=Math.round(w.lag||0),ev=EVENT.day-day,nm=M.red.name;
-  if(w.verdict==='ask')return `${it.label} is not in your clinician's instructions and none of REBOUND's rules cover it, so the safe move is to ask. Add it to your questions for the clinic.`;
+  const who=it.src==='clinician'?"Your clinician":'The rule';
+  if(w.verdict==='ask')return [['Why ask',`${it.label} is not in your clinician's instructions and no REBOUND rule covers it.`],['What to do','Add it to your questions for the clinic. One tap below.']];
   if(w.verdict==='go'){
-    let t=`${it.label} today (day ${day}) is past your ${it.src==='clinician'?"clinician's":'rule'} date of day ${it.min}. ${it.why}. On your curve that is a small, short-lived bump (about +${r1(w.bump)}) that fades within a day or two.`;
-    if(it.id==='vc')t+=` Patch-test one side of the jaw first and skip it if you feel itching.`;
-    if(it.id==='gym')t+=` Rinse with cool water after, then Cicaplast and SPF.`;
-    if(it.id==='mk')t+=` Remove it fully tonight before your PM routine.`;
-    if(it.id==='ret'&&day>=it.min)t+=` Start one night in three and keep acids and benzoyl peroxide paused.`;
-    return t;
+    const pts=[['Decided by',`${who}: allowed from day ${it.min}. Today is day ${day}.`],['Why it is fine',`${it.why}.`],['On your curve',`A small, short bump (about +${r1(w.bump)}) that fades within a day or two.`]];
+    const tip={vc:'Patch-test one side of the jaw first and skip it if you feel itching.',gym:'Rinse with cool water after, then Cicaplast and SPF.',mk:'Remove it fully tonight before your PM routine.',ret:day>=it.min?'Start one night in three and keep acids and benzoyl peroxide paused.':null}[it.id];
+    if(tip)pts.push(['How',tip]);
+    return pts;
   }
-  const sd=w.s0!==null?`about day ${Math.round(w.s0)} (${fmt(Math.round(w.s0))})`:'later',sd1=w.s1!==null?`about day ${Math.round(w.s1)} (${fmt(Math.round(w.s1))})`:'later';
+  const sd=w.s0!==null?`day ${Math.round(w.s0)} (${fmt(Math.round(w.s0))})`:'later',sd1=w.s1!==null?`day ${Math.round(w.s1)} (${fmt(Math.round(w.s1))})`:'later';
   const lagTxt=lag>0?`${lag} day${lag===1?'':'s'} slower than expected`:lag<0?`${-lag} day${lag===-1?'':'s'} ahead of expected`:'right on the expected curve';
-  let t=`${it.label} today (day ${day}) would be ${w.early} day${w.early>1?'s':''} before ${it.src==='clinician'?"your clinician's":'the safe'} window of day ${it.min} (${fmt(it.min)}). ${it.why}. Your barrier is still in ${ph} and your ${nm} ${M.red.be==='are'?'are':'is'} ${lagTxt}. `;
-  if(it.uv)t+=`UV is ${w.uv} today, so reapply SPF every 2 hours and stay in shade between 11 and 15 if you go outside at all. `;
-  t+=`Waiting keeps your ${nm} on track to return near baseline by ${sd}; doing it today moves that to ${sd1}. `;
-  t+=`Your ${EVENT.label.toLowerCase()} is in ${ev} days, so waiting keeps about ${Math.max(0,Math.round(EVENT.day-(w.s0||0)))} days of margin.`;
-  return t;
+  const pts=[
+    ['Decided by',`${who}: not before day ${it.min} (${fmt(it.min)}). That is ${w.early} day${w.early>1?'s':''} from now.`],
+    ['Why wait',`${it.why}. You are in ${ph} and your ${nm} ${M.red.be} ${lagTxt}.`],
+    ['What waiting buys',`Near baseline by about ${sd} if you wait, about ${sd1} if you do it today. Your ${EVENT.label.toLowerCase()} is in ${ev} days.`]];
+  if(it.uv)pts.push(['Today',`UV is ${w.uv}. Reapply SPF every 2 hours and stay in shade between 11 and 15.`]);
+  return pts;
 }
 function summaryText(day){
   const d=day,flag=S.flags.length?`Self-screen items ticked: ${S.flags.join('; ')}.`:'No red-flag items ticked.';

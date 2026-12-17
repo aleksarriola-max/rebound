@@ -29,7 +29,7 @@ export default function WhatIf({ c, S, up }) {
             <div><small>{EVENT.label}</small><b>D{EVENT.day} · {fmt(EVENT.day)}</b></div>
             <div><small>Margin if I wait</small><b>{w.s0 !== null ? Math.round(EVENT.day - w.s0) + ' days' : '–'}</b></div>
           </div></>)}
-        <div className="explain">{explain(it, w, day)}</div>
+        <dl className="explain">{explain(it, w, day).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         {w.verdict === 'ask' && !S.questions.includes(q) && <button className="cta" onClick={() => up({ questions: [...S.questions, q] })}>Add to my questions for the clinic</button>}
         {w.verdict === 'ask' && S.questions.length > 0 && <p className="sub" style={{ marginTop: 8 }}>Saved questions: {S.questions.join('; ')}</p>}
         <p className="note">Demo model: the sizes of the bump and the day estimates are illustrative arithmetic on the seeded curve, not clinical estimates. The verdict itself comes only from the clinician or rule date; the explanation cannot change it.</p>
