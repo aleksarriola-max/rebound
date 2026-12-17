@@ -1,0 +1,62 @@
+import React, { useState } from 'react';
+import { SAMPLE } from '../data.js';
+import { extract, r1 } from '../engine.js';
+
+const FL = ['Pain that is getting worse', 'Swelling that is spreading', 'Oozing, blisters or yellow crust', 'Fever or feeling unwell', 'Changes near my eyes or to my vision'];
+
+export default function Checkin({ c, S, up, copy, toast }) {
+  const { M, A, summaryText, DEEP, P, key } = c, day = S.day, ex = S.ex;
+  const [text, setText] = useState(ex ? ex.text : '');
+  const [photo, setPhoto] = useState(null);
+  const rv0 = A('red', day) + (ex && ex.sun ? 0.3 : 0), cv0 = A('com', day) + (ex && (ex.itch || ex.tight) ? 0.4 : 0);
+  const [rv, setRv] = useState(+r1(rv0)), [cv, setCv] = useState(+r1(cv0));
+  const chips = ex ? [ex.itch && 'Mild itch', ex.tight && 'Tightness', ex.sleep && 'Sleep: ' + ex.sleep, ex.sun && 'Sun exposure', ex.missed && 'Missed a step', ex.gym && 'Exercise'].filter(Boolean) : [];
+  const save = () => {
+    const k = key(), o = S.over[k] || { red: {}, com: {} };
+    up({ over: { ...S.over, [k]: { red: { ...o.red, [day]: rv }, com: { ...o.com, [day]: cv } } }, ex: null });
+    toast('Saved. Your curve is updated');
+  };
+  return (
+    <>
+      <section className="card">
+        <p className="eyebrow">30-second check-in · day {day}</p><h2>Tell me how today went</h2>
+        <p className="sub">Say it the way you would to a friend. Voice capture is a later step; for now type or paste what you would say.</p>
+        <textarea aria-label="Check-in text" placeholder={SAMPLE} value={text} onChange={e => setText(e.target.value)} />
+        <div className="btns"><button className="cta sec" onClick={() => setText(SAMPLE)}>Use sample</button><button className="cta" onClick={() => up({ ex: { text: text.trim() || SAMPLE, ...extract(text.trim() || SAMPLE) } })}>Read my check-in</button></div>
+      </section>
+      {ex && (
+        <section className="card"><h2>What I heard</h2>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '6px 0' }}>{chips.length ? chips.map(x => <span key={x} className="pill neutral">{x}</span>) : <span className="sub">Nothing I could read. Try mentioning comfort, sleep or sun.</span>}</div>
+          <p className="sub" style={{ margin: '6px 0 0' }}><b style={{ color: 'var(--ink)' }}>Changes to today's protocol (rules):</b></p>
+          <ul style={{ margin: '4px 0 0 18px', padding: 0, fontSize: 13.5 }}>
+            {ex.itch && <li>Skip the vitamin C patch test today.</li>}
+            {ex.sun && <li>Extra SPF reminder at lunchtime and a second layer of Cicaplast tonight.</li>}
+            {ex.sleep === 'poor' && <li>Logged. Poor sleep is noted in your summary; no routine change.</li>}
+            {ex.missed && <li>Pick the routine back up tonight; nothing is doubled.</li>}
+            {ex.gym && <li>Rinse with cool water after exercise, then Cicaplast.</li>}
+            {!(ex.itch || ex.sun || ex.sleep === 'poor' || ex.missed || ex.gym) && <li>No change.</li>}
+          </ul>
+        </section>)}
+      <section className="card">
+        <h2>My ratings</h2>
+        <p className="sub">{M.red.label} and tightness, 0 to 10. Saved ratings move your curve.{DEEP(P.fitz) ? ' For warmth and tone, think of how warm the area feels and whether marks look darker than your baseline.' : ''}</p>
+        <div className="sl"><label htmlFor="s-red">{M.red.label}</label><input type="range" id="s-red" min="0" max="10" step="0.1" value={rv} onChange={e => setRv(+e.target.value)} /><output>{r1(rv)}</output></div>
+        <div className="sl"><label htmlFor="s-com">Tightness</label><input type="range" id="s-com" min="0" max="10" step="0.1" value={cv} onChange={e => setCv(+e.target.value)} /><output>{r1(cv)}</output></div>
+        <button className="cta" onClick={save}>Save to my curve</button>
+      </section>
+      <section className="card">
+        <h2>Guided photo (optional)</h2>
+        <p className="sub">Same window light, same distance, no filter, no makeup. The photo stays on this device and is only compared with your own earlier photos.</p>
+        <input type="file" accept="image/*" aria-label="Choose a photo" onChange={e => { const f = e.target.files && e.target.files[0]; if (f) setPhoto(URL.createObjectURL(f)); }} />
+        {photo && <img src={photo} alt="Your check-in photo preview" style={{ width: '100%', maxHeight: 220, objectFit: 'cover', borderRadius: 10, marginTop: 8 }} />}
+      </section>
+      <section className="card">
+        <h2>Red-flag self-screen</h2>
+        <p className="sub">If any of these are true, REBOUND does not interpret them. It tells you to call.</p>
+        {FL.map(f => (<label className="row" key={f} style={{ alignItems: 'center', cursor: 'pointer' }}><input type="checkbox" checked={S.flags.includes(f)} onChange={e => up({ flags: e.target.checked ? [...S.flags, f] : S.flags.filter(x => x !== f) })} /><span>{f}</span></label>))}
+        {S.flags.length > 0 && <div className="card alert" style={{ marginTop: 8 }}><h2>Contact your clinic today</h2><p className="sub" style={{ color: '#7A1C16', margin: 0 }}>Share the summary below. Call emergency services if you feel very unwell.</p></div>}
+      </section>
+      <section className="card"><h2>Summary for my clinic</h2><p className="sub">Built from my own check-ins. One tap to share.</p><pre className="sum">{summaryText(day)}</pre><button className="cta" onClick={copy}>Copy summary</button></section>
+    </>
+  );
+}

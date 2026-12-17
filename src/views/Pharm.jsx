@@ -1,0 +1,31 @@
+import React from 'react';
+import { COUNTER } from '../data.js';
+
+export default function Pharm({ c, S, up, exit }) {
+  const { P, SHELF, statusOf, phaseOf, fmt, dir } = c, day = S.day;
+  const sel = COUNTER.find(x => x[0] === S.counter) || COUNTER[0], p = SHELF.find(x => x.id === sel[0]), st = p ? statusOf(p, day) : { k: 'ask', t: 'Ask clinician' };
+  const flagged = COUNTER.filter(x => { const q = SHELF.find(y => y.id === x[0]); return q && statusOf(q, day).k !== 'go'; }).length;
+  const d = dir('red', day);
+  return (
+    <>
+      <section className="card" style={{ background: '#0E1B2B', color: '#fff', border: 0 }}>
+        <button className="back" onClick={exit} style={{ color: '#5FD0DC' }}>‹ Back</button>
+        <p className="eyebrow" style={{ color: '#9FB0C3', marginTop: 8 }}>Pharmacist counter · demo</p>
+        <h2 style={{ color: '#fff' }}>Passport scanned</h2>
+        <p className="sub" style={{ color: '#B9C6D6', margin: 0 }}>{P.name.slice(0, 1)}. · {P.proc} · day {day} · {phaseOf(day).k}</p>
+      </section>
+      <section className="card"><h2>30-second summary</h2>
+        <div className="list">
+          <div className="row"><div className="t"><b>Clinician says</b><span>{P.clinic[0].replace(' (review)', '')}</span></div></div>
+          <div className="row"><div className="t"><b>Trend</b><span>{d === 'reversing' ? 'Changed direction today · suggest the clinic call' : d === 'settling' ? 'Settling vs yesterday' : 'Flat vs yesterday'}</span></div></div>
+          <div className="row"><div className="t"><b>Paused now</b><span>{SHELF.filter(x => !x.ask && x.from > day).map(x => x.cls.split(' (')[0]).join(', ') || 'none'}</span></div></div>
+        </div></section>
+      <section className="card"><h2>On the counter</h2><p className="sub">Pick what the customer was about to buy.</p>
+        <div className="chips" role="group" aria-label="Counter products">{COUNTER.map(x => <button key={x[0]} aria-pressed={x[0] === sel[0]} onClick={() => up({ counter: x[0] })}>{x[1]}</button>)}</div>
+        <div style={{ marginTop: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}><b>{sel[1]}</b><span className={'pill ' + st.k}>{st.t}</span></div>
+        <p className="sub" style={{ marginTop: 6, color: 'var(--ink)' }}>{p ? p.why : ''}</p>
+        <div className="explain">{st.k === 'wait' ? `Not today. This customer's clinician set day ${p.from} (${fmt(p.from)}) for this ingredient class. Suggest Cicaplast Baume B5+ and Anthelios SPF 50 for now and keep this one for after that date.` : st.k === 'ask' ? 'No instruction covers this. Suggest the customer asks their clinic before buying.' : 'Fine for this phase. Remind the customer of the SPF rule.'}</div>
+        <p className="note">{flagged} of {COUNTER.length} counter products would have been the wrong purchase right now. Demo shelf, not evidence. The pharmacist cannot change a clinician date.</p></section>
+    </>
+  );
+}

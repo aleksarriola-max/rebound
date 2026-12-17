@@ -1,0 +1,64 @@
+import React, { useState } from 'react';
+import { clamp, r1, band } from '../engine.js';
+
+const W = 372, H = 214, pl = 28, pr = 10, pt = 28, pb = 24, YMAX = 8;
+
+/* Healing curve: my values, expected curve, usual band, projection, optional what-if paths. */
+export default function Chart({ c, m, day, extra = [], hint }) {
+  const { XMAX, EVENT, PHASES, fmt, E, A, proj, M } = c;
+  const [hov, setHov] = useState(null);
+  const X = d => pl + (d / XMAX) * (W - pl - pr);
+  const Y = v => pt + (1 - clamp(v, 0, YMAX) / YMAX) * (H - pt - pb);
+  const path = pts => pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('');
+  const up = [], lo = [], ex = [], ac = [], pp = [];
+  for (let d = 0; d <= XMAX; d++) { const e = E(m, d); up.push([d, e + band(e)]); lo.push([d, Math.max(0, e - band(e))]); ex.push([d, e]); }
+  for (let d = 0; d <= day; d++) ac.push([d, A(m, d)]);
+  const pj = proj(m, day);
+  for (let d = day; d <= XMAX; d++) pp.push([d, pj(d)]);
+  const bandPath = path(up) + path(lo.slice().reverse()).replace('M', 'L') + 'Z';
+  const last = ac[ac.length - 1];
+  const onMove = e => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * W;
+    setHov(clamp(Math.round(((x - pl) / (W - pl - pr)) * XMAX), 0, XMAX));
+  };
+  const readout = () => {
+    if (hov === null) return hint || 'Tap or drag on the chart to read any day.';
+    const e0 = E(m, hov), b = band(e0);
+    return (
+      <>
+        <b>D{hov}</b> · {fmt(hov)} · {hov <= day ? <>you <b>{r1(A(m, hov))}</b></> : <>projected <b>{r1(pj(hov))}</b></>} · expected {r1(e0)} (usual {r1(Math.max(0, e0 - b))}–{r1(e0 + b)})
+        {extra.filter(() => hov >= day).map(x => <span key={x.k} style={{ color: x.c, fontWeight: 700 }}> · {x.k} {r1(x.fn(hov))}</span>)}
+      </>
+    );
+  };
+  return (
+    <>
+      <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${M[m].label} over recovery days: your curve, expected curve and usual band`} onPointerMove={onMove} onPointerDown={onMove}>
+        {PHASES.filter(p => p.from < XMAX).map(p => {
+          const b = Math.min(p.to + 1, XMAX), on = day >= p.from && day <= p.to;
+          return (<g key={p.k}><rect x={X(p.from)} y="6" width={X(b) - X(p.from) - 1} height="14" rx="3" fill={p.c} opacity={on ? 0.95 : 0.28} /><text x={X(p.from) + 4} y="16" fontSize="9" fontWeight="700" fill="#fff">{X(b) - X(p.from) > 34 ? p.k : ''}</text></g>);
+        })}
+        {[0, 2, 4, 6, 8].map(v => (<g key={v}><line x1={pl} x2={W - pr} y1={Y(v)} y2={Y(v)} stroke="#E3E8EE" /><text x={pl - 5} y={Y(v) + 3} fontSize="9" textAnchor="end" fill="#5A6778">{v}</text></g>))}
+        {Array.from({ length: Math.floor(XMAX / 7) + 1 }, (_, i) => i * 7).map(d => <text key={d} x={X(d)} y={H - 8} fontSize="9" textAnchor="middle" fill="#5A6778">D{d}</text>)}
+        <path d={bandPath} fill="var(--band)" />
+        <path d={path(ex)} fill="none" stroke="var(--exp)" strokeWidth="1.6" strokeDasharray="4 3" />
+        <line x1={X(EVENT.day)} x2={X(EVENT.day)} y1="22" y2={H - pb} stroke="#C9455E" strokeWidth="1.4" strokeDasharray="2 3" />
+        <text x={X(EVENT.day) - 3} y={H - pb - 5} fontSize="9" textAnchor="end" fill="#C9455E" fontWeight="700">Event D{EVENT.day}</text>
+        <path d={path(pp)} fill="none" stroke="var(--me)" strokeWidth="2" strokeDasharray="1.5 3.5" strokeLinecap="round" />
+        {extra.map(x => {
+          const q = []; for (let d = day; d <= XMAX; d += 0.5) q.push([d, x.fn(d)]);
+          return <path key={x.k} d={path(q)} fill="none" stroke={x.c} strokeWidth="2.4" strokeDasharray={x.dash ? '6 3' : undefined} />;
+        })}
+        <line x1={X(day)} x2={X(day)} y1="22" y2={H - pb} stroke="#0E1B2B" strokeOpacity=".35" />
+        <path d={path(ac)} fill="none" stroke="var(--me)" strokeWidth="2.6" strokeLinejoin="round" />
+        {ac.map(p => <circle key={p[0]} cx={X(p[0])} cy={Y(p[1])} r="2" fill="#fff" stroke="var(--me)" strokeWidth="1.4" />)}
+        <circle cx={X(last[0])} cy={Y(last[1])} r="5.5" fill="var(--me)" stroke="#fff" strokeWidth="2" />
+        <text x={X(day) + 7} y={Y(last[1]) - 9} fontSize="10" fontWeight="700" fill="#0E1B2B">Today</text>
+        {hov !== null && <line x1={X(hov)} x2={X(hov)} y1="22" y2={H - pb} stroke="#0E1B2B" strokeWidth="1" pointerEvents="none" />}
+        <rect x={pl} y="22" width={W - pl - pr} height={H - pt - pb + 6} fill="transparent" />
+      </svg>
+      <div className="ro">{readout()}</div>
+    </>
+  );
+}
