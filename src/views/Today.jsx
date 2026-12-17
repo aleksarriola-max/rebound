@@ -1,5 +1,6 @@
 import React from 'react';
 import Chart from '../components/Chart.jsx';
+import PhaseRing from '../components/PhaseRing.jsx';
 import { r1, clamp } from '../engine.js';
 
 export default function Today({ c, S, up, go, copy }) {
@@ -17,6 +18,7 @@ export default function Today({ c, S, up, go, copy }) {
         </section>
       )}
       <section className="card">
+        <PhaseRing day={day} size={96} />
         <p className="eyebrow">My Healing Twin · day {day} of recovery</p>
         <p className="gap" dangerouslySetInnerHTML={{ __html: gapText(m, day) }} />
         <div className="tabs2" role="group" aria-label="Metric">
