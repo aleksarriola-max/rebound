@@ -4,7 +4,7 @@ import Chart from '../components/Chart.jsx';
 export default function WhatIf({ c, S, up }) {
   const { WI, EVENT, M, fmt, phaseOf, whatIf, explain } = c;
   const day = S.day, it = WI.find(x => x.id === S.wi), w = whatIf(it, day);
-  const pill = w.verdict === 'go' ? ['go', 'Go ahead'] : w.verdict === 'wait' ? ['wait', `Wait until D${it.min}`] : ['ask', 'Ask your clinician'];
+  const pill = w.verdict === 'go' ? ['go', 'Go ahead'] : w.verdict === 'wait' ? ['wait', `Pause until D${it.min}`] : ['ask', 'Ask clinician'];
   const extra = !w.fn ? [] : w.verdict === 'wait' ? [{ fn: w.fn, c: '#C9455E', dash: 1, k: 'If today' }, { fn: w.base, c: '#1B7F54', k: 'If I wait' }] : [{ fn: w.fn, c: '#C9455E', dash: 1, k: 'If today' }];
   const q = `${it.label.replace('Restart ', '')} (${it.sub}): can I use it, and from which day?`;
   return (

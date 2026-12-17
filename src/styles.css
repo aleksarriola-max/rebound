@@ -332,3 +332,4 @@ header.top .phases,header.top .scrub{max-height:60px;overflow:hidden}
 .empty svg{width:72px;height:72px}
 @media (prefers-reduced-motion:no-preference){.empty svg .e-float{animation:rb-bob 4s ease-in-out infinite}}
 .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt-head{display:block;width:100%;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
