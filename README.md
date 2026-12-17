@@ -3,65 +3,68 @@
 **The first system that learns how your skin heals.**
 Your clinic does the procedure. REBOUND gives you the recovery.
 
-Prototype for L'Oréal Brandstorm 2027 (AI-powered skin health and beauty). Mobile-first React app with seeded demo personas. No sign-up, no backend needed to run it.
+Live prototype: https://rebound-8xg.pages.dev · Built for L'Oréal Brandstorm 2027 (AI-powered skin health, with L'Oréal Dermatological Beauty and NVIDIA).
 
-> Everything numeric in this repo is a **seeded demo value**. The expected curves, bands and what-if effects are illustrative arithmetic, not clinical references and not validated. The app says so on screen.
+> Prototype with seeded demo data. Education and support only, never a medical assessment. No clinical or validation claims are made.
+
+## What it does
+
+The 14 to 30 days after a laser, peel or microneedling session are where most mistakes happen: actives restarted too early, sun on healing skin, worry with no one to ask. REBOUND turns that window into a daily path.
+
+| Area | What the person gets |
+| --- | --- |
+| Healing Twin | Their own daily curve next to the expected path for skin like theirs, with the usual band |
+| Today | One status, one next step, a routine built from their shelf, phase and clinician dates |
+| What if | Before using a product or doing an activity: Use, Pause until day N, or Ask, with both paths drawn to their event date |
+| Check-in | 30 seconds by voice or text; Workers AI reads it, the person confirms, rules adjust today's routine |
+| Photo direction | On-device comparison with their own baseline. Direction only, never a score. Experimental |
+| Shelf | Every product with a reason and who decided; Check before you buy across a Dermatological Beauty catalogue |
+| Passport | A scannable QR with only what they chose to share, and an expiry |
+| Clinic and pharmacy | Triage list sorted by who needs a call; a 30-second counter view that stops a wrong purchase |
+
+## Trust model
+
+1. **Clinician instructions** decide first and are never overridden.
+2. **Deterministic rules** decide anything safety-related (phases, pause windows, UV, red flags).
+3. **AI** only reads free text into fixed fields that the person confirms, and words what layers 1 and 2 decided. It cannot change a verdict.
+
+A trend that reverses produces one message: tell your clinic today, with a one-tap summary. REBOUND never names a cause.
+
+Banned wording in the product (enforced by a test): diagnose, infection, severity, predict, treat, cure.
+
+## Architecture
+
+```
+Browser (React 18, Vite)                         Cloudflare Pages
+├─ src/engine.js     rules + demo curve model    ├─ static site (dist/)
+├─ src/views/*       screens                     └─ functions/api/extract.js
+├─ src/ai.js         calls /api/extract,             Workers AI (Llama 3.3 70B, fallbacks)
+│                    falls back to on-device rules   validates output to known fields only
+├─ src/useSpeech.js  browser speech recognition      same-site + rate limited
+├─ src/photoCompare.js  on-device photo direction
+└─ src/passcode.js   passport link codes (no personal data)
+```
+
+- **State** lives in the browser (`localStorage`, versioned and sanitised on load). Routine ticks, red flags and check-in adjustments are scoped to one person and one day; questions to one person.
+- **Routing** uses the URL hash (`#/maya/14/whatif`), so Back works and every view can be linked.
+- **Resilience**: if the AI is unreachable the app says so and uses on-device rules; if a screen fails, an error boundary offers a reset instead of a blank page.
+- **Security**: CSP and security headers in `public/_headers`; the AI endpoint only accepts same-site requests, limits size and rate, and returns only whitelisted fields.
 
 ## Run it
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173 (also reachable on your phone via the printed network URL)
-npm test         # rule engine and screen smoke tests
-npm run build    # production build in dist/
+npm run dev        # http://localhost:5173 (AI falls back to on-device rules)
+npm test           # unit, view, state and copy-guard tests
+npm run build
+npx wrangler pages dev dist   # with the Workers AI function (needs a Cloudflare login)
 ```
 
-Node 18 or newer.
+Every push to `main` runs CI (tests and build) and Cloudflare Pages deploys it.
 
-## What is in it
+## Honest limits
 
-| Screen | What it shows |
-|---|---|
-| Start | Clinic QR (Maya), product-box QR (Jordan), 90-second onboarding, pharmacist counter |
-| Today | Healing Twin: my curve vs the expected curve and usual band, plain-language gap, routine, paused list, UV, visual trend |
-| What if | Product or activity trade-off against my curve and event date. Rules decide, text explains |
-| Shelf | Use / Pause until day X / Ask clinician with the reason, plus interaction checks |
-| Check-in | Text check-in (voice later), ratings, guided photo preview, red-flag screen, clinic summary |
-| More | Timeline (14/30/90), Passport share with privacy controls, Learn cards, Clinic triage, Pharmacist counter |
-
-Use the **Demo day** slider (days 1 to 14). Maya on day 4 shows the trend-reversal card.
-
-## The trust model (enforced in code)
-
-1. **Clinician instructions** win. They are extracted from pasted text and confirmed by the user (`parseClinic`).
-2. **Deterministic rules** decide anything safety-adjacent: phase by day, pause windows per ingredient class, UV, red flags (`src/engine.js`, tested in `src/engine.test.js`).
-3. **Explanation** only words the result of 1 and 2 in the person's own dates. It cannot change a verdict.
-
-No diagnosis, no severity grading, no condition names. Banned words in UI copy: diagnose, detect infection, grade severity, treat, cure. A trend that reverses produces "send this summary to your clinic today", nothing more.
-
-## Structure
-
-```
-src/data.js        seeded personas, shelf catalogue, rules inputs, education cards
-src/engine.js      buildCtx(state): curves, lag, projections, statuses, what-if, text
-src/components/    Chart (SVG)
-src/views/         one file per screen
-src/App.jsx        state (persisted to localStorage), navigation, handlers
-supabase/schema.sql  planned data model with row-level security (not wired in yet)
-```
-
-## Honest limits and next steps
-
-- Explanations are templated from rule output. An LLM layer should only extract fields from clinician text and product labels (user confirms), rewrite approved education, and summarise the diary. Never advise.
-- Voice check-in and photo trend analysis are not implemented. Design target: photo comparison on-device so face photos do not leave the phone.
-- The passport code is a demo drawing, not a scannable QR.
-- Clinic triage list is seeded. Next: Supabase auth (magic link), real passports and shares, protocol editor.
-- Validate before quoting anything: 8 to 12 recent-procedure interviews, clinic and pharmacist input, a clinician review of every protocol card.
-
-
-## Real AI and voice (added)
-
-- `functions/api/extract.js` is a Cloudflare Pages Function. It sends check-in text or clinician instructions to Workers AI (`@cf/meta/llama-3.1-8b-instruct`) through the `AI` binding in `wrangler.toml`, then keeps only known fields and values. The AI reads; the person confirms each item; rules decide.
-- If the AI is not reachable (local `npm run dev`, offline, error), the app falls back to the on-device rules and says so.
-- Voice check-in uses the browser's speech recognition (Chrome, Edge, Safari). Other browsers show a typed box.
-- Local test of the function: `npx wrangler pages dev dist` after `npm run build` (needs a Cloudflare login for Workers AI).
+- Curves, the expected band, clinic patients and UV values are seeded demo data.
+- Photo comparison uses demo thresholds and has not been validated across Fitzpatrick I to VI.
+- The product catalogue is a demo list; check each ingredient class before relying on it.
+- `supabase/schema.sql` is the planned production data model with row-level security; it is not connected.

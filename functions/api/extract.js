@@ -37,7 +37,19 @@ function clean(mode, o) {
   return { itch: b('itch'), tight: b('tight'), sleep: o.sleep === 'poor' || o.sleep === 'good' ? o.sleep : null, sun: b('sun'), missed: b('missed'), gym: b('gym') };
 }
 
+/* Abuse guard: same-site requests only, and a best-effort per-IP limit per isolate. */
+const hits = new Map();
+function limited(ip, now = Date.now()) {
+  const w = (hits.get(ip) || []).filter(t => now - t < 60000);
+  w.push(now); hits.set(ip, w);
+  if (hits.size > 5000) hits.clear();
+  return w.length > 20;
+}
 export async function onRequestPost({ request, env }) {
+  const origin = request.headers.get('origin'), host = new URL(request.url).host;
+  if (origin && new URL(origin).host !== host) return json({ error: 'forbidden' }, 403);
+  if (limited(request.headers.get('cf-connecting-ip') || 'local')) return json({ error: 'rate_limited' }, 429);
+  if ((+request.headers.get('content-length') || 0) > 8000) return json({ error: 'too_large' }, 413);
   let body;
   try { body = await request.json(); } catch { return json({ error: 'invalid_json' }, 400); }
   const { mode, text } = body || {};
