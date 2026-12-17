@@ -378,6 +378,8 @@ nav.tabs button[aria-current=page] svg{transform:translateY(-1px) scale(1.08);tr
 
 /* ===== Dark theme, follows the device ===== */
 @media (prefers-color-scheme:dark){
+ .pico{background:color-mix(in srgb,var(--st) 18%,var(--card))}
+ .entry i{background:var(--tint);color:var(--me)}
  .tabs2 button[aria-pressed=true],.cta.dark{background:var(--ink);color:#0B1420;border-color:var(--ink)}
  .toast{background:#E6EDF4;color:#0B1420}
  .tiers b{background:#E6EDF4;color:#0E1B2B}.tiers div:nth-child(2) b{background:var(--me);color:#06141A}.tiers div:nth-child(3) b{background:#8C99AB;color:#0E1B2B}
