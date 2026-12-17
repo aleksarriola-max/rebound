@@ -4,7 +4,7 @@ import { clamp, r1, band } from '../engine.js';
 const W = 372, H = 214, pl = 28, pr = 10, pt = 28, pb = 24, YMAX = 8;
 
 /* Healing curve: my values, expected curve, usual band, projection, optional what-if paths. */
-export default function Chart({ c, m, day, extra = [], hint, fresh }) {
+export default function Chart({ c, m, day, extra = [], hint, fresh, cost }) {
   const { XMAX, EVENT, PHASES, fmt, E, A, proj, M } = c;
   const [hov, setHov] = useState(null);
   const X = d => pl + (d / XMAX) * (W - pl - pr);
@@ -60,19 +60,30 @@ export default function Chart({ c, m, day, extra = [], hint, fresh }) {
         <line x1={X(EVENT.day)} x2={X(EVENT.day)} y1="22" y2={H - pb} stroke="#C9455E" strokeWidth="1.4" strokeDasharray="2 3" />
         <g transform={`translate(${X(EVENT.day)} ${pt + 4})`}><rect x="-34" y="-1" width="32" height="13" rx="6" fill="#FBE9EC" /><text x="-18" y="9" fontSize="8.5" textAnchor="middle" fill="#C9455E" fontWeight="700">D{EVENT.day}</text></g>
         <path d={path(pp)} fill="none" stroke="var(--me)" strokeWidth="2" strokeDasharray="1.5 3.5" strokeLinecap="round" />
+        {cost && (() => {
+          /* The cost of acting today, drawn as the area between the two paths. */
+          const top = [], bot = []; let best = [day, 0];
+          for (let d = day; d <= XMAX; d += 0.5) { const a = cost.today(d), b = cost.wait(d); top.push([d, Math.max(a, b)]); bot.push([d, Math.min(a, b)]); if (a - b > best[1]) best = [d, a - b]; }
+          const dArea = path(top) + path(bot.slice().reverse()).replace('M', 'L') + 'Z';
+          const lx = X(best[0]), ly = Y((cost.today(best[0]) + cost.wait(best[0])) / 2);
+          return (<g className="cost">
+            <path d={dArea} fill="#C9455E" opacity=".16" />
+            {best[1] > 0.15 && cost.label && <g transform={`translate(${Math.min(W - pr - 44, lx + 8)} ${ly - 8})`}><rect width="58" height="17" rx="8.5" fill="#C9455E" /><text x="29" y="12" fontSize="9.5" fontWeight="700" fill="#fff" textAnchor="middle">{cost.label}</text></g>}
+          </g>);
+        })()}
         {extra.map(x => {
           const q = []; for (let d = day; d <= XMAX; d += 0.5) q.push([d, x.fn(d)]);
           return <path key={x.k} d={path(q)} fill="none" stroke={x.c} strokeWidth="2.4" strokeDasharray={x.dash ? '6 3' : undefined} />;
         })}
-        <line x1={X(day)} x2={X(day)} y1="22" y2={H - pb} stroke="#0E1B2B" strokeOpacity=".35" />
+        <line x1={X(day)} x2={X(day)} y1="22" y2={H - pb} stroke="var(--ink)" strokeOpacity=".35" />
         <path className="area" d={smooth(ac) + `L${X(day).toFixed(1)} ${Y(0).toFixed(1)}L${X(0).toFixed(1)} ${Y(0).toFixed(1)}Z`} fill={`url(#${gid})`} />
         <path className="draw" pathLength="1" d={smooth(ac)} fill="none" stroke="var(--me)" strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round" />
         {ac.map((p, i) => <circle key={p[0]} className="dotin" style={{ animationDelay: (0.15 + (i / Math.max(1, ac.length)) * 1.1).toFixed(2) + 's' }} cx={X(p[0])} cy={Y(p[1])} r="2" fill="#fff" stroke="var(--me)" strokeWidth="1.4" />)}
         {fresh && <text className="newpt" x={X(last[0])} y={Y(last[1]) + 20} fontSize="9.5" fontWeight="700" textAnchor="middle" fill="#0A6B78">Saved</text>}
         <circle className="halo" cx={X(last[0])} cy={Y(last[1])} r="5.5" fill="var(--me)" />
         <circle className="pulse" cx={X(last[0])} cy={Y(last[1])} r="5.5" fill="var(--me)" stroke="#fff" strokeWidth="2" />
-        <text x={X(day) + 7} y={Y(last[1]) - 9} fontSize="10" fontWeight="700" fill="#0E1B2B">Today</text>
-        {hov !== null && <line x1={X(hov)} x2={X(hov)} y1="22" y2={H - pb} stroke="#0E1B2B" strokeWidth="1" pointerEvents="none" />}
+        <text x={X(day) + 7} y={Y(last[1]) - 9} fontSize="10" fontWeight="700" fill="var(--ink)">Today</text>
+        {hov !== null && <line x1={X(hov)} x2={X(hov)} y1="22" y2={H - pb} stroke="var(--ink)" strokeWidth="1" pointerEvents="none" />}
         <rect x={pl} y="22" width={W - pl - pr} height={H - pt - pb + 6} fill="transparent" />
       </svg>
       <div className="ro">{readout()}</div>

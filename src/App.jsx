@@ -161,11 +161,11 @@ export default function App() {
   })[S.tab];
   const demo = (pid, patch) => setS(s => ({ ...s, started: true, pid, day: 14, ex: null, screen: 'app', tab: 'today', metric: 'red', wi: 'ret', counter: 'aha', ...patch }));
   const STEPS = [
-    ['Day 4 · the trend turns', 'Maya, Fitzpatrick V. The Twin sees her warmth reverse and offers a one-tap clinic summary. It never names a cause.', () => demo('maya', { day: 4 })],
-    ['Day 14 · what if I use glycolic?', 'Her clinician said day 21. The Twin draws both paths to her graduation photos.', () => demo('maya', { tab: 'whatif', wi: 'aha' })],
-    ['Day 14 · a different skin, a different path', 'Jordan, Fitzpatrick II, fractional laser. Settling ahead of expected; retinoid allowed.', () => demo('jordan')],
-    ['Clinic · who needs a call today', 'Patients sorted by trend reversal, red flags and missed check-ins.', () => demo('maya', { tab: 'clinic' })],
-    ['Pharmacy · stop a wrong purchase', 'Scan the passport, pick the product, get Use, Pause or Ask with the clinician date.', () => demo('maya', { screen: 'pharm', scanned: null })],
+    ['Day 4 · the trend turns', 'Maya, Fitzpatrick V. The Twin sees her warmth reverse and offers a one-tap clinic summary. It never names a cause.', () => demo('maya', { day: 4 }), () => S.screen === 'app' && S.pid === 'maya' && S.day === 4 && S.tab === 'today'],
+    ['Day 14 · what if I use glycolic?', 'Her clinician said day 21. The Twin draws both paths to her graduation photos.', () => demo('maya', { tab: 'whatif', wi: 'aha' }), () => S.screen === 'app' && S.pid === 'maya' && S.tab === 'whatif'],
+    ['Day 14 · a different skin, a different path', 'Jordan, Fitzpatrick II, fractional laser. Settling ahead of expected; retinoid allowed.', () => demo('jordan'), () => S.screen === 'app' && S.pid === 'jordan'],
+    ['Clinic · who needs a call today', 'Patients sorted by trend reversal, red flags and missed check-ins.', () => demo('maya', { tab: 'clinic' }), () => S.screen === 'app' && S.tab === 'clinic'],
+    ['Pharmacy · stop a wrong purchase', 'Scan the passport, pick the product, get Use, Pause or Ask with the clinician date.', () => demo('maya', { screen: 'pharm', scanned: null }), () => S.screen === 'pharm'],
   ];
   return (
     <div className="stage">
@@ -179,23 +179,36 @@ export default function App() {
         <div><b>3</b><span><strong>AI</strong> only explains what was decided</span></div>
       </div>
       <p className="eyebrow">Demo in five moments</p>
-      <ol className="steps">{STEPS.map(([t, d, f], i) => <li key={i}><button onClick={f}><b>{t}</b><span>{d}</span></button></li>)}</ol>
+      <ol className="steps">{STEPS.map(([t, d, f, on], i) => <li key={i}><button onClick={f} aria-current={on() ? 'step' : undefined}><b>{t}</b><span>{d}</span></button></li>)}</ol>
+      {S.screen === 'app' && (
+        <div className="live-sum" aria-live="polite">
+          <p className="eyebrow">On the phone now</p>
+          <div className="ls-grid">
+            <div><small>Person</small><b>{c.P.name}</b></div>
+            <div><small>Day</small><b>D{day} · {c.phaseOf(day).k}</b></div>
+            <div><small>Trend</small><b className={'t-' + c.dir('red', day)}>{c.dir('red', day)}</b></div>
+            <div><small>Paused</small><b>{c.SHELF.filter(p => !p.ask && p.from > day).length} products</b></div>
+          </div>
+        </div>)}
       <p className="fine">Prototype for L'Oréal Brandstorm 2027. Seeded demo data, no clinical claims. Education and support only, never a medical assessment.</p>
     </aside>
     <div className="device">
-    <div className="app" data-screen={S.screen} data-compact={compact ? '' : undefined}>
+    <div className="app" data-screen={S.screen} data-compact={compact ? '' : undefined} style={{ '--phase': (c.phaseOf(day) || {}).c }}>
       {inApp && (
         <header className="top">
           <div className="brand"><b>REBOUND</b><span className="demo">Demo model · seeded data</span></div>
           <div className="who"><span className="av" aria-hidden="true">{P.name.slice(0, 1).toUpperCase()}</span>
             <div><b>{P.name}</b><small>Fitzpatrick {P.fitz || 'not shared'} · {P.proc} · {P.goal}</small></div>
             <div className="dayBig"><small>Recovery day</small><b>{day}</b></div></div>
-          <div className="phases" aria-label="Recovery phases">{PHASES.map(p => { const on = day >= p.from && day <= p.to; return <span key={p.k} className={'ph ' + (on ? 'on' : '')} style={on ? { background: p.c } : undefined}>{p.k}</span>; })}</div>
+          <div className="rbar" aria-label={`Recovery day ${day} of 28, ${P && c.phaseOf(day).k} phase`} role="img">
+            {PHASES.map(p => { const from = p.from, to = Math.min(p.to + 1, 28), on = day >= p.from && day <= p.to; return <span key={p.k} className={'seg' + (on ? ' on' : '')} style={{ left: (from / 28 * 100) + '%', width: ((to - from) / 28 * 100) + '%', '--c': p.c }}><em style={{ width: on ? ((day - from + 0.5) / (to - from) * 100) + '%' : day > p.to ? '100%' : '0%' }} /><b>{p.k}</b></span>; })}
+            <i className="rdot" style={{ left: ((day + 0.5) / 28 * 100) + '%' }} />
+          </div>
           <label className="scrub" htmlFor="scrub">Demo day <input type="range" id="scrub" min="1" max="14" step="1" value={day} onChange={e => up({ day: +e.target.value, ex: null })} /><output htmlFor="scrub">D{day} · {fmt(day)}</output></label>
         </header>)}
       <main><Boundary key={S.screen + S.tab} onReset={resetDemo}><div className="view" key={S.screen + S.tab + S.pid}>{body}</div></Boundary></main>
       {inApp && (
-        <nav className="tabs" aria-label="Sections">
+        <nav className="tabs" aria-label="Sections" style={{ '--i': Math.max(0, NAV.findIndex(n => n[0] === nav)) }}><span className="navpill" aria-hidden="true" />
           {NAV.map(([k, t, d]) => (<button key={k} aria-current={nav === k ? 'page' : undefined} onClick={() => go(k)}><svg viewBox="0 0 24 24"><path d={d} /></svg>{t}</button>))}
         </nav>)}
       {msg && <div className="toast" role="status" key={msg}><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style={{ verticalAlign: -3, marginRight: 6 }}><path className="tick" d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#5FD0DC" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>{msg}</div>}

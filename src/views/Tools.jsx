@@ -126,7 +126,7 @@ export function Clinic({ c, S, up, go }) {
                 <b style={{ display: 'block' }}>{p.n} · {p.proc} · D{p.day} <span style={{ fontWeight: 400, color: 'var(--mute)' }}>· Fitz {p.fz}</span>{p.live && <span className="live" title="Built from this demo session">Live</span>}</b>
                 <span className="sub" style={{ margin: 0, display: 'block' }}>{p.why}</span>
               </button>
-              {op && (<><span style={{ display: 'block', marginTop: 6, fontSize: 13, background: '#F3F6F9', borderRadius: 10, padding: 8 }}><b>30-second summary</b><br />{p.sum}</span>
+              {op && (<><span style={{ display: 'block', marginTop: 6, fontSize: 13, background: 'var(--soft)', borderRadius: 10, padding: 8 }}><b>30-second summary</b><br />{p.sum}</span>
                 <button className={'pill ' + (S.contacted[p.n] ? 'go' : 'neutral') + ' chipx'} style={{ marginTop: 6 }} aria-pressed={!!S.contacted[p.n]} onClick={() => up({ contacted: { ...S.contacted, [p.n]: !S.contacted[p.n] } })}>{S.contacted[p.n] ? 'Contacted' : 'Mark contacted'}</button></>)}
             </span></div>);
         })}</div></section>

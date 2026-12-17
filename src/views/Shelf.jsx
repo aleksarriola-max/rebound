@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { INTER, CATALOG, SHELF_T } from '../data.js';
 import Empty from '../components/Empty.jsx';
+import Icon from '../components/Icon.jsx';
+const KIND = { cl: 'cleanser', ha: 'serum', nia: 'serum', vc: 'serum', mo: 'cream', cica: 'cream', spf: 'sun', aha: 'active', ret: 'active', bha: 'active', bpo: 'active', scr: 'mask', clay: 'mask', aze: 'active' };
 
 export default function Shelf({ c, S }) {
   const { SHELF, statusOf } = c, day = S.day;
@@ -24,7 +26,7 @@ export default function Shelf({ c, S }) {
         const items = SHELF.filter(p => statusOf(p, day).k === k); if (!items.length) return null;
         return (<section className="card" key={k}><h2>{t} · {items.length}</h2><div className="list">{items.map(p => {
           const s = statusOf(p, day);
-          return (<div className="row" key={p.id}><div className="t"><b>{p.name}</b><span>{p.brand}{p.ldb ? " · L'Oréal Dermatological Beauty" : ''} · {p.cls}</span>
+          return (<div className={'row prod st-' + s.k} key={p.id}><span className="pico" aria-hidden="true"><Icon n={KIND[p.id] || 'serum'} size={20} /></span><div className="t"><b>{p.name}</b><span>{p.brand}{p.ldb ? " · L'Oréal Dermatological Beauty" : ''} · {p.cls}</span>
             <span style={{ display: 'block', color: 'var(--ink)', marginTop: 2 }}>{p.why}</span>
             <span style={{ fontSize: 11 }}>Decided by {p.src === 'c' ? 'clinician' : p.src === 'r' ? 'rule' : 'nobody yet'} · label read confirmed</span></div><span className={'pill ' + s.k}>{s.t}</span></div>);
         })}</div></section>);

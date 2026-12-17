@@ -21,7 +21,7 @@ export default function WhatIf({ c, S, up }) {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}><h2 style={{ margin: 0 }}>{it.label} today</h2><span className={'pill ' + pill[0]}>{pill[1]}</span></div>
         <p className="sub" style={{ marginTop: 4 }}>Decided by: <b style={{ color: 'var(--ink)' }}>{w.layer}</b>{it.min != null ? ` · window opens day ${it.min} (${fmt(it.min)})` : ''}</p>
         {w.fn && (<>
-          <Chart c={c} m="red" day={day} extra={extra} hint="Tap or drag on the chart to compare the two paths." />
+          <Chart c={c} m="red" day={day} extra={extra} cost={w.verdict === 'wait' && w.base ? { today: w.fn, wait: w.base, label: w.delay > 0 ? `+${w.delay} day${w.delay === 1 ? '' : 's'}` : '' } : null} hint="Tap or drag on the chart to compare the two paths. The shaded area is the cost of acting today." />
           <div className="leg"><span><i style={{ borderColor: '#1B7F54' }} />If I wait</span><span><i className="d" style={{ borderColor: '#C9455E' }} />If I do it today</span><span><i style={{ borderColor: 'var(--me)' }} />My curve</span></div>
           <div className="kv">
             <div><small>{M.red.label} near baseline</small><b>{w.s0 !== null ? 'D' + Math.round(w.s0) : '–'} → {w.s1 !== null ? 'D' + Math.round(w.s1) : '–'}</b></div>
