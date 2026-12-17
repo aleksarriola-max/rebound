@@ -1,6 +1,7 @@
 import QRCode from 'qrcode';
 import { makeCode, shareUrl } from '../passcode.js';
 import React from 'react';
+import Icon from '../components/Icon.jsx';
 import { PATIENTS, LEARN } from '../data.js';
 
 const Back = ({ go }) => <button className="back" onClick={() => go('more')}>‹ More</button>;
@@ -12,11 +13,11 @@ export function More({ c, S, up, go, openPharm, loadPersona, restart }) {
     <>
       <section className="card"><p className="eyebrow">More</p><h2>{P.name} · {P.proc}</h2><p className="sub">Fitzpatrick {P.fitz || 'not shared'} · {P.goal}</p></section>
       <div className="menu">
-        <Item t="Timeline" s="14, 30 and 90 days against my event date" tab="timeline" i="TL" />
-        <Item t="Passport" s="Share a summary with my clinic or pharmacist" tab="passport" i="PP" />
-        <Item t="Learn" s="Short education cards by phase" tab="learn" i="ED" />
-        <Item t="Clinic triage (demo)" s="What the clinic sees each morning" tab="clinic" i="CL" />
-        <Item t="Pharmacist counter (demo)" s="Scan a passport, check what is on the counter" i="RX" onClick={openPharm} />
+        <Item t="Timeline" s="14, 30 and 90 days against my event date" tab="timeline" i={<Icon n="timeline" />} />
+        <Item t="Passport" s="Share a summary with my clinic or pharmacist" tab="passport" i={<Icon n="passport" />} />
+        <Item t="Learn" s="Short education cards by phase" tab="learn" i={<Icon n="learn" />} />
+        <Item t="Clinic triage (demo)" s="What the clinic sees each morning" tab="clinic" i={<Icon n="clinic" />} />
+        <Item t="Pharmacist counter (demo)" s="Scan a passport, check what is on the counter" i={<Icon n="pharmacy" />} onClick={openPharm} />
       </div>
       <section className="card"><h2>Switch demo persona</h2>
         <div className="btns"><button className={'cta ' + (S.pid === 'maya' ? 'dark' : 'sec')} onClick={() => loadPersona('maya')}>Maya</button><button className={'cta ' + (S.pid === 'jordan' ? 'dark' : 'sec')} onClick={() => loadPersona('jordan')}>Jordan</button></div>
@@ -127,13 +128,13 @@ export function Clinic({ S, up, go }) {
   );
 }
 
-export function Learn({ S, up, go }) {
-  const f = S.learn, list = LEARN.map((x, i) => [x, i]).filter(([x]) => f === 'all' || x[1] === f || x[1] === 'All');
+export function Learn({ c, S, up, go }) {
+  const now = c.phaseOf(S.day).k, f = S.learn === 'all' && !S.learnTouched ? now : S.learn, list = LEARN.map((x, i) => [x, i]).filter(([x]) => f === 'all' || x[1] === f || x[1] === 'All');
   return (
     <>
       <Back go={go} />
       <section className="card"><p className="eyebrow">Learn · {LEARN.length} cards</p><h2>Short, plain, phase-based</h2><p className="sub">Education only. Your clinician's instructions come first.</p>
-        <div className="tabs2">{['all', 'Protect', 'Repair', 'Transition'].map(k => <button key={k} aria-pressed={f === k} onClick={() => up({ learn: k })}>{k === 'all' ? 'All' : k}</button>)}</div>
+        <div className="tabs2" style={{ flexWrap: 'wrap' }}>{['all', 'Protect', 'Repair', 'Transition', 'Maintain'].map(k => <button key={k} aria-pressed={f === k} onClick={() => up({ learn: k, learnTouched: true })}>{k === 'all' ? 'All' : k}{k === now ? ' · now' : ''}</button>)}</div>
         {list.map(([x, i]) => (<div className="lc" key={i}><button aria-expanded={!!S.open[i]} onClick={() => up({ open: { ...S.open, [i]: !S.open[i] } })}><span>{x[0]}</span><span className="pill neutral">{x[1]}</span></button>{S.open[i] && <p>{x[2]}</p>}</div>))}</section>
     </>
   );

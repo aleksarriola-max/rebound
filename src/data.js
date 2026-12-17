@@ -77,7 +77,15 @@ export const LEARN=[
  ['Sleep and healing','All','Many people notice skin looks calmer after good sleep. A clean pillowcase and sleeping on your back for the first nights can help.'],
  ['Flying and travel','All','Cabin air is dry and UV is stronger at altitude. Moisturise before and during a flight, put SPF on at the window seat, and pack your clinic number.'],
  ['Picking and scrubbing','Protect','Flaking and small crusts can look tempting. Leave them. Picking can leave marks that take months to fade. A balm keeps them soft until they lift.'],
- ['Planning around an event','Transition','Work backwards from the date. Keep any new product at least 2 weeks before the event, and ask your clinic about the last safe day for another session.']
+ ['Planning around an event','Transition','Work backwards from the date. Keep any new product at least 2 weeks before the event, and ask your clinic about the last safe day for another session.'],
+ ['Reading your own curve','All','Your curve is your daily ratings. The grey band is the usual range for skin like yours in this demo. Inside the band is normal variation; a change of direction is a reason to tell your clinic, not a conclusion.'],
+ ['Gentle cleansing','Protect','Lukewarm water, fingertips only, pat dry with a clean towel. No brushes, cloths or hot showers on the area in the first days.'],
+ ['Hydration layers','Repair','A simple order works: gentle cleanser, a hydrating serum if your clinic allows it, then a barrier balm such as Cicaplast. Fewer products means fewer surprises.'],
+ ['Patch testing','Transition','Before bringing a product back, try a small amount on one side of the jaw for two evenings. If you feel itching or burning, stop and note it in your check-in.'],
+ ['Sun habits that last','Maintain','Daily SPF 50, a hat on bright days and reapplying every 2 hours outdoors keep results even, especially on deeper skin tones where marks can darken.'],
+ ['Building back your routine','Maintain','Bring back one active per week, at the lowest strength, a few nights a week. Your Twin keeps tracking direction while you rebuild.'],
+ ['When to book a follow-up','Maintain','Your clinic sets the follow-up date. Share your REBOUND summary before the visit so the conversation starts from your own data.'],
+ ['Planning another session','Maintain','Ask your clinic how long to wait before the next session and what to pause before it. REBOUND can start a new passport for it.']
 ];
 export const COUNTER=[['aha','Glycolic Acid 7% toner'],['ret','Retinol serum 0.5%'],['bpo','Benzoyl peroxide gel'],['vc','Vitamin C serum'],['clay','Clay mask'],['aze','Azelaic acid 10%'],['cica','Cicaplast Baume B5+'],['spf','Anthelios SPF 50']];
 export const FZ=[['I','#F6DCCB','Always burns'],['II','#F0CBB0','Burns easily'],['III','#DDAA84','Sometimes burns'],['IV','#B97F55','Rarely burns'],['V','#86512F','Very rarely burns'],['VI','#4A2C1B','Almost never burns']];
