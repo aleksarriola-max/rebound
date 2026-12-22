@@ -15,6 +15,7 @@ export const SHELF_T=[
  {id:'ha',name:'Minéral 89 Hyaluronic Acid Booster',brand:'Vichy',cls:'Hyaluronic booster',slot:['AM'],step:2,f:[3,3,3],s:['r','r','r'],r:'Water-binding only, added after the first days.'},
  {id:'nia',name:'Metacell Renewal B3',brand:'SkinCeuticals',cls:'Niacinamide (vitamin B3)',slot:['AM','PM'],step:3,f:[7,5,10],s:['r','r','r'],r:'Held back while the barrier is most open.'},
  {id:'vc',name:'C E Ferulic',brand:'SkinCeuticals',cls:'Vitamin C (L-ascorbic acid)',slot:['AM'],step:4,f:[14,10,21],s:['r','r','r'],r:'Low-pH ingredient: patch test first, never layered with benzoyl peroxide.'},
+ {id:'pcg',name:'Phyto Corrective Gel',brand:'SkinCeuticals',cls:'Soothing gel serum',slot:['AM','PM'],step:2,f:[0,0,0],s:['b','b','b'],r:'Listed by SkinCeuticals as physician-tested for post-procedure use, including microneedling, chemical peels and laser.'},
  {id:'mo',name:'Moisturizing Cream',brand:'CeraVe',cls:'Ceramide moisturizer',slot:['AM','PM'],step:5,f:[0,0,0],s:['r','r','r'],r:'Barrier support with no actives.'},
  {id:'cica',name:'Cicaplast Baume B5+',brand:'La Roche-Posay',cls:'Barrier balm',slot:['PM'],step:6,f:[0,0,0],s:['r','r','r'],r:'Your Repair-phase night layer.'},
  {id:'spf',name:'Anthelios UVMune 400 Invisible Fluid SPF 50',brand:'La Roche-Posay',cls:'Sunscreen',slot:['AM'],step:7,f:[0,0,0],s:['c','c','c'],r:'SPF 50 every morning, reapply every 2 hours outdoors.'},

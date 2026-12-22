@@ -75,6 +75,7 @@ const TOPICS = [
   ['gym', W('gym|gimnasio|workouts?|exercis(?:e|ing)|ejercicio|run|runs|jog(?:ging)?|correr|spin(?: class)?')],
   ['beach', W('beach|playa|pool|piscina|sea|ocean|swim(?:ming)?|mar|nadar|sunbathe|sunbathing|asolear(?:me)?|tomar el sol')],
   ['mk', W('make ?up|maquillaje|maquillarme|maquillar|foundation|concealer|corrector')],
+  ['pcg', W('phyto corrective(?: gel)?|phyto')],
   ['cl', W('cleanser|limpiador|face wash')],
   ['mo', W('moisturi[sz]er|moisturi[sz]ing cream|crema hidratante|hidratante')],
   ['cica', W('cicaplast|balm|b[aá]lsamo|healing ointment')],
