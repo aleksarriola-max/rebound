@@ -77,7 +77,7 @@ function whatIf(it,day){
 /* Explanation layer: returns [label, text] points. It words what the clinician date or rule decided; it never changes the verdict. */
 function explain(it,w,day){
   const ph=phaseOf(day).k,lag=Math.round(w.lag||0),ev=EVENT.day-day,nm=M.red.name;
-  const who=it.src==='clinician'?"Your clinician":'The rule';
+  const who=it.src==='clinician'?"Your clinician":"REBOUND's demo rule";
   if(w.verdict==='ask')return [['Why ask',`${it.label} is not in your clinician's instructions and no REBOUND rule covers it.`],['What to do','Add it to your questions for the clinic. One tap below.']];
   if(w.verdict==='go'){
     const pts=[['Decided by',`${who}: allowed from day ${it.min}. Today is day ${day}.`],['Why it is fine',`${it.why}.`],['On your curve',`A small, short bump (about +${r1(w.bump)}) that fades within a day or two.`]];
