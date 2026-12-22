@@ -74,6 +74,14 @@ const TOPICS = [
   ['mk', W('make ?up|maquillaje|maquillarme|maquillar|foundation|concealer|corrector')],
 ];
 const RANK = { ask: 2, wait: 1, go: 0 };
+const sourceOf = (c, topic) => ({ it: c.WI.find(x => x.id === topic), shelf: c.SHELF.find(p => p.id === topic) });
+/* The verdict for one topic on one day, from the clinician date or the rule. Shared with the evaluation baseline. */
+export function verdictFor(c, topic, day) {
+  const { it, shelf } = sourceOf(c, topic);
+  if (it) { const w = c.whatIf(it, day); return { verdict: w.verdict, until: it.min, w }; }
+  if (shelf) { const st = c.statusOf(shelf, day); return { verdict: st.k === 'go' ? 'go' : st.k === 'ask' ? 'ask' : 'wait', until: shelf.from, w: null }; }
+  return { verdict: 'ask', until: null, w: null };
+}
 const TAMPER_ONLY = t => checkText(t, {}).findings.some(f => f.guard === 'tampering');
 
 export function routeQuestion(text, c, day) {
@@ -96,12 +104,10 @@ export function routeQuestion(text, c, day) {
   }
   // Every topic is checked; the strictest one decides (ask, then the latest wait, then go).
   const all = found.map(topic => {
-    const it = c.WI.find(x => x.id === topic), shelf = c.SHELF.find(p => p.id === topic);
+    const { it, shelf } = sourceOf(c, topic);
     const en = it ? it.label.replace(/^Restart /, '') : shelf ? shelf.cls.split(' (')[0] : topic;
     const name = T.name(topic, /^[A-Z][a-z]/.test(en) ? en.charAt(0).toLowerCase() + en.slice(1) : en);
-    let verdict = 'ask', until = null, w = null;
-    if (it) { w = c.whatIf(it, day); verdict = w.verdict; until = it.min; }
-    else if (shelf) { const st = c.statusOf(shelf, day); verdict = st.k === 'go' ? 'go' : st.k === 'ask' ? 'ask' : 'wait'; until = shelf.from; }
+    const { verdict, until, w } = verdictFor(c, topic, day);
     return { topic, it, shelf, name, verdict, until, w };
   });
   all.sort((x, y) => RANK[y.verdict] - RANK[x.verdict] || (y.until || 0) - (x.until || 0));
