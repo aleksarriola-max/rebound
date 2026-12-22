@@ -11,10 +11,11 @@ Live prototype: https://rebound-8xg.pages.dev · Built for L'Oréal Brandstorm 2
 
 | Minute | Open | What you should see |
 | --- | --- | --- |
+| 0 | [The start screen](https://rebound-8xg.pages.dev/) | Make Maya's call: use the glycolic serum tonight, or wait. See what it costs her in days, tomorrow's skin on each path, and the same moment without and with REBOUND. |
 | 1 | [Ask the Room](https://rebound-8xg.pages.dev/#/maya/14/room) and tap *Can I use glycolic tonight?* | The question travels the Guard, the Rules, the Clinic and the Twin in 3D. Answer: not yet, day 21, and what to do meanwhile. Tap the Spanish suggestion: the answer comes back in Spanish. |
 | 2 | [What if](https://rebound-8xg.pages.dev/#/maya/14/whatif) | Both paths to her graduation photos: wait, or use it today. |
 | 3 | [Day 4](https://rebound-8xg.pages.dev/#/maya/4/today) | The trend turns. REBOUND names no cause and offers a one-tap summary for the clinic. |
-| 4 | [Proof](https://rebound-8xg.pages.dev/#/maya/14/proof) | Type something unsafe. See which of the seven guards stops it, and the live exam result. |
+| 4 | [Proof](https://rebound-8xg.pages.dev/#/maya/14/proof) | Measured on questions it never saw: the Room 30/40 and 38/40 on first tries against 17/40 for a keyword match, with 0 unsafe "go". The AI reads check-ins 141/144 fields right against 121/144 for rules. Then try to break the guards. |
 | 5 | [Built for Brandstorm 2027](https://rebound-8xg.pages.dev/#/samuel/10/brief) | The five Brandstorm criteria, Responsible AI point by point, NVIDIA built vs designed, KPIs and the business model with every estimate marked. |
 
 Three demo people: Maya (24, Fitzpatrick V, microneedling), Jordan (34, II, fractional laser) and Samuel (61, VI, chemical peel). Every product shown is from L'Oréal Dermatological Beauty: La Roche-Posay, CeraVe, Vichy, SkinCeuticals and Skinbetter Science.

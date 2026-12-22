@@ -70,6 +70,12 @@ export const NVIDIA = [
   { built: false, t: 'Serving the language model', s: 'Today the wording model runs on Cloudflare Workers AI (Llama 3.3). For L’Oréal scale it is designed to run on NVIDIA NIM.' },
 ];
 
+export const ASKS = [
+  { t: 'Procedure-tagged product data', s: 'SkinCeuticals already publishes, per procedure, which products are tested for the recovery period. As data, that would turn REBOUND\'s demo rules into brand-backed ones.' },
+  { t: 'One rule source for clinic and shelf', s: 'Our demo rule holds hydrating serums until day 3, while SkinCeuticals positions Hydrating B5 and Phyto Corrective for use right after procedures. A dermatology review should settle such conflicts once, for every clinic.' },
+  { t: 'Which products are still sold where', s: 'While choosing products we found items discontinued in one country and sold in another, such as the Vichy clay mask. A shelf check must know the person\'s market.' },
+];
+
 export const BRANDS = [
   ['La Roche-Posay', 'Cicaplast Baume B5+ for the Repair nights, Anthelios every morning, Effaclar when actives return.'],
   ['CeraVe', 'Gentle cleanser and ceramide cream from day 0.'],
@@ -124,6 +130,10 @@ export default function Brief({ go, up }) {
         <p className="sub">Every product in the app comes from the division's five brands. No efficacy claims: REBOUND only says when a product fits your clinician's dates.</p>
         <div className="list">{BRANDS.map(([b, s]) => (<div className="row brief" key={b}><div className="t"><b>{b}</b><span>{s}</span></div></div>))}</div>
         <button className="cta sec" style={{ marginTop: 10 }} onClick={() => go('shelf')}>Open the shelf</button>
+      </section>
+      <section className="card">
+        <h2>What we learned that L'Oréal can use</h2>
+        <div className="list">{ASKS.map(a => (<div className="row brief" key={a.t}><div className="t"><b>{a.t}</b><span>{a.s}</span></div></div>))}</div>
       </section>
       <p className="note">Built: runs in this prototype with demo data. Designed: planned, not built yet.</p>
     </>
