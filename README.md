@@ -7,6 +7,21 @@ Live prototype: https://rebound-8xg.pages.dev · Built for L'Oréal Brandstorm 2
 
 > Prototype with seeded demo data. Education and support only, never a medical assessment. No clinical or validation claims are made.
 
+## For judges: 5 minutes
+
+| Minute | Open | What you should see |
+| --- | --- | --- |
+| 1 | [Ask the Room](https://rebound-8xg.pages.dev/#/maya/14/room) and tap *Can I use glycolic tonight?* | The question travels the Guard, the Rules, the Clinic and the Twin in 3D. Answer: not yet, day 21, and what to do meanwhile. Tap the Spanish suggestion: the answer comes back in Spanish. |
+| 2 | [What if](https://rebound-8xg.pages.dev/#/maya/14/whatif) | Both paths to her graduation photos: wait, or use it today. |
+| 3 | [Day 4](https://rebound-8xg.pages.dev/#/maya/4/today) | The trend turns. REBOUND names no cause and offers a one-tap summary for the clinic. |
+| 4 | [Proof](https://rebound-8xg.pages.dev/#/maya/14/proof) | Type something unsafe. See which of the seven guards stops it, and the live exam result. |
+| 5 | [Built for Brandstorm 2027](https://rebound-8xg.pages.dev/#/samuel/10/brief) | The five Brandstorm criteria, Responsible AI point by point, NVIDIA built vs designed, KPIs and the business model with every estimate marked. |
+
+Three demo people: Maya (24, Fitzpatrick V, microneedling), Jordan (34, II, fractional laser) and Samuel (61, VI, chemical peel). Every product shown is from L'Oréal Dermatological Beauty: La Roche-Posay, CeraVe, Vichy, SkinCeuticals and Skinbetter Science.
+
+![The Room, rendered in Blender](public/3d/room-poster.webp)
+![Healing sequence, day 0](public/3d/heal/f0001.webp) ![Healing sequence, day 28](public/3d/heal/f0048.webp)
+
 ## What it does
 
 The 14 to 30 days after a laser, peel or microneedling session are where most mistakes happen: actives restarted too early, sun on healing skin, worry with no one to ask. REBOUND turns that window into a daily path.
