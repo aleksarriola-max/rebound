@@ -120,6 +120,7 @@ export default function App() {
   /* up(patch) or up(s => patch): the function form reads the latest state, so quick successive edits never overwrite each other. */
   const up = patch => setS(s => applyPatch(s, typeof patch === 'function' ? patch(viewOf(s)) : patch));
   const pharmView = S.screen === 'pharm' && S.scanned && S.scanned.custom;
+  const sceneCtx = useMemo(() => buildCtx(viewOf({ ...INIT, screen: 'app', pid: 'maya', day: 9 })), []);
   const c = useMemo(() => buildCtx(pharmView ? { ...S, pid: 'custom', custom: S.scanned.custom, day: S.scanned.day, ob: { ...S.ob, owned: null }, over: {} } : S), [S, pharmView]);
   useEffect(() => { try { localStorage.setItem(STORE, JSON.stringify(R)); } catch (e) { /* storage may be blocked */ } }, [R]);
   /* Keep the URL in step: tab and screen changes add a history entry, day changes replace it. */
@@ -157,7 +158,7 @@ export default function App() {
   const inApp = S.screen === 'app', day = S.day, { P, PHASES, fmt } = c;
   const props = { c, S, up, go, copy, toast };
   let body;
-  if (S.screen === 'start') body = <Start loadPersona={loadPersona} startOnboard={startOnboard} openPharm={openPharm} />;
+  if (S.screen === 'start') body = <Start loadPersona={loadPersona} startOnboard={startOnboard} openPharm={openPharm} sceneCtx={sceneCtx} onAsk={() => demo('maya', { day: 9, tab: 'room' })} onOpen={() => demo('maya', { day: 9 })} />;
   else if (S.screen === 'onboard') body = <Onboard S={S} up={up} restart={restart} finish={finish} />;
   else if (S.screen === 'pharm') body = <Pharm c={c} S={S} up={up} exit={exitPharm} />;
   else body = ({

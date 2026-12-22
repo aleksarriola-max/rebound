@@ -480,3 +480,21 @@ nav.tabs button[aria-current=page] svg{transform:translateY(-1px) scale(1.08);tr
 .cmp td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 .cmp td:nth-child(n+2){white-space:nowrap}
 .cmp td b{color:var(--go,#1B7F54)}
+/* The one scene */
+.thecall .scene{font-size:15px;line-height:1.5;margin:2px 0 6px;color:var(--ink)}
+.thecall h2{font-size:22px;margin:4px 0 12px}
+.callbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.callbtns .cta{margin:0;font-size:15px;padding:14px 10px}
+.consequence{margin-top:14px;animation:rb-fade .45s ease-out both}
+.consequence .big{font:700 20px/1.25 var(--disp);margin:0 0 4px;color:var(--ink)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.pair figure{margin:0;border-radius:12px;overflow:hidden;background:#05090F;outline:2px solid transparent;transition:outline-color .3s}
+.pair figure.on{outline-color:var(--me)}
+.pair img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.pair figcaption{font-size:11.5px;color:#D6E4EE;padding:6px 8px}
+.contrast{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.contrast>div{border-radius:12px;padding:10px 12px;background:var(--soft)}
+.contrast>div:last-child{background:var(--tint)}
+.contrast b{font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.contrast p{margin:4px 0 0;font-size:13px;line-height:1.45}
+@media (max-width:420px){.contrast{grid-template-columns:1fr}}
