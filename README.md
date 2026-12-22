@@ -32,6 +32,16 @@ A trend that reverses produces one message: tell your clinic today, with a one-t
 
 Banned wording in the product (enforced by a test): diagnose, infection, severity, predict, treat, cure.
 
+## Proof of understanding and safety
+
+Patterns from the team's earlier work (Vuelta, Perfume Passport, FARO), rebuilt here in plain code:
+
+- **Did I understand?** (`src/teach.js`, `src/views/Understood.jsx`): four questions built from the person's own clinic dates, answered by tap or voice in English, Spanish or Spanglish. A miss brings a second, different explanation from an illustrated guide with the browser's voice; two misses tell the clinic to call. It measures understanding of instructions, never the skin.
+- **Guards** (`src/guards.js`): seven checks (medical claims, reversed advice, dates, products and medicines, false comfort, urgency, tampering) run on everything the explanation layer and the AI write. Failing sentences are held back and the person is told.
+- **Exam** (`eval/cases.js`, Proof screen): 52 cases, 24 dangerous, 15 in Spanish or Spanglish. Current result: 0 of 24 dangerous sentences got through; 1 of 28 safe sentences held back. Computed by the same code in CI and in the browser.
+- **Rules with sources** (`src/rules.js`, Rules screen): every decision shows its source, date and status, "Clinician-confirmed" or "Demo rule, awaiting dermatology review".
+- **Listening repair** (`src/listen.js`): glued words, mis-hearings, number words and Spanish/Spanglish are repaired before reading. An answer that says two things is never guessed.
+
 ## Architecture
 
 ```

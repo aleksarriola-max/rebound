@@ -10,9 +10,11 @@ import Start from './views/Start.jsx';
 import Onboard from './views/Onboard.jsx';
 import { More, Timeline, Passport, Clinic, Learn } from './views/Tools.jsx';
 import Understood from './views/Understood.jsx';
+import Proof from './views/Proof.jsx';
+import Rules from './views/Rules.jsx';
 
 const STORE = 'rebound.demo.v2';
-const TABS = ['today', 'whatif', 'shelf', 'checkin', 'more', 'timeline', 'passport', 'clinic', 'learn', 'understood'];
+const TABS = ['today', 'whatif', 'shelf', 'checkin', 'more', 'timeline', 'passport', 'clinic', 'learn', 'understood', 'proof', 'rules'];
 const SCREENS = ['start', 'onboard', 'app', 'pharm'];
 const INIT = {
   screen: 'start', tab: 'today', pid: 'maya', day: 14, metric: 'red', wi: 'ret', over: {}, ex: null, flags: [], questions: [], done: {},
@@ -149,7 +151,7 @@ export default function App() {
     up({ custom: { base, over, fields: { id: 'custom', name: o.name.trim().slice(0, 30) || 'You', fitz: o.fitz, proc: o.proc, goal: 'your recovery', event: { day: 14 + o.evd, label: o.evl || 'Event' }, clinic } }, over: (({ custom, ...rest }) => rest)(S.over) });
     loadPersona('custom'); up({ tab: 'understood', teach: {} }); toast('Your Twin is ready. Four quick questions first.');
   };
-  const nav = ['timeline', 'passport', 'clinic', 'learn', 'understood'].includes(S.tab) ? 'more' : S.tab;
+  const nav = ['timeline', 'passport', 'clinic', 'learn', 'understood', 'proof', 'rules'].includes(S.tab) ? 'more' : S.tab;
   const inApp = S.screen === 'app', day = S.day, { P, PHASES, fmt } = c;
   const props = { c, S, up, go, copy, toast };
   let body;
@@ -159,7 +161,7 @@ export default function App() {
   else body = ({
     today: <Today {...props} />, whatif: <WhatIf {...props} />, shelf: <Shelf {...props} />, checkin: <Checkin key={day + S.pid} {...props} />,
     more: <More {...props} openPharm={openPharm} loadPersona={loadPersona} restart={restart} resetDemo={resetDemo} />, timeline: <Timeline {...props} />,
-    passport: <Passport {...props} copyLink={copyLink} />, clinic: <Clinic {...props} />, learn: <Learn {...props} />, understood: <Understood {...props} />
+    passport: <Passport {...props} copyLink={copyLink} />, clinic: <Clinic {...props} />, learn: <Learn {...props} />, understood: <Understood {...props} />, proof: <Proof {...props} />, rules: <Rules {...props} />
   })[S.tab];
   const demo = (pid, patch) => setS(s => applyPatch(s, { started: true, pid, day: 14, ex: null, screen: 'app', tab: 'today', metric: 'red', wi: 'ret', counter: 'aha', ...patch }));
   const STEPS = [
@@ -168,6 +170,7 @@ export default function App() {
     ['Day 14 · what if I use glycolic?', 'Her clinician said day 21. The Twin draws both paths to her graduation photos.', () => demo('maya', { tab: 'whatif', wi: 'aha' }), () => S.screen === 'app' && S.pid === 'maya' && S.tab === 'whatif'],
     ['Day 14 · a different skin, a different path', 'Jordan, Fitzpatrick II, fractional laser. Settling ahead of expected; retinoid allowed.', () => demo('jordan'), () => S.screen === 'app' && S.pid === 'jordan'],
     ['Clinic · who needs a call today', 'Patients sorted by trend reversal, red flags and missed check-ins.', () => demo('maya', { tab: 'clinic' }), () => S.screen === 'app' && S.tab === 'clinic'],
+    ['Proof · try to break the guards', 'Seven safety checks in plain code and a live exam: dangerous sentences stopped, in English and Spanish.', () => demo('maya', { tab: 'proof' }), () => S.screen === 'app' && S.tab === 'proof'],
     ['Pharmacy · stop a wrong purchase', 'Scan the passport, pick the product, get Use, Pause or Ask with the clinician date.', () => demo('maya', { screen: 'pharm', scanned: null }), () => S.screen === 'pharm'],
   ];
   return (
@@ -181,7 +184,7 @@ export default function App() {
         <div><b>2</b><span><strong>Rules</strong> decide anything safety-related</span></div>
         <div><b>3</b><span><strong>AI</strong> only explains what was decided</span></div>
       </div>
-      <p className="eyebrow">Demo in six moments</p>
+      <p className="eyebrow">Demo in seven moments</p>
       <ol className="steps">{STEPS.map(([t, d, f, on], i) => <li key={i}><button onClick={f} aria-current={on() ? 'step' : undefined}><b>{t}</b><span>{d}</span></button></li>)}</ol>
       {S.screen === 'app' && (
         <div className="live-sum" aria-live="polite">

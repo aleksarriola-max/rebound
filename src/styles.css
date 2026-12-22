@@ -421,3 +421,4 @@ nav.tabs button[aria-current=page] svg{transform:translateY(-1px) scale(1.08);tr
 .opts{display:grid;gap:8px;margin:12px 0 8px}.opts button{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 12px;font-weight:600}
 .opts button:hover{border-color:var(--me)}
 .heard{background:var(--tint);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px}
+.verdict{margin-top:8px;font-size:13.5px}.verdict p{margin:4px 0}.pill.warn{background:var(--warn-bg);color:var(--warn)}

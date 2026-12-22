@@ -16,6 +16,8 @@ export function More({ c, S, up, go, openPharm, loadPersona, restart, resetDemo 
       <div className="menu">
         <Item t="Did I understand?" s="Four questions from my clinic dates, by voice or tap" tab="understood" i={<Icon n="check" />} />
         <Item t="Timeline" s="14, 30 and 90 days against my event date" tab="timeline" i={<Icon n="timeline" />} />
+        <Item t="Rules" s="Where every decision comes from" tab="rules" i={<Icon n="book" />} />
+        <Item t="Proof" s="Safety checks and the live exam" tab="proof" i={<Icon n="shield" />} />
         <Item t="Passport" s="Share a summary with my clinic or pharmacist" tab="passport" i={<Icon n="passport" />} />
         <Item t="Learn" s="Short education cards by phase" tab="learn" i={<Icon n="learn" />} />
         <Item t="Clinic triage (demo)" s="What the clinic sees each morning" tab="clinic" i={<Icon n="clinic" />} />
