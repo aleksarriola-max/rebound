@@ -14,6 +14,7 @@ export function More({ c, S, up, go, openPharm, loadPersona, restart, resetDemo 
     <>
       <section className="card"><p className="eyebrow">More</p><h2>{P.name} · {P.proc}</h2><p className="sub">Fitzpatrick {P.fitz || 'not shared'} · {P.goal}</p></section>
       <div className="menu">
+        <Item t="Ask the Room" s="Talk to REBOUND's crew in 3D" tab="room" i={<Icon n="shield" />} />
         <Item t="Did I understand?" s="Four questions from my clinic dates, by voice or tap" tab="understood" i={<Icon n="check" />} />
         <Item t="Timeline" s="14, 30 and 90 days against my event date" tab="timeline" i={<Icon n="timeline" />} />
         <Item t="Rules" s="Where every decision comes from" tab="rules" i={<Icon n="book" />} />
