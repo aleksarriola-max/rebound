@@ -1,3 +1,4 @@
+import { guarded, checkText, ctxFor } from './guards.js';
 import {BASE,fmt,DEEP,PHASES,phaseOf,SHELF_T,WI_T,SW_UV,PERS} from './data.js';
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const r1=v=>(Math.round(v*10)/10).toFixed(1);
@@ -110,5 +111,9 @@ This summary reports my own check-ins and the direction of change in my photos. 
 /* ---------- Views ---------- */
 const routine=(day,slot)=>SHELF.filter(p=>!p.ask&&day>=p.from&&p.slot.includes(slot)&&!(p.id==='vc'&&S.adj&&S.adj.itch)).sort((a,b)=>a.step-b.step);
 buildPersona();
-return {S,P,M,SHELF,WI,EVENT,UV,XMAX,key,A,E,lagOf,above,dir,proj,settle,statusOf,gapText,nextPause,changes,whatIf,explain,summaryText,routine,fmt,DEEP,PHASES,phaseOf};
+const C={S,P,M,SHELF,WI,EVENT,UV,XMAX,key,A,E,lagOf,above,dir,proj,settle,statusOf,gapText,nextPause,changes,whatIf,routine,fmt,DEEP,PHASES,phaseOf};
+/* Everything the explanation layer writes passes the coded guards before a person sees it. */
+C.explain=(it,w,day)=>explain(it,w,day).map(([k,v])=>[k,guarded(v,ctxFor(C,day))]);
+C.summaryText=day=>{const g=ctxFor(C,day,S.flags.length>0);return summaryText(day).split('\n').map(l=>checkText(l,g).ok?l:'[One line was held back by a safety check.]').join('\n');};
+return C;
 }
