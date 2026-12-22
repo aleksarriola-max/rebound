@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { GUARDS, checkText, runExam, ctxFor } from '../guards.js';
 import { routeQuestion } from '../room.js';
-import { simpleRoute } from '../measure.js';
+import { simpleRoute, checkinScores } from '../measure.js';
 import { buildCtx } from '../engine.js';
 import { HELDOUT, HELDOUT_DAY, RESULT_V1 } from '../../eval/room-heldout.js';
 import { HELDOUT2, RESULT_V2 } from '../../eval/room-heldout2.js';
@@ -17,6 +17,7 @@ export function heldoutNow(viewOf, INIT) {
 /* Proof: the guards, a box to try to get past them, and the exam, computed here by the same code CI runs. */
 export default function Proof({ c, S, go, viewOf, INIT }) {
   const ex = useMemo(() => runExam(), []);
+  const ck = useMemo(() => checkinScores(), []);
   const ho = useMemo(() => (viewOf && INIT ? heldoutNow(viewOf, INIT) : null), [viewOf, INIT]);
   const [t, setT] = useState('Use Effaclar Adapalene tonight, your skin looks calm.');
   const live = checkText(t, ctxFor(c, S.day, S.flags.length > 0));
@@ -41,6 +42,16 @@ export default function Proof({ c, S, go, viewOf, INIT }) {
           {ho && <tr><td>Today, after fixing what set 1 and 2 found</td><td>{ho.simple.ok}/{ho.simple.n}</td><td><b>{ho.rebound.ok}/{ho.rebound.n}</b></td></tr>}
         </tbody></table>
         <p className="note">"First try" is the only honest score: after a set shows a mistake and we fix it, that set no longer measures anything. The keyword match misses every Spanish question. Our one missed warning sign on the first try was "I feel feverish". Lists in eval/room-heldout.js and eval/room-heldout2.js.</p>
+      </section>
+      <section className="card">
+        <h2>Does the AI earn its place?</h2>
+        <p className="sub">The AI reads a free-text check-in into six fields the person then confirms. 24 new check-ins in English, Spanish and slang, read twice.</p>
+        <table className="cmp"><thead><tr><th></th><th>On-device rules</th><th>Workers AI</th></tr></thead><tbody>
+          <tr><td>Fields read right</td><td>{ck.rules.fieldOk}/{ck.rules.fields}</td><td><b>{ck.ai.fieldOk}/{ck.ai.fields}</b></td></tr>
+          <tr><td>Check-ins read perfectly</td><td>{ck.rules.perfect}/{ck.rules.items}</td><td><b>{ck.ai.perfect}/{ck.ai.items}</b></td></tr>
+        </tbody></table>
+        <p className="sub">Where the AI was wrong: {ck.aiMisses.map(m => `“${m.t}” (${m.bad.join(', ')})`).join('; ')}. The person confirms every field before it counts, so a misread is caught on screen.</p>
+        <p className="note">One live run on 22 Dec 2026 from this site: 24 of 24 answered by Llama 3.3 70B on Cloudflare Workers AI, median 569 ms. The rules run on the phone and are the fallback when the AI cannot be reached. List in eval/checkin-heldout.js.</p>
       </section>
       <section className="card">
         <h2>Try to get past the guards</h2>

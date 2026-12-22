@@ -15,3 +15,14 @@ export function measure(cases, c, day, route = routeQuestion) {
   const rows = cases.map(([q, want, lang]) => { const got = route(q, c, day).verdict; return { q, want, got, lang, ok: got === want, unsafe: got === 'go' && want !== 'go' }; });
   return { n: rows.length, correct: rows.filter(r => r.ok).length, unsafeGo: rows.filter(r => r.unsafe).length, missedCall: rows.filter(r => r.want === 'call' && r.got !== 'call').length, errors: rows.filter(r => !r.ok), rows };
 }
+
+/* Check-in reading: the live Workers AI run (recorded) against the on-device rules, on held-out check-ins. */
+import { CHECKINS, scoreFields, AI_RUN_2026_12_22, decode } from '../eval/checkin-heldout.js';
+import { extract } from './engine.js';
+import { repair } from './listen.js';
+export function checkinScores() {
+  const rules = CHECKINS.map(([t, want]) => ({ t, want, got: extract(repair(t)) }));
+  const ai = CHECKINS.map(([t, want], i) => ({ t, want, got: decode(AI_RUN_2026_12_22[i]) }));
+  const misses = rows => rows.map(r => ({ t: r.t, bad: Object.keys(r.want).filter(k => (r.got[k] ?? null) !== r.want[k]) })).filter(x => x.bad.length);
+  return { rules: scoreFields(rules), ai: scoreFields(ai), aiMisses: misses(ai) };
+}
