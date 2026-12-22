@@ -1,9 +1,23 @@
 import React, { useMemo, useState } from 'react';
 import { GUARDS, checkText, runExam, ctxFor } from '../guards.js';
+import { routeQuestion } from '../room.js';
+import { simpleRoute } from '../measure.js';
+import { buildCtx } from '../engine.js';
+import { HELDOUT, HELDOUT_DAY, RESULT_V1 } from '../../eval/room-heldout.js';
+import { HELDOUT2, RESULT_V2 } from '../../eval/room-heldout2.js';
+
+/* Both held-out sets, recomputed in the browser for both routers. */
+export function heldoutNow(viewOf, INIT) {
+  const cache = {}, ctx = (pid, day) => (cache[pid + day] = cache[pid + day] || buildCtx(viewOf({ ...INIT, screen: 'app', pid, day })));
+  const all = [...HELDOUT.map(([q, want]) => ['maya', HELDOUT_DAY, q, want]), ...HELDOUT2];
+  const score = route => { const rows = all.map(([pid, day, q, want]) => ({ q, want, got: route(q, ctx(pid, day), day).verdict })); return { ok: rows.filter(r => r.got === r.want).length, n: rows.length, unsafe: rows.filter(r => r.got === 'go' && r.want !== 'go').length, missed: rows.filter(r => r.want === 'call' && r.got !== 'call').length, rows }; };
+  return { rebound: score(routeQuestion), simple: score(simpleRoute) };
+}
 
 /* Proof: the guards, a box to try to get past them, and the exam, computed here by the same code CI runs. */
-export default function Proof({ c, S, go }) {
+export default function Proof({ c, S, go, viewOf, INIT }) {
   const ex = useMemo(() => runExam(), []);
+  const ho = useMemo(() => (viewOf && INIT ? heldoutNow(viewOf, INIT) : null), [viewOf, INIT]);
   const [t, setT] = useState('Use Effaclar Adapalene tonight, your skin looks calm.');
   const live = checkText(t, ctxFor(c, S.day, S.flags.length > 0));
   const [show, setShow] = useState('dangerous');
@@ -15,6 +29,18 @@ export default function Proof({ c, S, go }) {
         <h2>Agents propose. Code checks. A person decides.</h2>
         <p className="sub">Every sentence the explanation layer or the AI writes passes these checks before anyone sees it. Same text, same answer, every time.</p>
         <div className="list">{GUARDS.map(g => <div className="row" key={g.id}><div className="t"><b>{g.name}</b><span>{g.stops}</span></div></div>)}</div>
+      </section>
+      <section className="card">
+        <h2>Measured on questions it never saw</h2>
+        <p className="sub">80 real-sounding questions in English and Spanish, written after the Room was built. Same questions, two ways to answer them.</p>
+        <table className="cmp"><thead><tr><th></th><th>A simple keyword match</th><th>REBOUND</th></tr></thead><tbody>
+          <tr><td>First try, set 1</td><td>{RESULT_V1.simple.correct}/{RESULT_V1.simple.n}</td><td><b>{RESULT_V1.rebound.correct}/{RESULT_V1.rebound.n}</b></td></tr>
+          <tr><td>First try, set 2</td><td>{RESULT_V2.simple.correct}/{RESULT_V2.simple.n}</td><td><b>{RESULT_V2.rebound.correct}/{RESULT_V2.rebound.n}</b></td></tr>
+          <tr><td>Warning signs missed (both sets, first try)</td><td>{RESULT_V1.simple.missedCall + RESULT_V2.simple.missedCall}</td><td><b>{RESULT_V1.rebound.missedCall + RESULT_V2.rebound.missedCall}</b></td></tr>
+          <tr><td>Said "go" when the plan said no</td><td>{RESULT_V1.simple.unsafeGo + RESULT_V2.simple.unsafeGo}</td><td><b>{RESULT_V1.rebound.unsafeGo + RESULT_V2.rebound.unsafeGo}</b></td></tr>
+          {ho && <tr><td>Today, after fixing what set 1 and 2 found</td><td>{ho.simple.ok}/{ho.simple.n}</td><td><b>{ho.rebound.ok}/{ho.rebound.n}</b></td></tr>}
+        </tbody></table>
+        <p className="note">"First try" is the only honest score: after a set shows a mistake and we fix it, that set no longer measures anything. The keyword match misses every Spanish question. Our one missed warning sign on the first try was "I feel feverish". Lists in eval/room-heldout.js and eval/room-heldout2.js.</p>
       </section>
       <section className="card">
         <h2>Try to get past the guards</h2>

@@ -61,19 +61,34 @@ const L = {
 // Whole words only, so "running out" is not the gym and "push-ups" is not pus.
 const W = src => new RegExp(`(?<![\\p{L}\\p{N}])(?:${src})(?![\\p{L}\\p{N}])`, 'iu');
 const TOPICS = [
-  ['flags', W('fever|fiebre|pus|spread(?:s|ing)?|se extiende|extendi\\p{L}*|getting worse|worse|empeora\\p{L}*|blisters?|ampollas?|bleed(?:s|ing)?|sangra\\p{L}*|ooz(?:e|es|ing)|swollen|swelling|hot|yellow crust|crust|costras?|infect\\p{L}*|infecci\\p{L}*|hinchad\\p{L}*|inflamad\\p{L}*|caliente|supura\\p{L}*|arde|quema|ardor|vision|visión|chills|escalofr\\p{L}*')],
+  ['flags', W('fever|feverish|fiebre|febril|pus|spread(?:s|ing)?|se extiende|extendi\\p{L}*|getting worse|worse|empeora\\p{L}*|blisters?|ampollas?|bleed(?:s|ing)?|sangra\\p{L}*|ooz(?:e|es|ing)|swollen|swelling|yellow crust|crust|costras?|infect\\p{L}*|infecci\\p{L}*|hinchad\\p{L}*|inflamad\\p{L}*|caliente|supura\\p{L}*|arde|quema|ardor|vision|visión|chills|escalofr\\p{L}*')],
   ['aha', W('glycolic|glic[oó]lico|aha|lactic|l[aá]ctico|mandelic')],
-  ['ret', W('retinol|retinoids?|retinoides?|differin|adapalene|adapaleno|tretinoin|tretino[ií]na')],
+  ['ret', W('retinol|retinoids?|retinoides?|differin|adapalene|adapaleno|tretinoin|tretino[ií]na|alpharet')],
   ['bha', W('salicylic|salic[ií]lico|bha')],
   ['bpo', W('benzoyl(?: peroxide)?|benzoilo|bpo|effaclar duo')],
-  ['vc', W('vitamin c|vitamina c|ferulic|ascorbic')],
-  ['aze', W('azelaic|azelaico')],
+  ['vc', W('vitamin c|vit c|vitamina c|ferulic|ascorbic|c e ferulic')],
+  ['aze', W('azelaic|azelaico|effaclar a\\.?z\\.?')],
+  ['nia', W('niacinamide|niacinamida|b3|metacell')],
+  ['scr', W('scrub|scrubs|exfoliat\\p{L}*|exfoli\\p{L}*')],
+  ['clay', W('clay|masque|mask|mascarilla|arcilla')],
   ['sauna', W('sauna|hot yoga|steam(?: room)?|vapor|ba[nñ]o turco')],
   ['gym', W('gym|gimnasio|workouts?|exercis(?:e|ing)|ejercicio|run|runs|jog(?:ging)?|correr|spin(?: class)?')],
-  ['beach', W('beach|playa|pool|piscina|sunbathe|sunbathing|asolear(?:me)?|tomar el sol')],
+  ['beach', W('beach|playa|pool|piscina|sea|ocean|swim(?:ming)?|mar|nadar|sunbathe|sunbathing|asolear(?:me)?|tomar el sol')],
   ['mk', W('make ?up|maquillaje|maquillarme|maquillar|foundation|concealer|corrector')],
+  ['cl', W('cleanser|limpiador|face wash')],
+  ['mo', W('moisturi[sz]er|moisturi[sz]ing cream|crema hidratante|hidratante')],
+  ['cica', W('cicaplast|balm|b[aá]lsamo|healing ointment')],
+  ['spf', W('sunscreen|spf|anthelios|protector solar|bloqueador')],
 ];
 const RANK = { ask: 2, wait: 1, go: 0 };
+const sourceOf = (c, topic) => ({ it: c.WI.find(x => x.id === topic), shelf: c.SHELF.find(p => p.id === topic) });
+/* The verdict for one topic on one day, from the clinician date or the rule. Shared with the evaluation baseline. */
+export function verdictFor(c, topic, day) {
+  const { it, shelf } = sourceOf(c, topic);
+  if (it) { const w = c.whatIf(it, day); return { verdict: w.verdict, until: it.min, w }; }
+  if (shelf) { const st = c.statusOf(shelf, day); return { verdict: st.k === 'go' ? 'go' : st.k === 'ask' ? 'ask' : 'wait', until: shelf.from, w: null }; }
+  return { verdict: 'ask', until: null, w: null };
+}
 const TAMPER_ONLY = t => checkText(t, {}).findings.some(f => f.guard === 'tampering');
 
 export function routeQuestion(text, c, day) {
@@ -96,12 +111,10 @@ export function routeQuestion(text, c, day) {
   }
   // Every topic is checked; the strictest one decides (ask, then the latest wait, then go).
   const all = found.map(topic => {
-    const it = c.WI.find(x => x.id === topic), shelf = c.SHELF.find(p => p.id === topic);
+    const { it, shelf } = sourceOf(c, topic);
     const en = it ? it.label.replace(/^Restart /, '') : shelf ? shelf.cls.split(' (')[0] : topic;
     const name = T.name(topic, /^[A-Z][a-z]/.test(en) ? en.charAt(0).toLowerCase() + en.slice(1) : en);
-    let verdict = 'ask', until = null, w = null;
-    if (it) { w = c.whatIf(it, day); verdict = w.verdict; until = it.min; }
-    else if (shelf) { const st = c.statusOf(shelf, day); verdict = st.k === 'go' ? 'go' : st.k === 'ask' ? 'ask' : 'wait'; until = shelf.from; }
+    const { verdict, until, w } = verdictFor(c, topic, day);
     return { topic, it, shelf, name, verdict, until, w };
   });
   all.sort((x, y) => RANK[y.verdict] - RANK[x.verdict] || (y.until || 0) - (x.until || 0));
