@@ -423,3 +423,41 @@ nav.tabs button[aria-current=page] svg{transform:translateY(-1px) scale(1.08);tr
 .heard{background:var(--tint);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px}
 .verdict{margin-top:8px;font-size:13.5px}.verdict p{margin:4px 0}.pill.warn{background:var(--warn-bg);color:var(--warn)}
 .seg2{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}.seg2 button{border:0;background:none;font-size:11.5px;padding:3px 9px;color:var(--mute)}.seg2 button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+
+/* The Room */
+.room-card{overflow:hidden}
+.room-stage{position:relative;height:300px;margin:8px -14px 10px;background:radial-gradient(120% 90% at 50% 30%,#13283A 0,#0B1622 70%);border-top:1px solid var(--line);border-bottom:1px solid var(--line);touch-action:pan-y;cursor:grab}
+.room-stage canvas{display:block;width:100%!important;height:100%!important}
+.room-stage img{width:100%;height:100%;object-fit:cover;display:block}
+.room-loading{position:absolute;left:12px;bottom:10px;font-size:12px;color:#BFD4E0;background:rgba(14,27,43,.6);padding:4px 10px;border-radius:99px}
+@media (min-width:1000px){.room-stage{height:360px}}
+.stations{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.stn{display:flex;flex-direction:column;gap:1px;padding:7px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);transition:transform .3s var(--ease),border-color .3s,background .3s;opacity:.75}
+.stn b{font-size:12px}.stn small{font-size:10px;color:var(--mute);line-height:1.2}
+.stn.seen{opacity:1}.stn.on{transform:translateY(-3px);border-color:var(--sc);background:color-mix(in srgb,var(--sc) 14%,var(--card));opacity:1}
+.stn-guard{--sc:#5FD0DC}.stn-rules{--sc:#B97A10}.stn-clinic{--sc:#2A8554}.stn-twin{--sc:#5B49C8}.stn-pharmacy{--sc:#C9455E}
+.askrow{display:flex;gap:8px}.askrow input{flex:1}.askrow .cta{width:auto;padding:0 18px}
+.journey{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.jr{display:flex;gap:10px;align-items:baseline;padding:8px 10px;border-radius:10px;background:var(--soft);opacity:.25;transform:translateY(6px);transition:opacity .4s var(--ease),transform .4s var(--ease)}
+.jr.shown{opacity:1;transform:none}.jr b{min-width:64px;font-size:12.5px}.jr span{font-size:13.5px}
+.jr.stop b{color:var(--warn)}.jr.ok b{color:var(--go)}.jr.wait b{color:var(--wait)}.jr.ask b{color:var(--ask)}
+@media (prefers-reduced-motion:reduce){.jr{transition:none}.stn{transition:none}}
+
+/* Healing sequence hero */
+.land{padding-top:0}
+.heal{position:relative;margin:0 -20px 18px;aspect-ratio:16/9;background:#05090F;overflow:hidden;cursor:ew-resize;touch-action:pan-y;outline:none}
+.heal:focus-visible{box-shadow:inset 0 0 0 2px var(--me)}
+.heal img,.heal canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .4s}
+.heal-ui{position:absolute;left:14px;right:14px;bottom:12px;display:flex;align-items:center;gap:10px;font-size:11.5px;color:#D6E4EE}
+.heal-day{font:700 15px var(--disp);color:#fff;min-width:52px}
+.heal-ui i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}.heal-ui em{display:block;height:100%;background:#5FD0DC}
+.heal-hint{opacity:.8}
+.heal:after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(transparent,rgba(5,9,15,.75));pointer-events:none}
+.heal-ui{z-index:1}
+
+.twinhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.twintile{width:128px;height:128px;flex:none;position:relative;cursor:grab;touch-action:pan-y}
+.twintile img,.twintile canvas{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:contain}
+.pico{position:relative;overflow:hidden}
+.pico img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:2px;z-index:1;background:inherit}
+.shelf .pico,.pico:has(img){width:46px;height:46px;border-radius:13px}
