@@ -1,8 +1,8 @@
 /* Passport link codes. A code holds only: which demo base, recovery day, what the person chose to share,
    an expiry and, for people who set up their own passport, their confirmed pause days. No names, ratings or photos.
    Format: p.day.flags.expiry[.overrides]   p = m | j | cm | cj   overrides like r28a21b21p21 */
-const PIDS = { maya: 'm', jordan: 'j' };
-const BACK = { m: 'maya', j: 'jordan' };
+const PIDS = { maya: 'm', jordan: 'j', samuel: 's' };
+const BACK = { m: 'maya', j: 'jordan', s: 'samuel' };
 const OV = { ret: 'r', aha: 'a', bha: 'b', bpo: 'p' };
 const VO = { r: 'ret', a: 'aha', b: 'bha', p: 'bpo' };
 export function makeCode(pid, custom, day, priv, now = Date.now()) {
@@ -15,7 +15,7 @@ export function makeCode(pid, custom, day, priv, now = Date.now()) {
   return `${PIDS[pid] || 'm'}.${day}.${f}.${exp}`;
 }
 export function readCode(code, now = Date.now()) {
-  const m = /^(c?)([mj])\.(\d{1,2})\.([0-3])\.([0-9a-z]{1,8})(?:\.((?:[rabp]\d{1,3}){1,4}))?$/.exec(code || '');
+  const m = /^(c?)([mjs])\.(\d{1,2})\.([0-3])\.([0-9a-z]{1,8})(?:\.((?:[rabp]\d{1,3}){1,4}))?$/.exec(code || '');
   if (!m) return { ok: false, why: 'invalid' };
   const day = Math.min(14, Math.max(1, +m[3])), f = +m[4], exp = parseInt(m[5], 36) * 1000;
   if (exp < now) return { ok: false, why: 'expired' };

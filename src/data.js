@@ -9,22 +9,22 @@ export const PHASES=[
   {k:'Transition',from:14,to:27,c:'var(--trans)'},
   {k:'Maintain',from:28,to:999,c:'var(--maint)'}];
 export const phaseOf=d=>PHASES.find(p=>d>=p.from&&d<=p.to);
-/* Product catalogue. f = first allowed day per persona [maya, jordan]; s = who decided (c clinician, r rule). */
+/* Product catalogue. f = first allowed day per persona [maya, jordan, samuel]; s = who decided (c clinician, r rule). */
 export const SHELF_T=[
- {id:'cl',name:'Hydrating Facial Cleanser',brand:'CeraVe',cls:'Gentle cleanser',slot:['AM','PM'],step:1,f:[0,0],s:['r','r'],r:'No exfoliating or active ingredients.'},
- {id:'ha',name:'Minéral 89 Hyaluronic Acid Booster',brand:'Vichy',cls:'Hyaluronic booster',slot:['AM'],step:2,f:[3,3],s:['r','r'],r:'Water-binding only, added after the first days.'},
- {id:'nia',name:'Metacell Renewal B3',brand:'SkinCeuticals',cls:'Niacinamide (vitamin B3)',slot:['AM','PM'],step:3,f:[7,5],s:['r','r'],r:'Held back while the barrier is most open.'},
- {id:'vc',name:'C E Ferulic',brand:'SkinCeuticals',cls:'Vitamin C (L-ascorbic acid)',slot:['AM'],step:4,f:[14,10],s:['r','r'],r:'Low-pH ingredient: patch test first, never layered with benzoyl peroxide.'},
- {id:'mo',name:'Moisturizing Cream',brand:'CeraVe',cls:'Ceramide moisturizer',slot:['AM','PM'],step:5,f:[0,0],s:['r','r'],r:'Barrier support with no actives.'},
- {id:'cica',name:'Cicaplast Baume B5+',brand:'La Roche-Posay',cls:'Barrier balm',slot:['PM'],step:6,f:[0,0],s:['r','r'],r:'Your Repair-phase night layer.'},
- {id:'spf',name:'Anthelios UVMune 400 Invisible Fluid SPF 50',brand:'La Roche-Posay',cls:'Sunscreen',slot:['AM'],step:7,f:[0,0],s:['c','c'],r:'SPF 50 every morning, reapply every 2 hours outdoors.'},
- {id:'aha',name:'Glycolic 10 Renew Overnight',brand:'SkinCeuticals',cls:'AHA (glycolic)',slot:['PM'],step:8,f:[21,21],s:['c','c'],r:'Acids lift the top skin layer.'},
- {id:'ret',name:'Effaclar Adapalene Gel 0.1%',brand:'La Roche-Posay',cls:'Retinoid',slot:['PM'],step:9,f:[21,14],s:['c','c'],r:'Retinoids can irritate a rebuilding barrier.'},
- {id:'bha',name:'SA Smoothing Cleanser (salicylic acid)',brand:'CeraVe',cls:'BHA (salicylic)',slot:['PM'],step:10,f:[21,21],s:['c','c'],r:'Exfoliating acid.'},
- {id:'bpo',name:'Effaclar Duo (benzoyl peroxide 5.5%)',brand:'La Roche-Posay',cls:'Benzoyl peroxide',slot:['PM'],step:11,f:[21,21],s:['c','c'],r:'Drying active.'},
- {id:'scr',name:'Micro-Exfoliating Scrub',brand:'SkinCeuticals',cls:'Physical exfoliant',slot:['PM'],step:12,f:[28,28],s:['r','r'],r:'Physical scrubs wait on a recovering surface.'},
- {id:'clay',name:'Clarifying Clay Masque',brand:'SkinCeuticals',cls:'Clay mask',slot:['PM'],step:13,f:[28,28],s:['r','r'],r:'Drying masks wait.'},
- {id:'aze',name:'Effaclar A.Z. Gel-Cream',brand:'La Roche-Posay',cls:'Azelaic acid (with salicylic acid)',slot:['PM'],step:14,f:[null,null],s:['n','n'],ask:true,r:'It pairs azelaic acid with salicylic acid. Your clinician did not mention it and no rule covers it, so the question goes to your clinic.'}
+ {id:'cl',name:'Hydrating Facial Cleanser',brand:'CeraVe',cls:'Gentle cleanser',slot:['AM','PM'],step:1,f:[0,0,0],s:['r','r','r'],r:'No exfoliating or active ingredients.'},
+ {id:'ha',name:'Minéral 89 Hyaluronic Acid Booster',brand:'Vichy',cls:'Hyaluronic booster',slot:['AM'],step:2,f:[3,3,3],s:['r','r','r'],r:'Water-binding only, added after the first days.'},
+ {id:'nia',name:'Metacell Renewal B3',brand:'SkinCeuticals',cls:'Niacinamide (vitamin B3)',slot:['AM','PM'],step:3,f:[7,5,10],s:['r','r','r'],r:'Held back while the barrier is most open.'},
+ {id:'vc',name:'C E Ferulic',brand:'SkinCeuticals',cls:'Vitamin C (L-ascorbic acid)',slot:['AM'],step:4,f:[14,10,21],s:['r','r','r'],r:'Low-pH ingredient: patch test first, never layered with benzoyl peroxide.'},
+ {id:'mo',name:'Moisturizing Cream',brand:'CeraVe',cls:'Ceramide moisturizer',slot:['AM','PM'],step:5,f:[0,0,0],s:['r','r','r'],r:'Barrier support with no actives.'},
+ {id:'cica',name:'Cicaplast Baume B5+',brand:'La Roche-Posay',cls:'Barrier balm',slot:['PM'],step:6,f:[0,0,0],s:['r','r','r'],r:'Your Repair-phase night layer.'},
+ {id:'spf',name:'Anthelios UVMune 400 Invisible Fluid SPF 50',brand:'La Roche-Posay',cls:'Sunscreen',slot:['AM'],step:7,f:[0,0,0],s:['c','c','c'],r:'SPF 50 every morning, reapply every 2 hours outdoors.'},
+ {id:'aha',name:'Glycolic 10 Renew Overnight',brand:'SkinCeuticals',cls:'AHA (glycolic)',slot:['PM'],step:8,f:[21,21,28],s:['c','c','c'],r:'Acids lift the top skin layer.'},
+ {id:'ret',name:'Effaclar Adapalene Gel 0.1%',brand:'La Roche-Posay',cls:'Retinoid',slot:['PM'],step:9,f:[21,14,28],s:['c','c','c'],r:'Retinoids can irritate a rebuilding barrier.'},
+ {id:'bha',name:'SA Smoothing Cleanser (salicylic acid)',brand:'CeraVe',cls:'BHA (salicylic)',slot:['PM'],step:10,f:[21,21,28],s:['c','c','c'],r:'Exfoliating acid.'},
+ {id:'bpo',name:'Effaclar Duo (benzoyl peroxide 5.5%)',brand:'La Roche-Posay',cls:'Benzoyl peroxide',slot:['PM'],step:11,f:[21,21,28],s:['c','c','c'],r:'Drying active.'},
+ {id:'scr',name:'Micro-Exfoliating Scrub',brand:'SkinCeuticals',cls:'Physical exfoliant',slot:['PM'],step:12,f:[28,28,35],s:['r','r','r'],r:'Physical scrubs wait on a recovering surface.'},
+ {id:'clay',name:'Clarifying Clay Masque',brand:'SkinCeuticals',cls:'Clay mask',slot:['PM'],step:13,f:[28,28,35],s:['r','r','r'],r:'Drying masks wait.'},
+ {id:'aze',name:'Effaclar A.Z. Gel-Cream',brand:'La Roche-Posay',cls:'Azelaic acid (with salicylic acid)',slot:['PM'],step:14,f:[null,null,null],s:['n','n','n'],ask:true,r:'It pairs azelaic acid with salicylic acid. Your clinician did not mention it and no rule covers it, so the question goes to your clinic.'}
 ];
 export const INTER=[
  {ids:['vc','bpo'],text:'Vitamin C and benzoyl peroxide should not share a routine. Keep them in different parts of the day once both are back.'},
@@ -41,20 +41,26 @@ export const WI_T=[
  {id:'vc',label:'Vitamin C serum',sub:'C E Ferulic, AM',base:0.2,tau:1.2,why:'A low-pH ingredient, so a one-side patch test comes first'},
  {id:'aze',label:'Azelaic acid',sub:'Effaclar A.Z. Gel-Cream',ask:1,why:''}
 ];
-export const SW_UV={maya:[4,5,6,7,5,6,8,7,6,7,5,7,8,7,7],jordan:[5,6,7,6,5,7,8,6,7,8,6,5,7,8,8]};
+export const SW_UV={maya:[4,5,6,7,5,6,8,7,6,7,5,7,8,7,7],jordan:[5,6,7,6,5,7,8,6,7,8,6,5,7,8,8],samuel:[6,7,7,8,6,7,8,8,7,6,7,8,8,7,8]};
+export const PIDX={maya:0,jordan:1,samuel:2};
 
 /* Personas (seeded, 15 check-in values each: day 0 to day 14) */
 export const PERS={
- maya:{id:'maya',name:'Maya',fitz:'V',proc:'Microneedling',goal:'acne marks',event:{day:42,label:'Graduation photos'},
+ maya:{id:'maya',name:'Maya',age:24,gender:'woman',fitz:'V',proc:'Microneedling',goal:'acne marks',event:{day:42,label:'Graduation photos'},
   E:{red:d=>d<=0?5.6:0.5+6.8*Math.exp(-(d-1)/3.8),com:d=>0.4+5.2*Math.exp(-d/4.6)},
   seed:{red:[5.8,7.2,6.4,5.2,5.7,4.4,3.5,3.0,2.6,2.2,1.8,1.5,1.3,1.1,0.95],com:[5.0,5.9,5.3,4.5,4.0,3.5,3.1,2.5,2.2,1.8,1.5,1.2,1.0,0.9,0.8]},
   wi:{ret:[21,'c'],aha:[21,'c'],gym:[7,'c'],sauna:[21,'r'],mk:[7,'c'],beach:[28,'r'],vc:[14,'r']},
   clinic:['No retinoids, AHA/BHA or benzoyl peroxide until day 21 (review).','SPF 50 every morning; reapply every 2 hours outdoors.','No heavy sweat sessions before day 7. No scrubs or picking.','Contact the clinic the same day for worsening pain, spreading swelling, oozing or fever.']},
- jordan:{id:'jordan',name:'Jordan',fitz:'II',proc:'Fractional laser',goal:'texture and tone',event:{day:35,label:'Wedding'},
+ jordan:{id:'jordan',name:'Jordan',age:34,gender:'non-binary',fitz:'II',proc:'Fractional laser',goal:'texture and tone',event:{day:35,label:'Wedding'},
   E:{red:d=>d<=0?6.0:0.5+6.9*Math.exp(-(d-1)/4.2),com:d=>0.4+5.6*Math.exp(-d/4.2)},
   seed:{red:[5.6,7.0,5.9,4.6,3.7,3.0,2.4,1.9,1.5,1.2,1.0,0.85,0.75,0.7,0.65],com:[4.8,5.6,4.7,3.8,3.2,2.6,2.1,1.7,1.4,1.1,0.9,0.8,0.7,0.6,0.55]},
   wi:{ret:[14,'c'],aha:[21,'c'],gym:[5,'c'],sauna:[14,'c'],mk:[5,'c'],beach:[28,'r'],vc:[10,'r']},
-  clinic:['No retinoids until day 14. No acids or benzoyl peroxide until day 21.','SPF 50 every morning; reapply every 2 hours outdoors.','Mineral makeup and light exercise from day 5. No sauna or steam before day 14.','Contact the clinic the same day for worsening pain, spreading swelling, oozing or fever.']}
+  clinic:['No retinoids until day 14. No acids or benzoyl peroxide until day 21.','SPF 50 every morning; reapply every 2 hours outdoors.','Mineral makeup and light exercise from day 5. No sauna or steam before day 14.','Contact the clinic the same day for worsening pain, spreading swelling, oozing or fever.']},
+ samuel:{id:'samuel',name:'Samuel',age:61,gender:'man',fitz:'VI',proc:'Chemical peel',goal:'dark marks and uneven tone',event:{day:30,label:"Daughter's wedding"},
+  E:{red:d=>d<=0?5.2:0.6+6.2*Math.exp(-(d-1)/5.0),com:d=>0.5+5.8*Math.exp(-d/5.2)},
+  seed:{red:[5.0,6.1,6.6,6.0,5.4,4.9,4.3,3.9,3.5,3.2,2.9,2.6,2.3,2.1,1.9],com:[4.6,5.8,6.3,5.9,5.2,4.6,4.0,3.5,3.1,2.7,2.4,2.1,1.9,1.7,1.5]},
+  wi:{ret:[28,'c'],aha:[28,'c'],gym:[7,'c'],sauna:[21,'c'],mk:[7,'r'],beach:[35,'r'],vc:[21,'r']},
+  clinic:['No retinoids, acids or benzoyl peroxide until day 28. Let peeling skin lift on its own.','SPF 50 every morning; reapply every 2 hours outdoors. A hat outdoors.','No heavy sweat before day 7. No sauna or steam before day 21. No scrubs or picking.','Contact the clinic the same day for worsening pain, spreading swelling, oozing, blisters or fever.']}
 };
 
 export const PATIENTS=[

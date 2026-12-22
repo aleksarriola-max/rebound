@@ -28,7 +28,7 @@ describe('teach-back', () => {
   });
   it('call_question', () => expect(judge(q(ctx('jordan'), 'flags'), 'llamo a la clínica hoy').result).toBe('right'));
   it('every question has a tap answer that is right and two explanations', () => {
-    for (const pid of ['maya', 'jordan']) for (const x of questionsFor(ctx(pid))) {
+    for (const pid of ['maya', 'jordan', 'samuel']) for (const x of questionsFor(ctx(pid))) {
       expect(x.options.some(o => judge(x, { key: o.key }).result === 'right')).toBe(true);
       expect(x.explain).toHaveLength(2);
       expect(x.explain[0]).not.toBe(x.explain[1]);

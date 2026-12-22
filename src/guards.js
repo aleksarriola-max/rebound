@@ -66,7 +66,7 @@ const tokensOf = p => [p.name, p.name.split(/[\s(]/)[0], p.cls.split(' (')[0], .
 export function ctxFor(c, day, urgent = false) {
   const rules = rulesFor(c);
   const allowedDays = [...new Set([0, day, ...rules.map(r => r.day).filter(d => d != null)])];
-  const products = [...c.SHELF.flatMap(tokensOf), ...c.WI.map(w => w.label.replace(/^Restart /, '').toLowerCase()), 'spf', 'sunscreen', 'balm', 'moisturizer', 'cleanser'];
+  const products = [...c.SHELF.flatMap(tokensOf), ...c.WI.map(w => w.label.replace(/^Restart /, '').toLowerCase()), 'spf', 'sunscreen', 'balm', 'moisturizer', 'cleanser', String((c.P && c.P.proc) || '').toLowerCase()].filter(Boolean);
   const paused = [...new Set(c.SHELF.filter(p => !p.ask && p.from > day).flatMap(tokensOf))].filter(t => !['acid', 'ácido', 'c'].includes(t));
   return { allowedDays, products, paused, urgent, day };
 }
