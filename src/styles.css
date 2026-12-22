@@ -402,3 +402,17 @@ nav.tabs button[aria-current=page] svg{transform:translateY(-1px) scale(1.08);tr
 }
 .rbar .seg:nth-last-child(2) b{left:auto;right:0}
 .src{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mute)}.src .st{width:7px;height:7px;border-radius:50%;flex:none;background:var(--wait)}.src .st.clinician-confirmed{background:var(--go)}
+/* Presenter */
+.presenter{display:flex;gap:12px;align-items:flex-start;background:var(--soft);border-radius:14px;padding:12px}
+.presenter svg{width:72px;height:72px;flex:none}
+.pz-cap{margin:4px 0 0;font-size:14.5px;line-height:1.45}
+.pz-mouth{transition:ry .12s}
+.presenter[data-mood=again]{background:color-mix(in srgb,var(--wait) 10%,var(--card))}
+@media (prefers-reduced-motion:no-preference){
+ .pz-body{animation:rb-bob 4s ease-in-out infinite}
+ .presenter.talking .pz-mouth{animation:pz-talk .32s ease-in-out infinite alternate}
+ @keyframes pz-talk{from{transform:scaleY(.5)}to{transform:scaleY(1.2)}}
+ .pz-mouth{transform-box:fill-box;transform-origin:center}
+ .pz-ring{stroke-dasharray:240;stroke-dashoffset:240;animation:rb-draw2 1.2s var(--ease) forwards}
+ .pz-cap{animation:rb-rise .5s var(--ease) both}
+}
