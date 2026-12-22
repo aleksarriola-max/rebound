@@ -163,7 +163,7 @@ export default function App() {
   else body = ({
     today: <Today {...props} />, whatif: <WhatIf {...props} />, shelf: <Shelf {...props} />, checkin: <Checkin key={day + S.pid} {...props} />,
     more: <More {...props} openPharm={openPharm} loadPersona={loadPersona} restart={restart} resetDemo={resetDemo} />, timeline: <Timeline {...props} />,
-    passport: <Passport {...props} copyLink={copyLink} />, clinic: <Clinic {...props} />, learn: <Learn {...props} />, understood: <Understood {...props} />, proof: <Proof {...props} />, rules: <Rules {...props} />, room: <Room {...props} />, brief: <Brief {...props} />
+    passport: <Passport {...props} copyLink={copyLink} />, clinic: <Clinic {...props} />, learn: <Learn {...props} />, understood: <Understood {...props} />, proof: <Proof {...props} viewOf={viewOf} INIT={INIT} />, rules: <Rules {...props} />, room: <Room {...props} />, brief: <Brief {...props} />
   })[S.tab];
   const demo = (pid, patch) => setS(s => applyPatch(s, { started: true, pid, day: 14, ex: null, screen: 'app', tab: 'today', metric: 'red', wi: 'ret', counter: 'aha', ...patch }));
   const STEPS = [

@@ -475,3 +475,8 @@ nav.tabs button[aria-current=page] svg{transform:translateY(-1px) scale(1.08);tr
 .crit li{font-size:13px;line-height:1.45;color:var(--ink)}
 .crit li .tag{margin-right:4px;vertical-align:1px}
 .tag.wait{background:var(--wait-bg);color:#8A5A12}
+.cmp{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 6px}
+.cmp th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);text-align:left;padding:6px 6px;border-bottom:1px solid var(--line)}
+.cmp td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp td:nth-child(n+2){white-space:nowrap}
+.cmp td b{color:var(--go,#1B7F54)}

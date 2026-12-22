@@ -20,3 +20,11 @@ it('beats the simple keyword baseline', () => {
   const ok = rows => rows.filter(x => x.got === x.want).length;
   expect(ok(run2(routeQuestion))).toBeGreaterThan(ok(run2(simpleRoute)) + 15);
 });
+import { heldoutNow } from './views/Proof.jsx';
+it('the Proof screen recomputes both sets for both routers, and the published first tries stay as recorded', async () => {
+  const { RESULT_V1 } = await import('../eval/room-heldout.js'); const { RESULT_V2 } = await import('../eval/room-heldout2.js');
+  expect([RESULT_V1.rebound.correct, RESULT_V2.rebound.correct, RESULT_V1.simple.correct]).toEqual([30, 38, 17]);
+  const h = heldoutNow(viewOf, INIT);
+  expect(h.rebound.n).toBe(80); expect(h.rebound.unsafe).toBe(0); expect(h.rebound.missed).toBe(0);
+  expect(h.rebound.ok).toBeGreaterThan(h.simple.ok);
+});
