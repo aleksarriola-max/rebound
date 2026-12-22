@@ -1,4 +1,5 @@
 import { extract, parseClinic } from './engine.js';
+import { repair } from './listen.js';
 
 /* Ask Workers AI to read text into fields. If it is unavailable (offline, local dev, error),
    fall back to the on-device rules so the flow never breaks. src says which one read it. */
@@ -12,7 +13,8 @@ async function call(mode, text) {
   } finally { clearTimeout(t); }
 }
 export async function readCheckin(text) {
-  try { return { ...(await call('checkin', text)), src: 'ai' }; } catch { return { ...extract(text), src: 'rules' }; }
+  const t = repair(text);
+  try { return { ...(await call('checkin', t)), src: 'ai' }; } catch { return { ...extract(t), src: 'rules' }; }
 }
 export async function readClinic(text) {
   try { return { items: (await call('clinic', text)).items, src: 'ai' }; } catch { return { items: parseClinic(text), src: 'rules' }; }
