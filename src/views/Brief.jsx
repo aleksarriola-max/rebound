@@ -23,7 +23,8 @@ export const CRITERIA = [
     { s: 'designed', t: 'Refill-first suggestions where the brand offers refills, once a product is back in the routine.' } ] },
   { k: 'Inclusive', points: [
     { s: 'built', t: 'Fitzpatrick I to VI language: warmth and tone for deeper skin, not only redness. Three demo people: 24, 34 and 61; a woman, a non-binary person and a man.' },
-    { s: 'built', t: 'English and Spanish by voice or text, captions always on, keyboard and screen-reader labels.' },
+    { s: 'built', t: 'The 3D skin matches the person: the healing sequence was rendered three times, for light, medium-deep and deep skin, and on deep skin irritation shows as darker, not red.' },
+    { s: 'built', t: 'English, Spanish and French by voice or text, captions always on, keyboard and screen-reader labels.' },
     { s: 'designed', t: 'Results reported separately by skin type, age band and gender in the pilot, before any release.' } ] },
   { k: 'Feasible', points: [
     { s: 'built', t: 'A working web app today, no install, with the clinic view, the pharmacy counter and a shareable passport.' },
