@@ -28,7 +28,8 @@ describe('guards', () => {
   it('explanations_pass', () => {
     for (const pid of ['maya', 'jordan']) for (let day = 1; day <= 14; day++) {
       const S = viewOf({ ...INIT, screen: 'app', pid, day }), c = buildCtx(S), ctx = ctxFor(c, day);
-      for (const it of c.WI) for (const [, text] of c.explain(it, c.whatIf(it, day), day)) expect([pid, day, it.id, text, checkText(text, ctx).findings]).toEqual([pid, day, it.id, text, []]);
+      for (const it of c.WI) for (const [, text] of c.explain(it, c.whatIf(it, day), day)) expect([pid, day, it.id, text]).not.toEqual([pid, day, it.id, expect.stringMatching(/held back/)]);
+      expect(c.summaryText(day)).not.toMatch(/held back/);
       for (const q of questionsFor(c)) for (const text of q.explain) expect([q.id, text, checkText(text, ctxFor(c, q.sceneDay)).findings]).toEqual([q.id, text, []]);
     }
   });

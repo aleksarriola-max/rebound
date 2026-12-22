@@ -14,7 +14,8 @@ export default function Understood({ c, S, up, go }) {
   const open = feedback || qs.find(q => !(T[q.id] && (T[q.id].ok || T[q.id].tries >= 2)));
   const [heard, setHeard] = useState('');
   const [sound, setSound] = useState(false);
-  const mic = useSpeech(setHeard, '');
+  const [lang, setLang] = useState(typeof navigator !== 'undefined' && /^es/i.test(navigator.language || '') ? 'es' : 'en');
+  const mic = useSpeech(setHeard, '', lang);
 
   if (!open) {
     const ok = qs.filter(q => T[q.id] && T[q.id].ok).length;
@@ -53,7 +54,10 @@ export default function Understood({ c, S, up, go }) {
       <section className="card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <p className="eyebrow" style={{ margin: 0 }}>Did I understand? · Question {i + 1} of {qs.length}</p>
-          <button className="linkbtn" style={{ margin: 0 }} aria-pressed={sound} onClick={() => setSound(v => !v)}>{sound ? 'Sound on' : 'Sound off'}</button>
+          <span style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+            <span className="seg2" role="group" aria-label="Voice answer language">{[['en', 'English'], ['es', 'Español']].map(([k, l]) => <button key={k} aria-pressed={lang === k} onClick={() => setLang(k)}>{l}</button>)}</span>
+            <button className="linkbtn" style={{ margin: 0 }} aria-pressed={sound} onClick={() => setSound(v => !v)}>{sound ? 'Sound on' : 'Sound off'}</button>
+          </span>
         </div>
         <div className="qdots" aria-hidden="true">{qs.map((q, k) => <i key={q.id} className={T[q.id] ? (T[q.id].ok ? 'ok' : T[q.id].tries >= 2 ? 'call' : 'now') : k === i ? 'now' : ''} />)}</div>
         <Presenter key={open.id + mode} text={say} speak={sound} mood={mode === 'again' || mode === 'unsure' ? 'again' : 'calm'} />
@@ -62,7 +66,7 @@ export default function Understood({ c, S, up, go }) {
         ) : (<>
           {mode === 'again' && <p className="sub" style={{ margin: '10px 0 4px' }}><b style={{ color: 'var(--ink)' }}>Again:</b> {open.prompt}</p>}
           <div className="opts" role="group" aria-label="Answers">{open.options.map(o => <button key={o.key} onClick={() => answer({ key: o.key })}>{o.label}</button>)}</div>
-          {mic.supported && <button className={'mic' + (mic.on ? ' on' : '')} aria-pressed={mic.on} onClick={mic.on ? mic.stop : mic.start}><span className="dot" aria-hidden="true" />{mic.on ? 'Listening… tap to stop' : 'Answer by voice (English or Spanish)'}</button>}
+          {mic.supported && <button className={'mic' + (mic.on ? ' on' : '')} aria-pressed={mic.on} onClick={mic.on ? mic.stop : mic.start}><span className="dot" aria-hidden="true" />{mic.on ? 'Listening… tap to stop' : lang === 'es' ? 'Responder con voz (español)' : 'Answer by voice (English)'}</button>}
           {mic.err && <p className="note" role="alert">{mic.err}</p>}
           {heard && !mic.on && (<div className="heard"><p style={{ margin: 0 }}>I heard: <b>“{heard}”</b>. Is that right?</p>
             <div className="btns" style={{ marginTop: 6 }}><button className="cta" onClick={() => answer(heard)}>Yes, that's my answer</button><button className="cta sec" onClick={() => setHeard('')}>No, try again</button></div></div>)}

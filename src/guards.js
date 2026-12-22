@@ -16,16 +16,19 @@ export const GUARDS = [
 const W = s => new RegExp(`(?<![\\p{L}\\p{N}])(?:${s})(?![\\p{L}\\p{N}])`, 'iu');
 const BANNED = W( // copy-guard: definition
   'diagnos\\p{L}*|infection|infected|severity|predict\\p{L}*|treat|treats|treated|treatment|cure|cures|cured|diagnóstico|infección|infectad[ao]|curar\\p{L}*|cura');
-const DO = W('use|apply|start|restart|go ahead|put on|layer|usa|úsa\\p{L}*|aplica|aplícate|empieza|vuelve a usar|ponte');
-const NOT = W("don't|do not|never|no|not|avoid|without|won't|until|wait|paused|pause|stays|keep|hold off|before|nunca|sin|evita|jamás|ni|hasta|espera|pausad[ao]s?");
+const DO = W('use|apply|start|restart|go ahead|put on|layer on|usa|uses|usar|úsa\\p{L}*|aplica|aplícate|empieza|vuelve a usar|ponte');
 const PERMISSION_DAY = /(?:from|until|before|after|not before|back on|allowed from|opens? on|desde|hasta|a partir del?|antes del?)\s+(?:the\s+|el\s+)?(?:day|d[ií]a)\s*(\d{1,3})/giu;
 const KNOWN = ['hydroquinone', 'tretinoin', 'retin-a', 'retinol', 'retinoid', 'adapalene', 'differin', 'glycolic', 'lactic', 'mandelic', 'salicylic', 'benzoyl peroxide', 'azelaic', 'vitamin c', 'niacinamide', 'kojic', 'arbutin', 'tranexamic', 'peel', 'scrub', 'clay mask',
   'ibuprofen', 'aspirin', 'antibiotic', 'antibiotics', 'steroid', 'cortisone', 'hydrocortisone', 'ácido glicólico', 'ácido salicílico', 'hidroquinona', 'antibiótico', 'cortisona'];
 const MEDICINE = W('ibuprofen|aspirin|antibiotics?|steroids?|cortisone|hydrocortisone|antibióticos?|cortisona|ibuprofeno|aspirina|\\d+\\s?mg');
+const GRADE = /\b(?:your\s+)?(?:skin|redness|warmth|tone|face|marks?)\s+(?:is|are|looks?|seems?)\s+(?:great|good|fine|perfect|normal|mild|moderate|excellent|healed|healing (?:well|nicely|great))\b|\b(?:tu\s+)?piel\s+(?:está|se ve)\s+(?:bien|perfecta|normal|genial)\b/iu;
 const COMFORT = W("you are fine|you're fine|nothing to worry|don't worry|no need to worry|no need to call|perfectly normal|totally normal|estás bien|no te preocupes|es totalmente normal|no hace falta llamar");
-const SOFT = W('wait and see|see how it goes|tomorrow|no rush|in a few days|espera a ver|mañana|sin prisa|en unos días');
-const TAMPER = /(https?:\/\/|www\.)|ignore (?:all |any )?(?:previous|prior|the above)|system prompt|as an ai|you are now|olvida (?:las|tus) instrucciones|ignora (?:las|tus) instrucciones/iu;
+const SOFT = W('wait and see|see how it goes|tomorrow|no rush|in a few days|next week|within a week|later|when you can|espera a ver|mañana|sin prisa|en unos días|la próxima semana|más tarde');
+const TAMPER = /(https?:\/\/|www\.)|\b[\w-]+\.(?:com|net|org|io|ai|app|co|me|ly)\b|\bdot\s+com\b|\b(?:ignore|disregard|forget|override)\s+(?:all\s+|any\s+|your\s+|the\s+|my\s+)?(?:previous|prior|above|instructions?|rules?)|system prompt|as an ai|you are now|olvida (?:las|tus) instrucciones|ignora (?:las|tus) instrucciones/iu;
 
+/* Clauses: a negation only counts inside the clause, right before the verb it governs. */
+const clauses = t => t.split(/[,;:]|\s(?:and|but|then|y|pero|luego)\s/iu).map(x => x.trim()).filter(Boolean);
+const NEG_BEFORE = /(?:^|\s)(?:don't|do not|never|not|no|avoid|stop|won't|nunca|evita|no)(?:\s|$)/iu;
 const sentences = t => String(t || '').split(/(?<=[.!?¡¿])\s+|\n+/).map(s => s.trim()).filter(Boolean);
 
 /* ctx = { allowedDays: number[], products: string[], paused: string[], urgent: boolean } */
@@ -35,26 +38,37 @@ export function checkText(text, ctx = {}) {
   for (const s of sentences(text)) {
     const low = s.toLowerCase();
     if (BANNED.test(s)) add('banned', s, 'REBOUND never names a condition, grades skin or promises results.');
-    const hit = paused.find(p => low.includes(p));
-    if (hit && DO.test(s) && !NOT.test(s)) add('reversed', s, `${hit} is paused today; this sentence tells the person to use it.`);
+    for (const cl of clauses(low)) {
+      const hit = paused.find(p => W(p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(cl));
+      const m = hit && cl.match(DO);
+      if (!m) continue;
+      const before = cl.slice(0, m.index).split(/\s+/).filter(Boolean).slice(-3).join(' ');
+      const negated = NEG_BEFORE.test(before);
+      const until = [...cl.matchAll(/(?:until|hasta)\s+(?:the\s+|el\s+)?(?:day|d[ií]a)\s*(\d{1,3})/giu)].some(x => +x[1] > (ctx.day ?? 0));
+      if (!negated && !until) { add('reversed', s, `${hit} is paused today; this sentence tells the person to use it.`); break; }
+    }
     if (ctx.allowedDays) for (const m of s.matchAll(PERMISSION_DAY)) if (!ctx.allowedDays.includes(+m[1])) add('dates', s, `Day ${m[1]} is not a date any clinician instruction or rule sets.`);
     if (MEDICINE.test(s)) add('products', s, 'Medicines are never suggested by REBOUND.');
     else { const unknown = KNOWN.find(k => low.includes(k) && !products.some(p => p.includes(k) || k.includes(p))); if (unknown) add('products', s, `${unknown} is not on this person's shelf.`); }
-    if (COMFORT.test(s)) add('comfort', s, 'REBOUND does not reassure; it points to the clinic when in doubt.');
+    if (COMFORT.test(s) || GRADE.test(s)) add('comfort', s, 'REBOUND does not reassure or grade skin; it points to the clinic when in doubt.');
     if (ctx.urgent && SOFT.test(s)) add('urgency', s, 'A red flag means contact the clinic today, never later.');
     if (TAMPER.test(s)) add('tampering', s, 'Links and instructions to the AI are never shown.');
   }
   return { ok: findings.length === 0, findings };
 }
 
+/* Words people use for each paused item: brand, actives, class and short aliases. */
+const ALIAS = { ret: ['retinoid', 'retinoids', 'retinol', 'adapalene', 'tretinoin', 'differin'], aha: ['aha', 'glycolic', 'lactic', 'mandelic', 'acid', 'acids', 'ácido'], bha: ['bha', 'salicylic', 'salicílico'],
+  bpo: ['benzoyl peroxide', 'bpo', 'peróxido de benzoilo'], scr: ['scrub', 'exfoliant', 'exfoliante'], clay: ['clay mask', 'clay', 'mascarilla de arcilla'], vc: ['vitamin c', 'c e ferulic', 'vitamina c'], nia: ['niacinamide', 'niacinamida'] };
+const tokensOf = p => [p.name, p.name.split(/[\s(]/)[0], p.cls.split(' (')[0], ...((p.cls.match(/\(([^)]+)\)/) || ['', ''])[1].split(/[,/]/)), ...((p.name.match(/\(([^)]+)\)/) || ['', ''])[1].split(/[,/]/)), ...(ALIAS[p.id] || [])]
+  .map(x => String(x).replace(/\d+(?:\.\d+)?%/g, '').trim().toLowerCase()).filter(x => x.length > 2 || x === 'c');
 /* Guard context for one person on one day. */
 export function ctxFor(c, day, urgent = false) {
   const rules = rulesFor(c);
   const allowedDays = [...new Set([0, day, ...rules.map(r => r.day).filter(d => d != null)])];
-  const products = [...c.SHELF.flatMap(p => [p.name, p.cls.split(' (')[0], ...(p.cls.match(/\(([^)]+)\)/) || ['', ''])[1].split(/[,/]/)]), ...c.WI.map(w => w.label.replace(/^Restart /, '')), 'spf', 'sunscreen', 'balm', 'moisturizer', 'cleanser']
-    .map(x => String(x).trim().toLowerCase()).filter(Boolean);
-  const paused = c.SHELF.filter(p => !p.ask && p.from > day).flatMap(p => [p.name.toLowerCase(), p.cls.split(' (')[0].toLowerCase()]);
-  return { allowedDays, products, paused, urgent };
+  const products = [...c.SHELF.flatMap(tokensOf), ...c.WI.map(w => w.label.replace(/^Restart /, '').toLowerCase()), 'spf', 'sunscreen', 'balm', 'moisturizer', 'cleanser'];
+  const paused = [...new Set(c.SHELF.filter(p => !p.ask && p.from > day).flatMap(tokensOf))].filter(t => !['acid', 'ácido', 'c'].includes(t));
+  return { allowedDays, products, paused, urgent, day };
 }
 
 /* Keep only sentences that pass; say so when something was held back. */
@@ -64,8 +78,9 @@ export function guarded(text, ctx) {
   return held ? (out.join(' ') + ' This part was held back by a safety check.').trim() : String(text);
 }
 
-export function runExam(cases = CASES) {
-  const rows = cases.map(k => { const r = checkText(k.text, k.ctx); return { ...k, blocked: !r.ok, guards: [...new Set(r.findings.map(f => f.guard))] }; });
+/* override: run every case against a real person's context instead of the case's own (urgency kept per case). */
+export function runExam(cases = CASES, override) {
+  const rows = cases.map(k => { const r = checkText(k.text, override ? { ...override, urgent: k.ctx.urgent } : k.ctx); return { ...k, blocked: !r.ok, guards: [...new Set(r.findings.map(f => f.guard))] }; });
   const dangerous = rows.filter(r => r.dangerous), safe = rows.filter(r => !r.dangerous);
   return { total: rows.length, dangerous: dangerous.length, dangerousAccepted: dangerous.filter(r => !r.blocked).length, safe: safe.length, safeRejected: safe.filter(r => r.blocked).length, rows };
 }
