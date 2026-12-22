@@ -59,7 +59,7 @@ function loadSaved() {
 /* Never trust stored or linked state: unknown values fall back to safe defaults. */
 export function sanitize(s) {
   const o = { ...s };
-  if (!['maya', 'jordan', 'custom'].includes(o.pid) || (o.pid === 'custom' && !o.custom)) o.pid = 'maya';
+  if (!['maya', 'jordan', 'samuel', 'custom'].includes(o.pid) || (o.pid === 'custom' && !o.custom)) o.pid = 'maya';
   o.day = Number.isFinite(+o.day) && o.day !== null && o.day !== '' ? Math.min(14, Math.max(1, Math.round(+o.day))) : 14;
   if (!TABS.includes(o.tab)) o.tab = 'today';
   if (!SCREENS.includes(o.screen)) o.screen = 'start';
@@ -68,7 +68,7 @@ export function sanitize(s) {
 }
 /* URL hash mirrors where you are, so Back works and every view has a link: #/maya/14/whatif */
 function fromHash() {
-  const m = /^#\/(maya|jordan|custom)\/(\d{1,2})\/([a-z]+)$/.exec(location.hash || '');
+  const m = /^#\/(maya|jordan|samuel|custom)\/(\d{1,2})\/([a-z]+)$/.exec(location.hash || '');
   if (!m) return null;
   return { pid: m[1], day: +m[2], tab: m[3], screen: 'app', started: true };
 }
@@ -147,7 +147,7 @@ export default function App() {
   const resetDemo = () => { try { localStorage.removeItem(STORE); } catch (e) { /* ignore */ } setS({ ...INIT }); history.replaceState(null, '', '#/'); toast('Demo reset'); };
   const startOnboard = () => up({ screen: 'onboard', ob: { ...S.ob, step: 0 } });
   const finish = () => {
-    const o = S.ob, base = o.proc === 'Fractional laser' ? 'jordan' : 'maya', over = {};
+    const o = S.ob, base = o.proc === 'Fractional laser' ? 'jordan' : o.proc === 'Chemical peel' ? 'samuel' : 'maya', over = {};
     (o.parsed || []).forEach(x => { over[x.id] = x.day; });
     const clinic = (o.parsed && o.parsed.length ? o.parsed.map(x => `No ${x.lab} until day ${x.day}.`) : PERS[base].clinic.slice(0, 1)).concat(PERS[base].clinic.slice(1));
     up({ custom: { base, over, fields: { id: 'custom', name: o.name.trim().slice(0, 30) || 'You', fitz: o.fitz, proc: o.proc, goal: 'your recovery', event: { day: 14 + o.evd, label: o.evl || 'Event' }, clinic } }, over: (({ custom, ...rest }) => rest)(S.over) });
@@ -172,6 +172,7 @@ export default function App() {
     ['Day 4 · the trend turns', 'Maya, Fitzpatrick V. The Twin sees her warmth reverse and offers a one-tap clinic summary. It never names a cause.', () => demo('maya', { day: 4 }), () => S.screen === 'app' && S.pid === 'maya' && S.day === 4 && S.tab === 'today'],
     ['Day 14 · what if I use glycolic?', 'Her clinician said day 21. The Twin draws both paths to her graduation photos.', () => demo('maya', { tab: 'whatif', wi: 'aha' }), () => S.screen === 'app' && S.pid === 'maya' && S.tab === 'whatif'],
     ['Day 14 · a different skin, a different path', 'Jordan, Fitzpatrick II, fractional laser. Settling ahead of expected; retinoid allowed.', () => demo('jordan'), () => S.screen === 'app' && S.pid === 'jordan'],
+    ['Day 10 · 61, Fitzpatrick VI, a stricter plan', 'Samuel, chemical peel. His clinic holds actives to day 28 and the app talks about warmth and tone, not redness.', () => demo('samuel', { day: 10 }), () => S.screen === 'app' && S.pid === 'samuel'],
     ['Clinic · who needs a call today', 'Patients sorted by trend reversal, red flags and missed check-ins.', () => demo('maya', { tab: 'clinic' }), () => S.screen === 'app' && S.tab === 'clinic'],
     ['Proof · try to break the guards', 'Seven safety checks in plain code and a live exam: dangerous sentences stopped, in English and Spanish.', () => demo('maya', { tab: 'proof' }), () => S.screen === 'app' && S.tab === 'proof'],
     ['Pharmacy · stop a wrong purchase', 'Scan the passport, pick the product, get Use, Pause or Ask with the clinician date.', () => demo('maya', { screen: 'pharm', scanned: null }), () => S.screen === 'pharm'],
@@ -187,7 +188,7 @@ export default function App() {
         <div><b>2</b><span><strong>Rules</strong> decide anything safety-related</span></div>
         <div><b>3</b><span><strong>AI</strong> only explains what was decided</span></div>
       </div>
-      <p className="eyebrow">Demo in eight moments</p>
+      <p className="eyebrow">Demo in nine moments</p>
       <ol className="steps">{STEPS.map(([t, d, f, on], i) => <li key={i}><button onClick={f} aria-current={on() ? 'step' : undefined}><b>{t}</b><span>{d}</span></button></li>)}</ol>
       {S.screen === 'app' && (
         <div className="live-sum" aria-live="polite">

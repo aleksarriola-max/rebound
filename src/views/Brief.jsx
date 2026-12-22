@@ -11,8 +11,8 @@ export const BRIEF = {
 };
 
 export const RESPONSIBLE = [
-  { k: 'Skin tones, Fitzpatrick I to VI', built: true, how: 'Maya is Fitzpatrick V and Jordan is II. For deeper skin the app talks about warmth and tone, not only redness. The clinic list in the demo runs from II to VI.', tab: ['maya', 'today'], cta: "See Maya's words" },
-  { k: 'Ages and genders', built: false, how: 'The demo has two people. The one-clinic pilot recruits across ages and genders and reports results for each group before any release.', tab: null },
+  { k: 'Skin tones, Fitzpatrick I to VI', built: true, how: 'Maya is Fitzpatrick V, Jordan II and Samuel VI. For deeper skin the app talks about warmth and tone, not only redness. The clinic list in the demo runs from II to VI.', tab: ['maya', 'today'], cta: "See Maya's words" },
+  { k: 'Ages and genders', built: true, how: 'Three demo people: Maya, 24, a woman; Jordan, 34, non-binary; Samuel, 61, a man. The pilot still recruits across ages and genders and reports results for each group before any release.', tab: ['samuel', 'today'], cta: "See Samuel's plan" },
   { k: 'Medical ethics', built: true, how: 'The clinician’s instructions always come first. Plain rules decide anything safety-related. The AI only puts the decision into words. Anything without a rule goes back to the clinic.', tab: ['maya', 'rules'], cta: 'See every rule and its source' },
   { k: 'Human oversight', built: true, how: 'A change in direction, or a ticked warning sign, sends one summary to the clinic. The person and the clinic decide; REBOUND never does.', tab: ['maya', 'clinic'], cta: 'See the clinic view' },
   { k: 'Data privacy', built: true, how: 'Photos never leave the phone. A shared link carries only the recovery day and what the person chose to share, with no name, ratings or photos, and it expires. Export and delete are designed for the production build.', tab: ['maya', 'passport'], cta: 'See sharing' },

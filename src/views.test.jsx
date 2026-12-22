@@ -16,7 +16,7 @@ const mk = (pid, day) => ({ screen: 'app', tab: 'today', pid, day, metric: 'red'
 const noop = () => {};
 
 describe('every screen renders for every persona and key days', () => {
-  for (const pid of ['maya', 'jordan']) for (const day of [3, 4, 14]) {
+  for (const pid of ['maya', 'jordan', 'samuel']) for (const day of [3, 4, 14]) {
     it(`${pid} day ${day}`, () => {
       const S = mk(pid, day), c = buildCtx(S), p = { c, S, up: noop, go: noop, copy: noop, toast: noop };
       const views = [Today, WhatIf, Shelf, Checkin, Timeline, Passport, Clinic, Learn, More, Pharm].map(V => renderToString(<V {...p} exit={noop} openPharm={noop} loadPersona={noop} restart={noop} copyLink={noop} />));

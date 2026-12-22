@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { INTER, CATALOG, SHELF_T } from '../data.js';
+import { INTER, CATALOG, SHELF_T, PIDX } from '../data.js';
 import Empty from '../components/Empty.jsx';
 import Icon from '../components/Icon.jsx';
 import { rulesFor, STATUS_LABEL } from '../rules.js';
@@ -10,7 +10,7 @@ export default function Shelf({ c, S }) {
   const have = id => SHELF.some(p => p.id === id);
   const [q, setQ] = useState('');
   const RULES = rulesFor(c);
-  const pi = c.P.id === 'jordan' || (S.pid === 'custom' && S.custom && S.custom.base === 'jordan') ? 1 : 0;
+  const pi = PIDX[S.pid === 'custom' && S.custom ? S.custom.base : c.P.id] || 0;
   const rule = k => SHELF.find(p => p.id === k) || (t => t && { ...t, from: t.f[pi], src: t.s[pi] })(SHELF_T.find(t => t.id === k));
   const hits = q.trim().length < 2 ? [] : CATALOG.filter(([n, b]) => (n + ' ' + b).toLowerCase().includes(q.trim().toLowerCase())).slice(0, 6);
   return (

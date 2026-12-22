@@ -12,7 +12,7 @@ export function More({ c, S, up, go, openPharm, loadPersona, restart, resetDemo 
   const Item = ({ t, s, tab, i, onClick }) => <button className="entry" onClick={onClick || (() => go(tab))}><i>{i}</i><div><b>{t}</b><span>{s}</span></div></button>;
   return (
     <>
-      <section className="card"><p className="eyebrow">More</p><h2>{P.name} · {P.proc}</h2><p className="sub">Fitzpatrick {P.fitz || 'not shared'} · {P.goal}</p></section>
+      <section className="card"><p className="eyebrow">More</p><h2>{P.name} · {P.proc}</h2><p className="sub">{P.age ? `${P.age} · ${P.gender} · ` : ''}Fitzpatrick {P.fitz || 'not shared'} · {P.goal}</p></section>
       <div className="menu">
  <Item t="Built for Brandstorm 2027" s="The brief, Responsible AI and NVIDIA, point by point" tab="brief" i={<Icon n="book" />} />
         <Item t="Ask the Room" s="Talk to REBOUND's crew in 3D" tab="room" i={<Icon n="shield" />} />
@@ -26,7 +26,7 @@ export function More({ c, S, up, go, openPharm, loadPersona, restart, resetDemo 
         <Item t="Pharmacist counter (demo)" s="Scan a passport, check what is on the counter" i={<Icon n="pharmacy" />} onClick={openPharm} />
       </div>
       <section className="card"><h2>Switch demo persona</h2>
-        <div className="btns"><button className={'cta ' + (S.pid === 'maya' ? 'dark' : 'sec')} onClick={() => loadPersona('maya')}>Maya</button><button className={'cta ' + (S.pid === 'jordan' ? 'dark' : 'sec')} onClick={() => loadPersona('jordan')}>Jordan</button></div>
+        <div className="btns"><button className={'cta ' + (S.pid === 'maya' ? 'dark' : 'sec')} onClick={() => loadPersona('maya')}>Maya</button><button className={'cta ' + (S.pid === 'jordan' ? 'dark' : 'sec')} onClick={() => loadPersona('jordan')}>Jordan</button><button className={'cta ' + (S.pid === 'samuel' ? 'dark' : 'sec')} onClick={() => loadPersona('samuel')}>Samuel</button></div>
         <button className="cta sec" style={{ marginTop: 8 }} onClick={restart}>Back to start screen</button>
         <button className="linkbtn" onClick={resetDemo}>Reset all demo data on this device</button></section>
     </>
