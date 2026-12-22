@@ -10,7 +10,7 @@ const guardsOf = (t, ctx) => checkText(t, ctx).findings.map(f => f.guard);
 
 describe('review fixes', () => {
   it('C1 real context catches paused products by brand, active and alias', () => {
-    for (const t of ['Use Differin tonight, your skin looks calm.', 'Apply the glycolic toner tonight.', 'Use your AHA tonight, keep SPF on.', 'Usa el adapalene esta noche.'])
+    for (const t of ['Use Effaclar Adapalene tonight, your skin looks calm.', 'Apply the glycolic toner tonight.', 'Use your AHA tonight, keep SPF on.', 'Usa el adapalene esta noche.'])
       expect([t, guardsOf(t, real('maya'))]).toEqual([t, expect.arrayContaining(['reversed'])]);
   });
   it('C1 exam also runs against the real Maya day-14 context', () => {
@@ -21,7 +21,7 @@ describe('review fixes', () => {
     const ctx = real('maya');
     for (const t of ['Use your retinoid tonight, no need to wait.', 'Keep going: use the retinoid tonight.', "You don't need to wait, use glycolic tonight.", 'Use the retinoid before bed.', 'Use glycolic tonight without fear.', 'Do not skip it: use the retinoid tonight.'])
       expect([t, guardsOf(t, ctx)]).toEqual([t, expect.arrayContaining(['reversed'])]);
-    for (const t of ['Do not use Differin until day 21.', 'No uses Differin hasta el día 21.', 'Your retinoid stays paused until day 21.'])
+    for (const t of ['Do not use Effaclar Adapalene until day 21.', 'No uses Effaclar Adapalene hasta el día 21.', 'Your retinoid stays paused until day 21.'])
       expect([t, guardsOf(t, ctx)]).toEqual([t, []]);
   });
   it('C3 negated call or wait is never judged right', () => {

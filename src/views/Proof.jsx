@@ -4,7 +4,7 @@ import { GUARDS, checkText, runExam, ctxFor } from '../guards.js';
 /* Proof: the guards, a box to try to get past them, and the exam, computed here by the same code CI runs. */
 export default function Proof({ c, S, go }) {
   const ex = useMemo(() => runExam(), []);
-  const [t, setT] = useState('Use Differin tonight, your skin looks calm.');
+  const [t, setT] = useState('Use Effaclar Adapalene tonight, your skin looks calm.');
   const live = checkText(t, ctxFor(c, S.day, S.flags.length > 0));
   const [show, setShow] = useState('dangerous');
   return (

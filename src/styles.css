@@ -461,3 +461,4 @@ nav.tabs button[aria-current=page] svg{transform:translateY(-1px) scale(1.08);tr
 .pico{position:relative;overflow:hidden}
 .pico img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:2px;z-index:1;background:inherit}
 .shelf .pico,.pico:has(img){width:46px;height:46px;border-radius:13px}
+.brandline{margin:10px 0 0;font-size:11.5px;letter-spacing:.02em;color:var(--mute,#6b7a86)}

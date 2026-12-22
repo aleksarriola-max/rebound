@@ -11,20 +11,20 @@ export const PHASES=[
 export const phaseOf=d=>PHASES.find(p=>d>=p.from&&d<=p.to);
 /* Product catalogue. f = first allowed day per persona [maya, jordan]; s = who decided (c clinician, r rule). */
 export const SHELF_T=[
- {id:'cl',name:'Hydrating Cleanser',brand:'CeraVe',ldb:1,cls:'Gentle cleanser',slot:['AM','PM'],step:1,f:[0,0],s:['r','r'],r:'No exfoliating or active ingredients.'},
- {id:'ha',name:'Minéral 89',brand:'Vichy',ldb:1,cls:'Hyaluronic booster',slot:['AM'],step:2,f:[3,3],s:['r','r'],r:'Water-binding only, added after the first days.'},
- {id:'nia',name:'Niacinamide 10% + Zinc 1%',brand:'The Ordinary',cls:'Niacinamide',slot:['AM','PM'],step:3,f:[7,5],s:['r','r'],r:'Held back while the barrier is most open.'},
- {id:'vc',name:'C E Ferulic',brand:'SkinCeuticals',ldb:1,cls:'Vitamin C (L-ascorbic acid)',slot:['AM'],step:4,f:[14,10],s:['r','r'],r:'Low-pH ingredient: patch test first, never layered with benzoyl peroxide.'},
- {id:'mo',name:'Moisturizing Cream',brand:'CeraVe',ldb:1,cls:'Ceramide moisturizer',slot:['AM','PM'],step:5,f:[0,0],s:['r','r'],r:'Barrier support with no actives.'},
- {id:'cica',name:'Cicaplast Baume B5+',brand:'La Roche-Posay',ldb:1,cls:'Barrier balm',slot:['PM'],step:6,f:[0,0],s:['r','r'],r:'Your Repair-phase night layer.'},
- {id:'spf',name:'Anthelios UVMune 400 Invisible Fluid SPF 50',brand:'La Roche-Posay',ldb:1,cls:'Sunscreen',slot:['AM'],step:7,f:[0,0],s:['c','c'],r:'SPF 50 every morning, reapply every 2 hours outdoors.'},
- {id:'aha',name:'Glycolic Acid 7% Toning Solution',brand:'The Ordinary',cls:'AHA (glycolic)',slot:['PM'],step:8,f:[21,21],s:['c','c'],r:'Acids lift the top skin layer.'},
- {id:'ret',name:'Differin Gel (adapalene 0.1%)',brand:'Galderma',cls:'Retinoid',slot:['PM'],step:9,f:[21,14],s:['c','c'],r:'Retinoids can irritate a rebuilding barrier.'},
- {id:'bha',name:'Skin Perfecting 2% BHA Liquid',brand:"Paula's Choice",cls:'BHA (salicylic)',slot:['PM'],step:10,f:[21,21],s:['c','c'],r:'Exfoliating acid.'},
- {id:'bpo',name:'Effaclar Duo (benzoyl peroxide 5.5%)',brand:'La Roche-Posay',ldb:1,cls:'Benzoyl peroxide',slot:['PM'],step:11,f:[21,21],s:['c','c'],r:'Drying active.'},
- {id:'scr',name:'Walnut face scrub',brand:'Generic',cls:'Physical exfoliant',slot:['PM'],step:12,f:[28,28],s:['r','r'],r:'Physical scrubs wait on a recovering surface.'},
- {id:'clay',name:'Rare Earth Deep Pore Masque',brand:"Kiehl's",cls:'Clay mask',slot:['PM'],step:13,f:[28,28],s:['r','r'],r:'Drying masks wait.'},
- {id:'aze',name:'Azelaic Acid Suspension 10%',brand:'The Ordinary',cls:'Azelaic acid',slot:['PM'],step:14,f:[null,null],s:['n','n'],ask:true,r:'Your clinician did not mention it and no rule covers it, so the question goes to your clinic.'}
+ {id:'cl',name:'Hydrating Facial Cleanser',brand:'CeraVe',cls:'Gentle cleanser',slot:['AM','PM'],step:1,f:[0,0],s:['r','r'],r:'No exfoliating or active ingredients.'},
+ {id:'ha',name:'Minéral 89 Hyaluronic Acid Booster',brand:'Vichy',cls:'Hyaluronic booster',slot:['AM'],step:2,f:[3,3],s:['r','r'],r:'Water-binding only, added after the first days.'},
+ {id:'nia',name:'Metacell Renewal B3',brand:'SkinCeuticals',cls:'Niacinamide (vitamin B3)',slot:['AM','PM'],step:3,f:[7,5],s:['r','r'],r:'Held back while the barrier is most open.'},
+ {id:'vc',name:'C E Ferulic',brand:'SkinCeuticals',cls:'Vitamin C (L-ascorbic acid)',slot:['AM'],step:4,f:[14,10],s:['r','r'],r:'Low-pH ingredient: patch test first, never layered with benzoyl peroxide.'},
+ {id:'mo',name:'Moisturizing Cream',brand:'CeraVe',cls:'Ceramide moisturizer',slot:['AM','PM'],step:5,f:[0,0],s:['r','r'],r:'Barrier support with no actives.'},
+ {id:'cica',name:'Cicaplast Baume B5+',brand:'La Roche-Posay',cls:'Barrier balm',slot:['PM'],step:6,f:[0,0],s:['r','r'],r:'Your Repair-phase night layer.'},
+ {id:'spf',name:'Anthelios UVMune 400 Invisible Fluid SPF 50',brand:'La Roche-Posay',cls:'Sunscreen',slot:['AM'],step:7,f:[0,0],s:['c','c'],r:'SPF 50 every morning, reapply every 2 hours outdoors.'},
+ {id:'aha',name:'Glycolic 10 Renew Overnight',brand:'SkinCeuticals',cls:'AHA (glycolic)',slot:['PM'],step:8,f:[21,21],s:['c','c'],r:'Acids lift the top skin layer.'},
+ {id:'ret',name:'Effaclar Adapalene Gel 0.1%',brand:'La Roche-Posay',cls:'Retinoid',slot:['PM'],step:9,f:[21,14],s:['c','c'],r:'Retinoids can irritate a rebuilding barrier.'},
+ {id:'bha',name:'SA Smoothing Cleanser (salicylic acid)',brand:'CeraVe',cls:'BHA (salicylic)',slot:['PM'],step:10,f:[21,21],s:['c','c'],r:'Exfoliating acid.'},
+ {id:'bpo',name:'Effaclar Duo (benzoyl peroxide 5.5%)',brand:'La Roche-Posay',cls:'Benzoyl peroxide',slot:['PM'],step:11,f:[21,21],s:['c','c'],r:'Drying active.'},
+ {id:'scr',name:'Micro-Exfoliating Scrub',brand:'SkinCeuticals',cls:'Physical exfoliant',slot:['PM'],step:12,f:[28,28],s:['r','r'],r:'Physical scrubs wait on a recovering surface.'},
+ {id:'clay',name:'Clarifying Clay Masque',brand:'SkinCeuticals',cls:'Clay mask',slot:['PM'],step:13,f:[28,28],s:['r','r'],r:'Drying masks wait.'},
+ {id:'aze',name:'Effaclar A.Z. Gel-Cream',brand:'La Roche-Posay',cls:'Azelaic acid (with salicylic acid)',slot:['PM'],step:14,f:[null,null],s:['n','n'],ask:true,r:'It pairs azelaic acid with salicylic acid. Your clinician did not mention it and no rule covers it, so the question goes to your clinic.'}
 ];
 export const INTER=[
  {ids:['vc','bpo'],text:'Vitamin C and benzoyl peroxide should not share a routine. Keep them in different parts of the day once both are back.'},
@@ -32,14 +32,14 @@ export const INTER=[
  {ids:['ret','bpo'],text:'Retinoid and benzoyl peroxide on the same night stack irritation. Alternate nights when they return.'}
 ];
 export const WI_T=[
- {id:'ret',label:'Restart retinoid',sub:'Differin, nightly',pih:1,why:'Retinoids can irritate a barrier that is still rebuilding, and clinics ask people to wait because pigmentation after irritation is what they most want to avoid'},
- {id:'aha',label:'Restart glycolic',sub:'The Ordinary 7%',pih:1,why:'Acids lift the top skin layer while the surface is still repairing, the situation where pigmentation tends to linger'},
+ {id:'ret',label:'Restart retinoid',sub:'Effaclar Adapalene Gel, nightly',pih:1,why:'Retinoids can irritate a barrier that is still rebuilding, and clinics ask people to wait because pigmentation after irritation is what they most want to avoid'},
+ {id:'aha',label:'Restart glycolic',sub:'Glycolic 10 Renew Overnight',pih:1,why:'Acids lift the top skin layer while the surface is still repairing, the situation where pigmentation tends to linger'},
  {id:'gym',label:'Gym session',sub:'sweaty, 45 min',base:0.35,tau:1.5,why:'Heat and sweat can flush skin for a few hours'},
  {id:'sauna',label:'Sauna or hot yoga',sub:'heat on the face',pih:1,why:'Sustained heat re-flushes skin, so it stays out until things have settled'},
  {id:'mk',label:'Makeup',sub:'mineral, clean brushes',base:0.15,tau:1,why:'Mineral makeup applied with clean tools adds little load once the first days have passed'},
  {id:'beach',label:'Beach day',sub:'4 hours outdoors',pih:1,uv:1,why:'Prolonged direct sun is the biggest pigmentation trigger on healing skin'},
  {id:'vc',label:'Vitamin C serum',sub:'C E Ferulic, AM',base:0.2,tau:1.2,why:'A low-pH ingredient, so a one-side patch test comes first'},
- {id:'aze',label:'Azelaic acid',sub:'The Ordinary 10%',ask:1,why:''}
+ {id:'aze',label:'Azelaic acid',sub:'Effaclar A.Z. Gel-Cream',ask:1,why:''}
 ];
 export const SW_UV={maya:[4,5,6,7,5,6,8,7,6,7,5,7,8,7,7],jordan:[5,6,7,6,5,7,8,6,7,8,6,5,7,8,8]};
 
@@ -86,7 +86,7 @@ export const LEARN=[
  ['When to book a follow-up','Maintain','Your clinic sets the follow-up date. Share your REBOUND summary before the visit so the conversation starts from your own data.'],
  ['Planning another session','Maintain','Ask your clinic how long to wait before the next session and what to pause before it. REBOUND can start a new passport for it.']
 ];
-export const COUNTER=[['aha','Glycolic Acid 7% toner'],['ret','Retinol serum 0.5%'],['bpo','Benzoyl peroxide gel'],['vc','Vitamin C serum'],['clay','Clay mask'],['aze','Azelaic acid 10%'],['cica','Cicaplast Baume B5+'],['spf','Anthelios SPF 50']];
+export const COUNTER=[['aha','SkinCeuticals Glycolic 10 Renew Overnight'],['ret','La Roche-Posay Retinol B3 Serum'],['bpo','La Roche-Posay Effaclar Duo'],['vc','SkinCeuticals C E Ferulic'],['clay','SkinCeuticals Clarifying Clay Masque'],['aze','La Roche-Posay Effaclar A.Z. Gel-Cream'],['cica','La Roche-Posay Cicaplast Baume B5+'],['spf','La Roche-Posay Anthelios UVMune 400 SPF 50']];
 export const FZ=[['I','#F6DCCB','Always burns'],['II','#F0CBB0','Burns easily'],['III','#DDAA84','Sometimes burns'],['IV','#B97F55','Rarely burns'],['V','#86512F','Very rarely burns'],['VI','#4A2C1B','Almost never burns']];
 export const PROCS=['Fractional laser','Chemical peel','Microneedling','Injectable'];
 export const SENS=['Fragrance','Retinoid irritation','Sun sensitivity','Adhesives','None that I know'];
@@ -101,6 +101,6 @@ export const CATALOG=[
  ['Toleriane Double Repair Moisturizer','La Roche-Posay','mo'],['Moisturizing Cream','CeraVe','mo'],['Healing Ointment','CeraVe','cica'],['Cicaplast Baume B5+','La Roche-Posay','cica'],
  ['Pure Vitamin C10 Serum','La Roche-Posay','vc'],['Skin Renewing Vitamin C Serum','CeraVe','vc'],['C E Ferulic','SkinCeuticals','vc'],
  ['Resurfacing Retinol Serum','CeraVe','ret'],['Retinol 0.3','SkinCeuticals','ret'],['LiftActiv Retinol Specialist Serum','Vichy','ret'],['Retinol B3 Serum','La Roche-Posay','ret'],
- ['Glycolic 10 Renew Overnight','SkinCeuticals','aha'],['Effaclar Duo (benzoyl peroxide 5.5%)','La Roche-Posay','bpo'],['Acne Foaming Cream Cleanser (benzoyl peroxide 4%)','CeraVe','bpo'],
+ ['Glycolic 10 Renew Overnight','SkinCeuticals','aha'],['AlphaRet Overnight Cream','Skinbetter Science','ret'],['Effaclar Adapalene Gel 0.1%','La Roche-Posay','ret'],['Phyto Corrective Gel','SkinCeuticals','cica'],['Effaclar Duo (benzoyl peroxide 5.5%)','La Roche-Posay','bpo'],['Acne Foaming Cream Cleanser (benzoyl peroxide 4%)','CeraVe','bpo'],
  ['Anthelios UVMune 400 Invisible Fluid SPF 50','La Roche-Posay','spf'],['Hydrating Mineral Sunscreen SPF 30','CeraVe','spf'],['Capital Soleil UV-Age Daily SPF 50','Vichy','spf'],['Physical Fusion UV Defense SPF 50','SkinCeuticals','spf']
 ];
