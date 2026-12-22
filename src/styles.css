@@ -401,3 +401,4 @@ nav.tabs button[aria-current=page] svg{transform:translateY(-1px) scale(1.08);tr
  .linkbtn{color:var(--mute)}
 }
 .rbar .seg:nth-last-child(2) b{left:auto;right:0}
+.src{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mute)}.src .st{width:7px;height:7px;border-radius:50%;flex:none;background:var(--wait)}.src .st.clinician-confirmed{background:var(--go)}

@@ -1,5 +1,6 @@
 import React from 'react';
 import Chart from '../components/Chart.jsx';
+import { ruleOf, STATUS_LABEL } from '../rules.js';
 
 export default function WhatIf({ c, S, up }) {
   const { WI, EVENT, M, fmt, phaseOf, whatIf, explain } = c;
@@ -20,6 +21,7 @@ export default function WhatIf({ c, S, up }) {
       <section className="card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}><h2 style={{ margin: 0 }}>{it.label} today</h2><span className={'pill ' + pill[0]}>{pill[1]}</span></div>
         <p className="sub" style={{ marginTop: 4 }}>Decided by: <b style={{ color: 'var(--ink)' }}>{w.layer}</b>{it.min != null ? ` · window opens day ${it.min} (${fmt(it.min)})` : ''}</p>
+        {(r => r && <p className="src" style={{ margin: '0 0 6px' }}><i className={'st ' + r.status} />{STATUS_LABEL[r.status]} · {r.source} · {r.date}</p>)(ruleOf(c, it.id))}
         {w.fn && (<>
           <Chart c={c} m="red" day={day} extra={extra} cost={w.verdict === 'wait' && w.base ? { today: w.fn, wait: w.base, label: w.delay > 0 ? `+${w.delay} day${w.delay === 1 ? '' : 's'}` : '' } : null} hint="Tap or drag on the chart to compare the two paths. The shaded area is the cost of acting today." />
           <div className="leg"><span><i style={{ borderColor: '#1B7F54' }} />If I wait</span><span><i className="d" style={{ borderColor: '#C9455E' }} />If I do it today</span><span><i style={{ borderColor: 'var(--me)' }} />My curve</span></div>
