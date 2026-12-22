@@ -25,7 +25,7 @@ export default function Understood({ c, S, up, go }) {
         <p className="sub">This measures whether the instructions came across, never your skin.</p>
         <div className="list">{qs.map(q => {
           const r = T[q.id] || {};
-          return (<div className="row" key={q.id}><div className="t"><b>{q.prompt.split('. ').slice(-1)[0]}</b>
+          return (<div className="row" key={q.id}><div className="t"><b>{q.title}</b>
             <span>{r.ok ? 'Understood' : 'Your clinic will give you a quick call about this one.'}</span></div>
             <span className={'pill ' + (r.ok ? 'go' : 'ask')}>{r.ok ? 'Understood' : 'Call'}</span></div>);
         })}</div>

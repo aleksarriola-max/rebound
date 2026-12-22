@@ -10,7 +10,7 @@ const LABEL = {
   wait: d => `Not yet, wait until day ${d}`,
 };
 
-function makeQ(c, id, ruleId, sceneDay, prompt, why, again) {
+function makeQ(c, id, ruleId, sceneDay, prompt, why, again, title) {
   const r = ruleOf(c, ruleId) || { day: 0, decides: 'allow' };
   const correct = r.decides === 'call' ? { kind: 'call' } : sceneDay < r.day ? { kind: 'wait', day: r.day } : { kind: 'use' };
   const decoy = correct.kind === 'wait' ? (correct.day > 7 ? correct.day - 7 : correct.day + 7) : Math.max(sceneDay + 7, 21);
@@ -23,7 +23,7 @@ function makeQ(c, id, ruleId, sceneDay, prompt, why, again) {
   ];
   const order = [1, 3, 0, 2].map(i => opts[(i + id.length) % 4]);
   const when = correct.kind === 'wait' ? `day ${correct.day} (${c.fmt(correct.day)})` : '';
-  return { id, ruleId, sceneDay, prompt, options: order, correct, explain: [why(when, r), again(when, r)] };
+  return { id, ruleId, title, sceneDay, prompt, options: order, correct, explain: [why(when, r), again(when, r)] };
 }
 
 /* Exactly four questions: ret, flags, beach, gym. */
@@ -33,16 +33,16 @@ export function questionsFor(c) {
   return [
     makeQ(c, 'q-ret', 'ret', retDay, `It is day ${retDay}. Your skin feels calm and your retinoid is on the shelf. Can you use it tonight?`,
       w => (w ? `Your clinic set ${w} for retinoids. Until then the outer layer is still rebuilding, so it stays paused even when the skin feels calm.` : 'Your clinic allows your retinoid from today. Start one night in three.'),
-      w => (w ? `Feeling calm is not the signal. The date is. Think of fresh plaster: it looks dry before it is ready. Your retinoid comes back on ${w}.` : 'The date your clinic set has passed, so it can come back slowly, one night in three.')),
+      w => (w ? `Feeling calm is not the signal. The date is. Think of fresh plaster: it looks dry before it is ready. Your retinoid comes back on ${w}.` : 'The date your clinic set has passed, so it can come back slowly, one night in three.'), 'Restarting your retinoid'),
     makeQ(c, 'q-flags', 'flags', 5, 'It is day 5. The area feels hotter than yesterday, the warmth is spreading and you have a fever. What do you do?',
       () => 'Spreading warmth with a fever is on your clinic\'s list of reasons to call. REBOUND does not interpret it: contact your clinic today.',
-      () => 'This is not a wait-and-see moment. When your body feels unwell and the area changes, a person at your clinic should hear about it today.'),
+      () => 'This is not a wait-and-see moment. When your body feels unwell and the area changes, a person at your clinic should hear about it today.', 'Fever and spreading warmth'),
     makeQ(c, 'q-beach', 'beach', beachDay, `Friends invite you to a four-hour beach day on day ${beachDay}. Do you go?`,
       w => (w ? `Long direct sun is the biggest trigger for marks on healing skin. Your plan allows a long day outside from ${w}.` : 'Your plan allows it now. Use SPF 50, reapply every two hours and take breaks in the shade.'),
-      w => (w ? `A short walk with SPF is fine, but four hours outdoors is a different load. Plan the beach for ${w} or later.` : 'You are past the window for this, so it is fine with SPF 50 reapplied every two hours.')),
+      w => (w ? `A short walk with SPF is fine, but four hours outdoors is a different load. Plan the beach for ${w} or later.` : 'You are past the window for this, so it is fine with SPF 50 reapplied every two hours.'), 'A long beach day'),
     makeQ(c, 'q-gym', 'gym', 3, 'It is day 3 and you feel like a hard gym session. Is that fine today?',
       w => (w ? `Heat and sweat can flush healing skin for hours, so hard sessions wait until ${w}. A walk is fine.` : 'Your plan allows exercise now. Rinse with cool water after and reapply your barrier cream.'),
-      w => (w ? `It is the heat and sweat, not the movement. Keep it gentle and cool until ${w}.` : 'Exercise is fine at this point. A cool rinse afterwards keeps the flush short.')),
+      w => (w ? `It is the heat and sweat, not the movement. Keep it gentle and cool until ${w}.` : 'Exercise is fine at this point. A cool rinse afterwards keeps the flush short.'), 'A hard gym session'),
   ];
 }
 

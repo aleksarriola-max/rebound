@@ -9,6 +9,7 @@ const q = (c, id) => questionsFor(c).find(x => x.ruleId === id);
 
 describe('teach-back', () => {
   it('asks exactly four questions on ret, flags, beach, gym', () => expect(questionsFor(ctx('maya')).map(x => x.ruleId)).toEqual(['ret', 'flags', 'beach', 'gym']));
+  it('each question has a plain title', () => expect(questionsFor(ctx('maya')).map(x => x.title)).toEqual(['Restarting your retinoid', 'Fever and spreading warmth', 'A long beach day', 'A hard gym session']));
   it('right_by_tap', () => { const x = q(ctx('maya'), 'ret'); expect(judge(x, { key: `wait:${x.correct.day}` }).result).toBe('right'); });
   it('right_by_voice', () => expect(judge(q(ctx('maya'), 'ret'), 'not until day 21').result).toBe('right'));
   it('wrong_day', () => expect(judge(q(ctx('maya'), 'ret'), 'day 14').result).toBe('wrong'));
