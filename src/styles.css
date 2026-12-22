@@ -499,3 +499,4 @@ nav.tabs button[aria-current=page] svg{transform:translateY(-1px) scale(1.08);tr
 .contrast p{margin:4px 0 0;font-size:13px;line-height:1.45}
 @media (max-width:420px){.contrast{grid-template-columns:1fr}}
 .src .st.brand-tested{background:#4C6FE0}
+.twintile:not(.live){width:150px;height:96px;border-radius:14px;overflow:hidden;background:#05090F}.twintile:not(.live) img{object-fit:cover}

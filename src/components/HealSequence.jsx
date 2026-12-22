@@ -3,10 +3,12 @@ import React, { useEffect, useRef, useState } from 'react';
 /* Cinematic healing sequence rendered in Blender (blender/skin.py): 48 frames from day 0 to day 28.
    Plays once, then the person drags to scrub through recovery. Reduced motion: shows the healed frame. */
 export const FRAMES = 48;
-export const frameUrl = i => `/3d/heal/f${String(i + 1).padStart(4, '0')}.webp`;
+/* Three renders of the same sequence, one per skin tone (blender/skin.py with REBOUND_TONE). */
+export const toneOf = fitz => (['I', 'II', 'III'].includes(fitz) ? 'light' : fitz === 'VI' ? 'deep' : 'medium');
+export const frameUrl = (i, tone = 'medium') => `/3d/${tone === 'medium' ? 'heal' : 'heal-' + tone}/f${String(i + 1).padStart(4, '0')}.webp`;
 export const dayOfFrame = i => Math.round((i / (FRAMES - 1)) * 28);
 
-export default function HealSequence() {
+export default function HealSequence({ tone = 'medium' }) {
   const cv = useRef(null), imgs = useRef([]), cur = useRef(0);
   const [i, setI] = useState(0), [ready, setReady] = useState(false);
   const draw = k => {
@@ -22,7 +24,7 @@ export default function HealSequence() {
     const need = reduced ? [FRAMES - 1] : Array.from({ length: FRAMES }, (_, k) => k);
     const settle = () => { loaded++; if (loaded === need.length && alive) start(); };
     imgs.current = [];
-    for (const k of need) { const im = new Image(); im.decoding = 'async'; im.onload = settle; im.onerror = settle; im.src = frameUrl(k); imgs.current[k] = im; }
+    for (const k of need) { const im = new Image(); im.decoding = 'async'; im.onload = settle; im.onerror = settle; im.src = frameUrl(k, tone); imgs.current[k] = im; }
     function start() {
       setReady(true);
       if (reduced) { show(FRAMES - 1); return; }
@@ -31,7 +33,7 @@ export default function HealSequence() {
       raf = requestAnimationFrame(step);
     }
     return () => { alive = false; cancelAnimationFrame(raf); };
-  }, []);
+  }, [tone]);
   const drag = useRef(null);
   const onDown = e => { drag.current = { x: e.clientX, i: cur.current, w: e.currentTarget.clientWidth }; e.currentTarget.setPointerCapture(e.pointerId); };
   const onMove = e => { if (drag.current) show(drag.current.i + ((e.clientX - drag.current.x) / drag.current.w) * (FRAMES - 1) * 1.4); };
@@ -43,7 +45,7 @@ export default function HealSequence() {
   return (
     <div className="heal" role="slider" aria-label="Skin cross-section healing through recovery. Drag or use the arrow keys." aria-valuemin={0} aria-valuemax={28} aria-valuenow={d} aria-valuetext={`Day ${d} of 28, demo`} tabIndex={0}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} onKeyDown={onKey}>
-      <img src={frameUrl(0)} alt="" aria-hidden="true" style={{ opacity: ready ? 0 : 1 }} />
+      <img src={frameUrl(0, tone)} alt="" aria-hidden="true" style={{ opacity: ready ? 0 : 1 }} />
       <canvas ref={cv} aria-hidden="true" />
       <div className="heal-ui"><span className="heal-day">Day {d}</span><i><em style={{ width: (i / (FRAMES - 1)) * 100 + '%' }} /></i><span className="heal-hint">{ready ? 'Drag to move through recovery' : 'Loading…'}</span></div>
     </div>

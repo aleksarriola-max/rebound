@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import Chart from './Chart.jsx';
-import { FRAMES, frameUrl } from './HealSequence.jsx';
+import { FRAMES, frameUrl, toneOf } from './HealSequence.jsx';
 
 /* The one scene: the person makes Maya's call and sees what it costs. Every number comes from her plan and the
    demo model (whatIf); nothing here is written by hand. */
@@ -33,8 +33,8 @@ export default function TheCall({ c, initial = null, onAsk, onOpen }) {
           <p className="big">{pick === 'use' ? `That costs her ${s.extra} days.` : `Good call. Waiting saves her ${s.extra} days.`}</p>
           <p className="sub">Use it tonight: her skin settles around day {s.use}. Wait: around day {s.wait}, {margin} days before her {s.event.label.toLowerCase()}.</p>
           <div className="pair">
-            <figure className={pick === 'wait' ? 'on' : ''}><img src={frameUrl(s.frames.wait)} alt="Tomorrow if she waits: calmer skin" /><figcaption>Tomorrow, if she waits</figcaption></figure>
-            <figure className={pick === 'use' ? 'on' : ''}><img src={frameUrl(s.frames.use)} alt="Tomorrow if she uses it tonight: more irritated skin" /><figcaption>Tomorrow, if she uses it tonight</figcaption></figure>
+            <figure className={pick === 'wait' ? 'on' : ''}><img src={frameUrl(s.frames.wait, toneOf(c.P.fitz))} alt="Tomorrow if she waits: calmer skin" /><figcaption>Tomorrow, if she waits</figcaption></figure>
+            <figure className={pick === 'use' ? 'on' : ''}><img src={frameUrl(s.frames.use, toneOf(c.P.fitz))} alt="Tomorrow if she uses it tonight: more irritated skin" /><figcaption>Tomorrow, if she uses it tonight</figcaption></figure>
           </div>
           <Chart c={c} m="red" day={s.day} extra={[{ fn: s.w.fn, c: '#C9455E', dash: 1, k: 'If tonight' }, { fn: s.w.base, c: '#1B7F54', k: 'If she waits' }]} cost={{ today: s.w.fn, wait: s.w.base, label: `+${s.extra} days` }} />
           <div className="contrast">
