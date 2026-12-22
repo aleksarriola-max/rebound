@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { hasWebGL } from '../three/webgl.js';
 
-/* A small live 3D piece of skin, tinted by today's value on the curve. Image fallback without WebGL or with reduced motion. */
+/* A small live 3D piece of skin, tinted by today's value on the curve. Live on wide screens only; image fallback on phones, without WebGL or with reduced motion. */
 export const tintOf = v => (Number.isFinite(v) ? Math.max(0, Math.min(1, v / 7)) : 0);
 
 export default function TwinTile({ value, day }) {
@@ -9,9 +10,10 @@ export default function TwinTile({ value, day }) {
   useEffect(() => {
     let alive = true;
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return;
-    Promise.all([import('../three/TileScene.js'), import('../three/RoomScene.js')]).then(async ([t, r]) => {
-      if (!alive || !r.hasWebGL()) return;
+    const wide = window.matchMedia && window.matchMedia('(min-width: 1000px)').matches;
+    if (reduced || !wide || !hasWebGL()) return; // phones keep the light image
+    import('../three/TileScene.js').then(async t => {
+      if (!alive) return;
       try { const s = await t.createTile(host.current, { reduced }); if (!alive) return s.dispose(); sc.current = s; s.setTint(value); setLive(true); } catch (e) { /* keep the image */ }
     }).catch(() => {});
     return () => { alive = false; sc.current && sc.current.dispose(); sc.current = null; };

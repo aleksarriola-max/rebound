@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { freeAll } from './webgl.js';
 
 const CALM = new THREE.Color(0.15, 0.075, 0.045), WARM = new THREE.Color(0.34, 0.06, 0.04);
 
@@ -16,7 +17,8 @@ export async function createTile(host, { reduced = false } = {}) {
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   const key = new THREE.DirectionalLight(0xfff1e6, 1.8); key.position.set(-3, 5, 4); scene.add(key);
   const rim = new THREE.DirectionalLight(0x66d9e8, 1.4); rim.position.set(3, 3, -4); scene.add(rim);
-  const gltf = await new GLTFLoader().loadAsync('/3d/tile.glb');
+  let gltf;
+  try { gltf = await new GLTFLoader().loadAsync('/3d/tile.glb'); } catch (e) { freeAll(scene, renderer, pmrem); throw e; }
   const tile = gltf.scene; scene.add(tile);
   const surf = [];
   tile.traverse(o => { if (o.isMesh && o.material && o.material.name === 'tile_surface') { o.material = o.material.clone(); surf.push(o.material); } });
@@ -26,7 +28,8 @@ export async function createTile(host, { reduced = false } = {}) {
   const el = renderer.domElement;
   el.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: want }; el.setPointerCapture(e.pointerId); });
   el.addEventListener('pointermove', e => { if (drag) want = drag.y + (e.clientX - drag.x) / 120; });
-  el.addEventListener('pointerup', () => { drag = null; });
+  const stop = () => { drag = null; };
+  el.addEventListener('pointerup', stop); el.addEventListener('pointercancel', stop); el.addEventListener('lostpointercapture', stop);
   const t0 = performance.now();
   const loop = now => {
     if (!drag && !reduced) want += 0.004;
@@ -38,5 +41,6 @@ export async function createTile(host, { reduced = false } = {}) {
     raf = requestAnimationFrame(loop);
   };
   raf = requestAnimationFrame(loop);
-  return { setTint(v) { target = Math.max(0, Math.min(1, v)); }, dispose() { cancelAnimationFrame(raf); renderer.dispose(); pmrem.dispose(); el.remove(); } };
+  const ro = new ResizeObserver(() => { renderer.setSize(host.clientWidth, host.clientHeight); cam.aspect = host.clientWidth / Math.max(1, host.clientHeight); cam.updateProjectionMatrix(); }); ro.observe(host);
+  return { setTint(v) { target = Math.max(0, Math.min(1, v)); }, dispose() { cancelAnimationFrame(raf); ro.disconnect(); freeAll(scene, renderer, pmrem); } };
 }

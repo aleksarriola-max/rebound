@@ -18,7 +18,11 @@ export default function HealSequence() {
   useEffect(() => {
     let alive = true, loaded = 0, raf = 0;
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    imgs.current = Array.from({ length: FRAMES }, (_, k) => { const im = new Image(); im.decoding = 'async'; im.onload = () => { loaded++; if (loaded === FRAMES && alive) start(); }; im.src = frameUrl(k); return im; });
+    // Reduced motion only needs the healed frame. A frame that fails still counts as settled, so playback never stalls.
+    const need = reduced ? [FRAMES - 1] : Array.from({ length: FRAMES }, (_, k) => k);
+    const settle = () => { loaded++; if (loaded === need.length && alive) start(); };
+    imgs.current = [];
+    for (const k of need) { const im = new Image(); im.decoding = 'async'; im.onload = settle; im.onerror = settle; im.src = frameUrl(k); imgs.current[k] = im; }
     function start() {
       setReady(true);
       if (reduced) { show(FRAMES - 1); return; }
@@ -31,11 +35,14 @@ export default function HealSequence() {
   const drag = useRef(null);
   const onDown = e => { drag.current = { x: e.clientX, i: cur.current, w: e.currentTarget.clientWidth }; e.currentTarget.setPointerCapture(e.pointerId); };
   const onMove = e => { if (drag.current) show(drag.current.i + ((e.clientX - drag.current.x) / drag.current.w) * (FRAMES - 1) * 1.4); };
-  const onKey = e => { if (e.key === 'ArrowRight') show(cur.current + 2); if (e.key === 'ArrowLeft') show(cur.current - 2); };
+  const onKey = e => {
+    const to = { ArrowRight: cur.current + 2, ArrowUp: cur.current + 2, ArrowLeft: cur.current - 2, ArrowDown: cur.current - 2, Home: 0, End: FRAMES - 1 }[e.key];
+    if (to != null) { e.preventDefault(); show(to); }
+  };
   const d = dayOfFrame(i);
   return (
-    <div className="heal" role="img" aria-label={`Skin cross-section healing, day ${d} of 28. Drag or use arrow keys to move through recovery.`} tabIndex={0}
-      onPointerDown={onDown} onPointerMove={onMove} onPointerUp={() => { drag.current = null; }} onKeyDown={onKey}>
+    <div className="heal" role="slider" aria-label="Skin cross-section healing through recovery. Drag or use the arrow keys." aria-valuemin={0} aria-valuemax={28} aria-valuenow={d} aria-valuetext={`Day ${d} of 28, demo`} tabIndex={0}
+      onPointerDown={onDown} onPointerMove={onMove} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} onKeyDown={onKey}>
       <img src={frameUrl(0)} alt="" aria-hidden="true" style={{ opacity: ready ? 0 : 1 }} />
       <canvas ref={cv} aria-hidden="true" />
       <div className="heal-ui"><span className="heal-day">Day {d}</span><i><em style={{ width: (i / (FRAMES - 1)) * 100 + '%' }} /></i><span className="heal-hint">{ready ? 'Drag to move through recovery' : 'Loading…'}</span></div>

@@ -15,7 +15,11 @@ it('renders the first frame as an image before the canvas takes over', () => {
   const h = renderToString(<HealSequence />).replace(/<!-- -->/g, '');
   expect(h).toContain('/3d/heal/f0001.webp');
   expect(h).toContain('Day 0');
-  expect(h).toMatch(/role="img"/);
+  expect(h).toMatch(/role="slider"/);
+  expect(h).toMatch(/aria-valuemin="0"/);
+  expect(h).toMatch(/aria-valuemax="28"/);
+  expect(h).toMatch(/aria-valuenow="0"/);
+  expect(h).toMatch(/aria-valuetext="Day 0 of 28, demo"/);
 });
 it('start screen leads with the healing sequence', () => {
   const h = renderToString(<Start loadPersona={() => {}} startOnboard={() => {}} openPharm={() => {}} />);

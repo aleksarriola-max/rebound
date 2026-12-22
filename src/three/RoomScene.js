@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { hasWebGL, freeAll } from './webgl.js';
+export { hasWebGL };
 
 export const STATIONS = ['guard', 'rules', 'clinic', 'twin', 'pharmacy'];
 
@@ -23,7 +25,8 @@ export async function createRoom(host, { reduced = false } = {}) {
   scene.add(new THREE.HemisphereLight(0xffffff, 0x1a2a3a, 0.55));
   const sun = new THREE.DirectionalLight(0xfff4e6, 1.6); sun.position.set(6, 10, 6); scene.add(sun);
 
-  const gltf = await new GLTFLoader().loadAsync('/3d/room.glb');
+  let gltf;
+  try { gltf = await new GLTFLoader().loadAsync('/3d/room.glb'); } catch (e) { freeAll(scene, renderer, pmrem); throw e; }
   const room = gltf.scene; scene.add(room);
   const glow = {}, pos = {};
   room.traverse(o => {
@@ -50,7 +53,8 @@ export async function createRoom(host, { reduced = false } = {}) {
   const el = renderer.domElement;
   el.addEventListener('pointerdown', e => { drag = { x: e.clientX, yaw: tgt.yaw }; el.setPointerCapture(e.pointerId); });
   el.addEventListener('pointermove', e => { if (drag) tgt.yaw = Math.max(-0.45, Math.min(0.45, drag.yaw + (e.clientX - drag.x) / 400)); });
-  el.addEventListener('pointerup', () => { drag = null; });
+  const stop = () => { drag = null; };
+  el.addEventListener('pointerup', stop); el.addEventListener('pointercancel', stop); el.addEventListener('lostpointercapture', stop);
 
   let active = null, raf = 0, t0 = performance.now();
   const loop = now => {
@@ -78,10 +82,7 @@ export async function createRoom(host, { reduced = false } = {}) {
       if (key && pos[key]) { tgt.look.copy(pos[key]).add(new THREE.Vector3(0, 0.9, 0)); tgt.zoom = 1.7; }
       else { tgt.look.copy(home.look); tgt.zoom = 1; }
     },
-    dispose() { cancelAnimationFrame(raf); ro.disconnect(); renderer.dispose(); pmrem.dispose(); el.remove(); },
+    dispose() { cancelAnimationFrame(raf); ro.disconnect(); freeAll(scene, renderer, pmrem); },
   };
 }
 
-export function hasWebGL() {
-  try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { return false; }
-}
