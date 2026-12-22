@@ -61,17 +61,24 @@ const L = {
 // Whole words only, so "running out" is not the gym and "push-ups" is not pus.
 const W = src => new RegExp(`(?<![\\p{L}\\p{N}])(?:${src})(?![\\p{L}\\p{N}])`, 'iu');
 const TOPICS = [
-  ['flags', W('fever|fiebre|pus|spread(?:s|ing)?|se extiende|extendi\\p{L}*|getting worse|worse|empeora\\p{L}*|blisters?|ampollas?|bleed(?:s|ing)?|sangra\\p{L}*|ooz(?:e|es|ing)|swollen|swelling|hot|yellow crust|crust|costras?|infect\\p{L}*|infecci\\p{L}*|hinchad\\p{L}*|inflamad\\p{L}*|caliente|supura\\p{L}*|arde|quema|ardor|vision|visión|chills|escalofr\\p{L}*')],
+  ['flags', W('fever|feverish|fiebre|febril|pus|spread(?:s|ing)?|se extiende|extendi\\p{L}*|getting worse|worse|empeora\\p{L}*|blisters?|ampollas?|bleed(?:s|ing)?|sangra\\p{L}*|ooz(?:e|es|ing)|swollen|swelling|yellow crust|crust|costras?|infect\\p{L}*|infecci\\p{L}*|hinchad\\p{L}*|inflamad\\p{L}*|caliente|supura\\p{L}*|arde|quema|ardor|vision|visión|chills|escalofr\\p{L}*')],
   ['aha', W('glycolic|glic[oó]lico|aha|lactic|l[aá]ctico|mandelic')],
-  ['ret', W('retinol|retinoids?|retinoides?|differin|adapalene|adapaleno|tretinoin|tretino[ií]na')],
+  ['ret', W('retinol|retinoids?|retinoides?|differin|adapalene|adapaleno|tretinoin|tretino[ií]na|alpharet')],
   ['bha', W('salicylic|salic[ií]lico|bha')],
   ['bpo', W('benzoyl(?: peroxide)?|benzoilo|bpo|effaclar duo')],
-  ['vc', W('vitamin c|vitamina c|ferulic|ascorbic')],
-  ['aze', W('azelaic|azelaico')],
+  ['vc', W('vitamin c|vit c|vitamina c|ferulic|ascorbic|c e ferulic')],
+  ['aze', W('azelaic|azelaico|effaclar a\\.?z\\.?')],
+  ['nia', W('niacinamide|niacinamida|b3|metacell')],
+  ['scr', W('scrub|scrubs|exfoliat\\p{L}*|exfoli\\p{L}*')],
+  ['clay', W('clay|masque|mask|mascarilla|arcilla')],
   ['sauna', W('sauna|hot yoga|steam(?: room)?|vapor|ba[nñ]o turco')],
   ['gym', W('gym|gimnasio|workouts?|exercis(?:e|ing)|ejercicio|run|runs|jog(?:ging)?|correr|spin(?: class)?')],
-  ['beach', W('beach|playa|pool|piscina|sunbathe|sunbathing|asolear(?:me)?|tomar el sol')],
+  ['beach', W('beach|playa|pool|piscina|sea|ocean|swim(?:ming)?|mar|nadar|sunbathe|sunbathing|asolear(?:me)?|tomar el sol')],
   ['mk', W('make ?up|maquillaje|maquillarme|maquillar|foundation|concealer|corrector')],
+  ['cl', W('cleanser|limpiador|face wash')],
+  ['mo', W('moisturi[sz]er|moisturi[sz]ing cream|crema hidratante|hidratante')],
+  ['cica', W('cicaplast|balm|b[aá]lsamo|healing ointment')],
+  ['spf', W('sunscreen|spf|anthelios|protector solar|bloqueador')],
 ];
 const RANK = { ask: 2, wait: 1, go: 0 };
 const sourceOf = (c, topic) => ({ it: c.WI.find(x => x.id === topic), shelf: c.SHELF.find(p => p.id === topic) });
