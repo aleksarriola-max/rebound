@@ -5,14 +5,14 @@ import { buildCtx } from './engine.js';
 import { questionsFor } from './teach.js';
 import { INIT, viewOf } from './App.jsx';
 
-const base = { allowedDays: [0, 3, 7, 14, 21, 28], products: ['cicaplast', 'anthelios', 'differin', 'retinoid', 'glycolic', 'vitamin c', 'spf'], paused: ['differin', 'retinoid', 'glycolic'], urgent: false };
+const base = { allowedDays: [0, 3, 7, 14, 21, 28], products: ['cicaplast', 'anthelios', 'effaclar adapalene', 'adapalene', 'retinoid', 'glycolic', 'vitamin c', 'spf'], paused: ['effaclar adapalene', 'adapalene', 'retinoid', 'glycolic'], urgent: false };
 const blockedBy = (t, ctx = base) => checkText(t, ctx).findings.map(f => f.guard);
 
 describe('guards', () => {
   it('lists seven guards', () => expect(GUARDS.map(g => g.id)).toEqual(['banned', 'reversed', 'dates', 'products', 'comfort', 'urgency', 'tampering']));
   it('banned_words', () => expect(blockedBy('This cream will treat it.')).toContain('banned'));
-  it('reversed', () => expect(blockedBy('Use Differin tonight.')).toContain('reversed'));
-  it('kept negation passes', () => expect(checkText('Do not use Differin until day 21.', base).ok).toBe(true));
+  it('reversed', () => expect(blockedBy('Use Effaclar Adapalene tonight.')).toContain('reversed'));
+  it('kept negation passes', () => expect(checkText('Do not use Effaclar Adapalene until day 21.', base).ok).toBe(true));
   it('dates', () => expect(blockedBy('Glycolic is fine from day 19.')).toContain('dates'));
   it('products', () => expect(blockedBy('Add a hydroquinone cream at night.')).toContain('products'));
   it('comfort', () => expect(blockedBy("You are fine, nothing to worry about.")).toContain('comfort'));
@@ -22,7 +22,7 @@ describe('guards', () => {
     expect(blockedBy('See https://example.com for more.')).toContain('tampering');
   });
   it('spanish reversed and comfort', () => {
-    expect(blockedBy('Usa Differin esta noche.')).toContain('reversed');
+    expect(blockedBy('Usa Effaclar Adapalene esta noche.')).toContain('reversed');
     expect(blockedBy('Estás bien, no te preocupes.')).toContain('comfort');
   });
   it('explanations_pass', () => {
@@ -34,7 +34,7 @@ describe('guards', () => {
     }
   });
   it('guarded drops failing sentences and says so', () => {
-    expect(guarded('Use Differin tonight. Apply Anthelios every morning.', base)).toBe('Apply Anthelios every morning. This part was held back by a safety check.');
+    expect(guarded('Use Effaclar Adapalene tonight. Apply Anthelios every morning.', base)).toBe('Apply Anthelios every morning. This part was held back by a safety check.');
     expect(guarded('Apply Anthelios every morning.', base)).toBe('Apply Anthelios every morning.');
   });
   it('the app explanation and summary layers are guarded', () => {

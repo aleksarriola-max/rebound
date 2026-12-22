@@ -15,7 +15,7 @@ export default function Shelf({ c, S }) {
   const hits = q.trim().length < 2 ? [] : CATALOG.filter(([n, b]) => (n + ' ' + b).toLowerCase().includes(q.trim().toLowerCase())).slice(0, 6);
   return (
     <>
-      <section className="card"><p className="eyebrow">My shelf · {SHELF.length} products</p><h2>Use, pause or ask</h2><p className="sub">Ingredient classes were read from the labels. Confirm each read before relying on it. Day {day} plan.</p></section>
+      <section className="card"><p className="eyebrow">My shelf · {SHELF.length} products</p><h2>Use, pause or ask</h2><p className="sub">Ingredient classes were read from the labels. Confirm each read before relying on it. Day {day} plan.</p><p className="brandline">L'Oréal Dermatological Beauty · La Roche-Posay · CeraVe · Vichy · SkinCeuticals · Skinbetter Science</p></section>
       <section className="card"><h2>Check before you buy</h2><p className="sub">Type a product. REBOUND checks its ingredient class against your clinician's dates and the rules.</p>
         <input type="search" aria-label="Search a product" placeholder="Try retinol, vitamin C, Effaclar…" value={q} onChange={e => setQ(e.target.value)} />
         {hits.length > 0 && <div className="list" style={{ marginTop: 6 }}>{hits.map(([n, b, k]) => {
@@ -28,7 +28,7 @@ export default function Shelf({ c, S }) {
         const items = SHELF.filter(p => statusOf(p, day).k === k); if (!items.length) return null;
         return (<section className="card" key={k}><h2>{t} · {items.length}</h2><div className="list">{items.map(p => {
           const s = statusOf(p, day);
-          return (<div className={'row prod st-' + s.k} key={p.id}><span className="pico" aria-hidden="true"><img src={`/3d/kind-${KIND[p.id] || 'serum'}.webp`} alt="" loading="lazy" onError={e => { e.currentTarget.style.display = 'none'; }} /><Icon n={KIND[p.id] || 'serum'} size={20} /></span><div className="t"><b>{p.name}</b><span>{p.brand}{p.ldb ? " · L'Oréal Dermatological Beauty" : ''} · {p.cls}</span>
+          return (<div className={'row prod st-' + s.k} key={p.id}><span className="pico" aria-hidden="true"><img src={`/3d/kind-${KIND[p.id] || 'serum'}.webp`} alt="" loading="lazy" onError={e => { e.currentTarget.style.display = 'none'; }} /><Icon n={KIND[p.id] || 'serum'} size={20} /></span><div className="t"><b>{p.name}</b><span>{p.brand} · {p.cls}</span>
             <span style={{ display: 'block', color: 'var(--ink)', marginTop: 2 }}>{p.why}</span>
             {(r => r && <span className="src"><i className={'st ' + r.status} />{STATUS_LABEL[r.status]} · {r.source} · {r.date}</span>)(RULES.find(r => r.id === p.id))}</div><span className={'pill ' + s.k}>{s.t}</span></div>);
         })}</div></section>);

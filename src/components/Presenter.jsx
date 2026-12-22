@@ -2,16 +2,16 @@ import React, { useEffect, useState } from 'react';
 
 /* REBOUND's guide: an original illustrated character (a calm droplet with the recovery ring as a halo),
    captioned always, speaking with the browser's own voice when allowed. No paid avatar, nothing uploaded. */
-export default function Presenter({ text, speak = false, mood = 'calm' }) {
+export default function Presenter({ text, speak = false, mood = 'calm', lang = 'en' }) {
   const [talking, setTalking] = useState(false);
   useEffect(() => {
     if (!speak || typeof window === 'undefined' || !window.speechSynthesis || !text) return;
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-US'; u.rate = 0.98;
+    u.lang = lang === 'es' ? 'es-MX' : 'en-US'; u.rate = 0.98;
     u.onstart = () => setTalking(true); u.onend = () => setTalking(false); u.onerror = () => setTalking(false);
     window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
     return () => { window.speechSynthesis.cancel(); setTalking(false); };
-  }, [text, speak]);
+  }, [text, speak, lang]);
   return (
     <div className={'presenter' + (talking ? ' talking' : '')} data-mood={mood}>
       <svg viewBox="0 0 120 120" role="img" aria-label={`REBOUND guide${mood === 'again' ? ', explaining again' : ''}`}>

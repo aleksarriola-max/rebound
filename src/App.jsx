@@ -12,10 +12,11 @@ import { More, Timeline, Passport, Clinic, Learn } from './views/Tools.jsx';
 import Understood from './views/Understood.jsx';
 import Proof from './views/Proof.jsx';
 import Rules from './views/Rules.jsx';
+import Brief from './views/Brief.jsx';
 import Room from './views/Room.jsx';
 
 const STORE = 'rebound.demo.v2';
-const TABS = ['today', 'whatif', 'shelf', 'checkin', 'more', 'timeline', 'passport', 'clinic', 'learn', 'understood', 'proof', 'rules', 'room'];
+const TABS = ['today', 'whatif', 'shelf', 'checkin', 'more', 'timeline', 'passport', 'clinic', 'learn', 'understood', 'proof', 'rules', 'room', 'brief'];
 const SCREENS = ['start', 'onboard', 'app', 'pharm'];
 const INIT = {
   screen: 'start', tab: 'today', pid: 'maya', day: 14, metric: 'red', wi: 'ret', over: {}, ex: null, flags: [], questions: [], done: {},
@@ -152,7 +153,7 @@ export default function App() {
     up({ custom: { base, over, fields: { id: 'custom', name: o.name.trim().slice(0, 30) || 'You', fitz: o.fitz, proc: o.proc, goal: 'your recovery', event: { day: 14 + o.evd, label: o.evl || 'Event' }, clinic } }, over: (({ custom, ...rest }) => rest)(S.over) });
     loadPersona('custom'); up({ tab: 'understood', teach: {} }); toast('Your Twin is ready. Four quick questions first.');
   };
-  const nav = ['timeline', 'passport', 'clinic', 'learn', 'understood', 'proof', 'rules', 'room'].includes(S.tab) ? 'more' : S.tab;
+  const nav = ['timeline', 'passport', 'clinic', 'learn', 'understood', 'proof', 'rules', 'room', 'brief'].includes(S.tab) ? 'more' : S.tab;
   const inApp = S.screen === 'app', day = S.day, { P, PHASES, fmt } = c;
   const props = { c, S, up, go, copy, toast };
   let body;
@@ -162,7 +163,7 @@ export default function App() {
   else body = ({
     today: <Today {...props} />, whatif: <WhatIf {...props} />, shelf: <Shelf {...props} />, checkin: <Checkin key={day + S.pid} {...props} />,
     more: <More {...props} openPharm={openPharm} loadPersona={loadPersona} restart={restart} resetDemo={resetDemo} />, timeline: <Timeline {...props} />,
-    passport: <Passport {...props} copyLink={copyLink} />, clinic: <Clinic {...props} />, learn: <Learn {...props} />, understood: <Understood {...props} />, proof: <Proof {...props} />, rules: <Rules {...props} />, room: <Room {...props} />
+    passport: <Passport {...props} copyLink={copyLink} />, clinic: <Clinic {...props} />, learn: <Learn {...props} />, understood: <Understood {...props} />, proof: <Proof {...props} />, rules: <Rules {...props} />, room: <Room {...props} />, brief: <Brief {...props} />
   })[S.tab];
   const demo = (pid, patch) => setS(s => applyPatch(s, { started: true, pid, day: 14, ex: null, screen: 'app', tab: 'today', metric: 'red', wi: 'ret', counter: 'aha', ...patch }));
   const STEPS = [

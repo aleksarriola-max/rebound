@@ -43,7 +43,7 @@ describe('room router', () => {
   it('every answer passes the guards', () => {
     const c = ctx('maya');
     for (const q of ['glycolic?', 'retinol?', 'gym?', 'sauna?', 'makeup?', 'beach?', 'vitamin c?', 'azelaic?', 'bha?', 'benzoyl?', 'fever', 'hair dye?'])
-      expect([q, checkText(routeQuestion(q, c, 14).answer, ctxFor(c, 14, true)).findings]).toEqual([q, []]);
+      { const a = routeQuestion(q, c, 14).answer; expect([q, a.includes('held back'), checkText(a, ctxFor(c, 14, true)).findings]).toEqual([q, false, []]); }
   });
   it('whole words only: "running out of cream" and "spinach" are not the gym', () => {
     expect(routeQuestion('I am running out of cream', ctx('maya'), 14).topic).not.toBe('gym');
@@ -68,5 +68,29 @@ describe('room router', () => {
   it('the What if link only appears for What if topics', () => {
     expect(routeQuestion('benzoyl?', ctx('maya'), 14).whatIf).toBe(false);
     expect(routeQuestion('glycolic?', ctx('maya'), 14).whatIf).toBe(true);
+  });
+  it('answers in Spanish when asked in Spanish', () => {
+    const r = routeQuestion('¿Puedo ir a la playa este fin?', ctx('maya'), 14);
+    expect(r.lang).toBe('es');
+    expect(r.answer).toMatch(/^Todavía no/);
+    expect(r.answer).toMatch(/día 28/);
+    expect(r.steps.find(s => s.station === 'rules').line).toMatch(/día 28/);
+    expect(routeQuestion('can I go to the beach', ctx('maya'), 14).lang).toBe('en');
+  });
+  it('a wait answer says what to do meanwhile, from the clinic plan', () => {
+    expect(routeQuestion('beach this weekend?', ctx('maya'), 14).answer).toMatch(/SPF 50/);
+    expect(routeQuestion('glycolic tonight?', ctx('maya'), 14).answer).toMatch(/routine/i);
+  });
+  it('ask and call answers offer the next step', () => {
+    const a = routeQuestion('can I dye my hair', ctx('maya'), 14);
+    expect(a.next).toBe('question');
+    const f = routeQuestion('it is oozing', ctx('maya'), 14);
+    expect(f.next).toBe('summary');
+    expect(f.answer).toMatch(/clinic today/);
+  });
+  it('Spanish answers pass the guards too', () => {
+    const c = ctx('maya');
+    for (const q of ['¿puedo usar glicólico?', '¿puedo ir al gimnasio?', '¿maquillaje hoy?', '¿puedo ir a la playa?', '¿sauna?', 'tengo fiebre', '¿me puedo teñir el pelo?'])
+      { const a = routeQuestion(q, c, 14).answer; expect([q, a.includes('held back'), checkText(a, ctxFor(c, 14, true)).findings]).toEqual([q, false, []]); }
   });
 });

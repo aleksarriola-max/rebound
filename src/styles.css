@@ -461,3 +461,11 @@ nav.tabs button[aria-current=page] svg{transform:translateY(-1px) scale(1.08);tr
 .pico{position:relative;overflow:hidden}
 .pico img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:2px;z-index:1;background:inherit}
 .shelf .pico,.pico:has(img){width:46px;height:46px;border-radius:13px}
+.brandline{margin:10px 0 0;font-size:11.5px;letter-spacing:.02em;color:var(--mute,#6b7a86)}
+/* Brief screen */
+.lede{font-size:15.5px;line-height:1.45;font-weight:600;color:var(--ink);margin:4px 0 8px}
+.fitline{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:var(--tint);color:var(--ink);font-size:13px;line-height:1.45}
+.row.brief .t>b{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row.brief .t>span{line-height:1.45}
+.tag{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px}
+.tag.go{background:var(--go-bg);color:#1E6B45}.tag.ask{background:var(--ask-bg);color:#3346A0}
