@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 /* Browser speech recognition (Chrome, Edge, Safari). Text only reaches the app as a transcript. */
-export const speechLang = l => (l === 'es' ? 'es-US' : 'en-US');
+export const speechLang = l => ({ es: 'es-US', fr: 'fr-FR' }[l] || 'en-US');
 export default function useSpeech(onText, current = '', lang = 'en') {
   const Rec = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
   const [on, setOn] = useState(false), [err, setErr] = useState('');

@@ -3,7 +3,7 @@ import { INTER, CATALOG, SHELF_T, PIDX } from '../data.js';
 import Empty from '../components/Empty.jsx';
 import Icon from '../components/Icon.jsx';
 import { rulesFor, STATUS_LABEL } from '../rules.js';
-const KIND = { cl: 'cleanser', ha: 'serum', nia: 'serum', vc: 'serum', mo: 'cream', cica: 'cream', spf: 'sun', aha: 'active', ret: 'active', bha: 'active', bpo: 'active', scr: 'mask', clay: 'mask', aze: 'active' };
+const KIND = { cl: 'cleanser', ha: 'serum', pcg: 'serum', nia: 'serum', vc: 'serum', mo: 'cream', cica: 'cream', spf: 'sun', aha: 'active', ret: 'active', bha: 'active', bpo: 'active', scr: 'mask', clay: 'mask', aze: 'active' };
 
 export default function Shelf({ c, S }) {
   const { SHELF, statusOf } = c, day = S.day;

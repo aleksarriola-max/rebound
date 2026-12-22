@@ -24,7 +24,7 @@ function buildPersona(){
   SHELF=SHELF_T.filter(t=>!S.ob.owned||S.pid!=='custom'||S.ob.owned.includes(t.id)).map(t=>{
     const o=ov[t.id];const from=o!==undefined?o:t.f[pi];const src=o!==undefined?'c':t.s[pi];
     const p=Object.assign({},t,{from,src});
-    p.why=t.ask?t.r:src==='c'?(from===0?'Clinician: '+t.r:`Clinician: no ${t.cls.split(' (')[0].toLowerCase()} until day ${from}.`):(from===0?t.r:`Rule: ${t.r} From day ${from}.`);
+    p.why=t.ask?t.r:src==='b'?t.r:src==='c'?(from===0?'Clinician: '+t.r:`Clinician: no ${t.cls.split(' (')[0].toLowerCase()} until day ${from}.`):(from===0?t.r:`Rule: ${t.r} From day ${from}.`);
     return p;});
   WI=WI_T.map(t=>{const w=P.wi[t.id];const o=S.pid==='custom'&&S.custom.over&&S.custom.over[t.id]!==undefined?S.custom.over[t.id]:undefined;
     return Object.assign({},t,{min:o!==undefined?o:w&&w[0],src:o!==undefined?'clinician':w?(w[1]==='c'?'clinician':'rule'):null})});

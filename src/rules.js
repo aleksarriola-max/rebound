@@ -4,10 +4,12 @@
 export const STATUS_LABEL = {
   'clinician-confirmed': 'Clinician-confirmed',
   demo: 'Demo rule, awaiting dermatology review',
+  'brand-tested': 'Brand-tested for post-procedure use · your clinician decides',
 };
 const PROC_DATE = '2026-12-02';
 const RULESET = { source: 'REBOUND demo rule set v1', date: '2026-12-16' };
 const CLINIC = { source: 'Your clinician instructions, confirmed by you', date: PROC_DATE };
+const BRAND = { source: 'SkinCeuticals post-procedure skincare, public product page', date: '2026-12-22' };
 
 /* Rule = { id, label, day, decides: 'allow'|'pause'|'ask'|'call', source, date, status } */
 export function rulesFor(c) {
@@ -16,7 +18,8 @@ export function rulesFor(c) {
     if (seen.has(id)) return;
     seen.add(id);
     const clin = src === 'c' || src === 'clinician';
-    out.push({ id, label, day: ask ? null : day, decides: ask ? 'ask' : day > 0 ? 'pause' : 'allow', ...(clin ? CLINIC : RULESET), status: clin ? 'clinician-confirmed' : 'demo' });
+    const brand = src === 'b';
+    out.push({ id, label, day: ask ? null : day, decides: ask ? 'ask' : day > 0 ? 'pause' : 'allow', ...(clin ? CLINIC : brand ? BRAND : RULESET), status: clin ? 'clinician-confirmed' : brand ? 'brand-tested' : 'demo' });
   };
   for (const p of c.SHELF) add(p.id, p.cls.split(' (')[0], p.from, p.src, p.ask);
   for (const w of c.WI) add(w.id, w.label.replace(/^Restart /, ''), w.min, w.src, w.ask);

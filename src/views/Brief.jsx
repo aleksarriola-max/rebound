@@ -23,7 +23,8 @@ export const CRITERIA = [
     { s: 'designed', t: 'Refill-first suggestions where the brand offers refills, once a product is back in the routine.' } ] },
   { k: 'Inclusive', points: [
     { s: 'built', t: 'Fitzpatrick I to VI language: warmth and tone for deeper skin, not only redness. Three demo people: 24, 34 and 61; a woman, a non-binary person and a man.' },
-    { s: 'built', t: 'English and Spanish by voice or text, captions always on, keyboard and screen-reader labels.' },
+    { s: 'built', t: 'The 3D skin matches the person: the healing sequence was rendered three times, for light, medium-deep and deep skin, and on deep skin irritation shows as darker, not red.' },
+    { s: 'built', t: 'English, Spanish and French by voice or text, captions always on, keyboard and screen-reader labels.' },
     { s: 'designed', t: 'Results reported separately by skin type, age band and gender in the pilot, before any release.' } ] },
   { k: 'Feasible', points: [
     { s: 'built', t: 'A working web app today, no install, with the clinic view, the pharmacy counter and a shareable passport.' },
@@ -71,7 +72,7 @@ export const NVIDIA = [
 ];
 
 export const ASKS = [
-  { t: 'Procedure-tagged product data', s: 'SkinCeuticals already publishes, per procedure, which products are tested for the recovery period. As data, that would turn REBOUND\'s demo rules into brand-backed ones.' },
+  { t: 'Procedure-tagged product data', s: 'SkinCeuticals already publishes, per procedure, which products are tested for the recovery period. As data, that would turn REBOUND\'s demo rules into brand-backed ones. Built for one product: Phyto Corrective Gel now carries a brand-tested rule with its public source.' },
   { t: 'One rule source for clinic and shelf', s: 'Our demo rule holds hydrating serums until day 3, while SkinCeuticals positions Hydrating B5 and Phyto Corrective for use right after procedures. A dermatology review should settle such conflicts once, for every clinic.' },
   { t: 'Which products are still sold where', s: 'While choosing products we found items discontinued in one country and sold in another, such as the Vichy clay mask. A shelf check must know the person\'s market.' },
 ];

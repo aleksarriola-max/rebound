@@ -19,9 +19,17 @@ epi = mat("epidermis", (0.22, 0.09, 0.05, 1), rough=0.4)
 bs = epi.node_tree.nodes["Principled BSDF"]
 bs.inputs["Subsurface Weight"].default_value = 0.08
 bs.inputs["Coat Weight"].default_value = 0.4
-keyed(epi, "Base Color", [(1, (0.32, 0.06, 0.04, 1)), (18, (0.22, 0.08, 0.05, 1)), (N, (0.15, 0.075, 0.045, 1))])
+# Skin tone: medium-deep (default, Fitzpatrick IV-V), light (I-III) or deep (VI). Set REBOUND_TONE.
+TONE = os.environ.get("REBOUND_TONE", "medium")
+TONES = {
+    "medium": ([(1, (0.32, 0.06, 0.04, 1)), (18, (0.22, 0.08, 0.05, 1)), (N, (0.15, 0.075, 0.045, 1))], [(1, 1.8), (12, 0.9), (26, 0.2), (N, 0.0)]),
+    "light": ([(1, (0.80, 0.16, 0.12, 1)), (18, (0.74, 0.33, 0.25, 1)), (N, (0.70, 0.45, 0.36, 1))], [(1, 1.4), (12, 0.7), (26, 0.15), (N, 0.0)]),
+    # On deep skin, irritation reads as darker and violet-brown more than red, so the glow is weaker.
+    "deep": ([(1, (0.085, 0.02, 0.03, 1)), (18, (0.07, 0.03, 0.024, 1)), (N, (0.052, 0.028, 0.018, 1))], [(1, 0.3), (12, 0.16), (26, 0.04), (N, 0.0)]),
+}
+keyed(epi, "Base Color", TONES[TONE][0])
 keyed(epi, "Emission Color", [(1, (1.0, 0.35, 0.2, 1)), (N, (1.0, 0.35, 0.2, 1))])
-keyed(epi, "Emission Strength", [(1, 1.8), (12, 0.9), (26, 0.2), (N, 0.0)])
+keyed(epi, "Emission Strength", TONES[TONE][1])
 derm = mat("dermis", (0.66, 0.25, 0.27, 1), rough=0.6)
 derm.node_tree.nodes["Principled BSDF"].inputs["Subsurface Weight"].default_value = 0.15
 keyed(derm, "Base Color", [(1, (0.72, 0.18, 0.20, 1)), (N, (0.60, 0.30, 0.31, 1))])
@@ -76,10 +84,10 @@ pivot = empty("pivot", (0, 0, -0.2)); co.parent = pivot; co.location = (0, -8.2,
 pivot.rotation_euler = (0, 0, math.radians(-18)); pivot.keyframe_insert("rotation_euler", frame=1)
 pivot.rotation_euler = (0, 0, math.radians(14)); pivot.keyframe_insert("rotation_euler", frame=N)
 
-outdir = os.path.join(OUT, "heal"); os.makedirs(outdir, exist_ok=True)
+outdir = os.path.join(OUT, "heal" if TONE == "medium" else "heal-" + TONE); os.makedirs(outdir, exist_ok=True)
 sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 960, 540, 100
 sc.render.image_settings.file_format = "WEBP"; sc.render.image_settings.quality = 74; sc.render.image_settings.color_mode = "RGB"
 sc.render.filepath = os.path.join(outdir, "f")
 bpy.ops.render.render(animation=True)
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "skin.blend"))
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "skin-" + TONE + ".blend"))
 print("SKIN_DONE")

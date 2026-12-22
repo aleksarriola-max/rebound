@@ -4,9 +4,10 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { freeAll } from './webgl.js';
 
-const CALM = new THREE.Color(0.15, 0.075, 0.045), WARM = new THREE.Color(0.34, 0.06, 0.04);
+const TONES = { light: [new THREE.Color(0.70, 0.45, 0.36), new THREE.Color(0.80, 0.16, 0.12)], medium: [new THREE.Color(0.15, 0.075, 0.045), new THREE.Color(0.34, 0.06, 0.04)], deep: [new THREE.Color(0.052, 0.028, 0.018), new THREE.Color(0.085, 0.02, 0.03)] };
 
-export async function createTile(host, { reduced = false } = {}) {
+export async function createTile(host, { reduced = false, tone = 'medium' } = {}) {
+  const [CALM, WARM] = TONES[tone] || TONES.medium;
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.setSize(host.clientWidth, host.clientHeight);

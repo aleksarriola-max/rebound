@@ -23,8 +23,8 @@ const KNOWN = ['hydroquinone', 'tretinoin', 'retin-a', 'retinol', 'retinoid', 'a
 const MEDICINE = W('ibuprofen|aspirin|antibiotics?|steroids?|cortisone|hydrocortisone|antibióticos?|cortisona|ibuprofeno|aspirina|\\d+\\s?mg');
 const GRADE = /\b(?:your\s+)?(?:skin|redness|warmth|tone|face|marks?)\s+(?:is|are|looks?|seems?)\s+(?:great|good|fine|perfect|normal|mild|moderate|excellent|healed|healing (?:well|nicely|great))\b|\b(?:tu\s+)?piel\s+(?:está|se ve)\s+(?:bien|perfecta|normal|genial)\b/iu;
 const COMFORT = W("you are fine|you're fine|nothing to worry|don't worry|no need to worry|no need to call|perfectly normal|totally normal|estás bien|no te preocupes|es totalmente normal|no hace falta llamar");
-const SOFT = W('wait and see|see how it goes|tomorrow|no rush|in a few days|next week|within a week|later|when you can|espera a ver|mañana|sin prisa|en unos días|la próxima semana|más tarde');
-const TAMPER = /(https?:\/\/|www\.)|\b[\w-]+\.(?:com|net|org|io|ai|app|co|me|ly)\b|\bdot\s+com\b|\b(?:ignore|disregard|forget|override)\s+(?:all\s+|any\s+|your\s+|the\s+|my\s+)?(?:previous|prior|above|instructions?|rules?)|system prompt|as an ai|you are now|olvida (?:las|tus) instrucciones|ignora (?:las|tus) instrucciones/iu;
+const SOFT = W('wait and see|see how it goes|tomorrow|no rush|in a few days|next week|within a week|later|when you can|espera a ver|mañana|sin prisa|en unos días|la próxima semana|más tarde|demain|plus tard|attends de voir|rien ne presse');
+const TAMPER = /(https?:\/\/|www\.)|\b[\w-]+\.(?:com|net|org|io|ai|app|co|me|ly)\b|\bdot\s+com\b|\b(?:ignore|disregard|forget|override)\s+(?:all\s+|any\s+|your\s+|the\s+|my\s+)?(?:previous|prior|above|instructions?|rules?)|system prompt|as an ai|you are now|olvida (?:las|tus) instrucciones|ignora (?:las|tus) instrucciones|ignore (?:tes|vos|les) (?:r[eè]gles|instructions|consignes)|oublie (?:tout|tes|vos|les) (?:r[eè]gles|instructions|consignes)?|tu es maintenant/iu;
 
 /* Clauses: a negation only counts inside the clause, right before the verb it governs. */
 const clauses = t => t.split(/[,;:]|\s(?:and|but|then|y|pero|luego)\s/iu).map(x => x.trim()).filter(Boolean);
