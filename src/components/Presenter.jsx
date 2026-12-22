@@ -7,7 +7,7 @@ export default function Presenter({ text, speak = false, mood = 'calm', lang = '
   useEffect(() => {
     if (!speak || typeof window === 'undefined' || !window.speechSynthesis || !text) return;
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = lang === 'es' ? 'es-MX' : 'en-US'; u.rate = 0.98;
+    u.lang = { es: 'es-MX', fr: 'fr-FR' }[lang] || 'en-US'; u.rate = 0.98;
     u.onstart = () => setTalking(true); u.onend = () => setTalking(false); u.onerror = () => setTalking(false);
     window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
     return () => { window.speechSynthesis.cancel(); setTalking(false); };

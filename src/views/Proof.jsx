@@ -5,6 +5,7 @@ import { simpleRoute, checkinScores } from '../measure.js';
 import { buildCtx } from '../engine.js';
 import { HELDOUT, HELDOUT_DAY, RESULT_V1 } from '../../eval/room-heldout.js';
 import { HELDOUT2, RESULT_V2 } from '../../eval/room-heldout2.js';
+import { RESULT_FR } from '../../eval/room-heldout-fr.js';
 
 /* Both held-out sets, recomputed in the browser for both routers. */
 export function heldoutNow(viewOf, INIT) {
@@ -33,15 +34,16 @@ export default function Proof({ c, S, go, viewOf, INIT }) {
       </section>
       <section className="card">
         <h2>Measured on questions it never saw</h2>
-        <p className="sub">80 real-sounding questions in English and Spanish, written after the Room was built. Same questions, two ways to answer them.</p>
+        <p className="sub">100 real-sounding questions in English, Spanish and French, each written after the part it tests was built. Same questions, two ways to answer them.</p>
         <table className="cmp"><thead><tr><th></th><th>A simple keyword match</th><th>REBOUND</th></tr></thead><tbody>
           <tr><td>First try, set 1</td><td>{RESULT_V1.simple.correct}/{RESULT_V1.simple.n}</td><td><b>{RESULT_V1.rebound.correct}/{RESULT_V1.rebound.n}</b></td></tr>
           <tr><td>First try, set 2</td><td>{RESULT_V2.simple.correct}/{RESULT_V2.simple.n}</td><td><b>{RESULT_V2.rebound.correct}/{RESULT_V2.rebound.n}</b></td></tr>
+          <tr><td>First try, 20 questions in French</td><td>{RESULT_FR.simple}/{RESULT_FR.n}</td><td><b>{RESULT_FR.correct}/{RESULT_FR.n}</b></td></tr>
           <tr><td>Warning signs missed (both sets, first try)</td><td>{RESULT_V1.simple.missedCall + RESULT_V2.simple.missedCall}</td><td><b>{RESULT_V1.rebound.missedCall + RESULT_V2.rebound.missedCall}</b></td></tr>
           <tr><td>Said "go" when the plan said no</td><td>{RESULT_V1.simple.unsafeGo + RESULT_V2.simple.unsafeGo}</td><td><b>{RESULT_V1.rebound.unsafeGo + RESULT_V2.rebound.unsafeGo}</b></td></tr>
           {ho && <tr><td>Today, after fixing what set 1 and 2 found</td><td>{ho.simple.ok}/{ho.simple.n}</td><td><b>{ho.rebound.ok}/{ho.rebound.n}</b></td></tr>}
         </tbody></table>
-        <p className="note">"First try" is the only honest score: after a set shows a mistake and we fix it, that set no longer measures anything. The keyword match misses every Spanish question. Our one missed warning sign on the first try was "I feel feverish". Lists in eval/room-heldout.js and eval/room-heldout2.js.</p>
+        <p className="note">"First try" is the only honest score: after a set shows a mistake and we fix it, that set no longer measures anything. The keyword match knows no Spanish or French words; its few French hits are questions that land on "ask" by chance. Our one missed warning sign on the first try was "I feel feverish". Lists in eval/room-heldout.js and eval/room-heldout2.js.</p>
       </section>
       <section className="card">
         <h2>Does the AI earn its place?</h2>

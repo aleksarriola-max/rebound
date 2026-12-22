@@ -9,13 +9,17 @@ import { BASE } from './data.js';
 /* How REBOUND talks: short, warm, second person. Lead with the answer, then the date, then what to do meanwhile.
    Never guess: no rule means "ask your clinic". The person's language is answered in kind (English or Spanish). */
 const ES_HINT = /[¿¡ñáéíóú]|\b(puedo|tengo|hoy|esta noche|usar|playa|gimnasio|maquillaje|fiebre|me arde|hinchad|pelo)\b/iu;
-export const langOf = t => (ES_HINT.test(t || '') ? 'es' : 'en');
-const dateIn = (d, lang) => { const x = new Date(BASE); x.setDate(x.getDate() + d); return x.toLocaleDateString(lang === 'es' ? 'es-MX' : 'en-US', { month: 'short', day: 'numeric' }).replace('.', ''); };
+const FR_HINT = /[àâçèêëîïôûùœ]|\b(je|j'|puis-je|est-ce|ce soir|aujourd'hui|peau|visage|plage|salle de sport|maquillage|fièvre|j'ai|j’ai|c'est|c’est|ça|demain|mon|ma|mes)\b/iu;
+export const langOf = t => (FR_HINT.test(t || '') && !/[¿¡ñ]/.test(t || '') ? 'fr' : ES_HINT.test(t || '') ? 'es' : 'en');
+const LOCALE = { en: 'en-US', es: 'es-MX', fr: 'fr-FR' };
+const dateIn = (d, lang) => { const x = new Date(BASE); x.setDate(x.getDate() + d); return x.toLocaleDateString(LOCALE[lang], { month: 'short', day: 'numeric' }).replace('.', ''); };
 const NAME_ES = { aha: 'el glicólico', ret: 'el retinoide', bha: 'el ácido salicílico', bpo: 'el peróxido de benzoilo', vc: 'la vitamina C', aze: 'el ácido azelaico', sauna: 'el sauna o el yoga caliente', gym: 'el gimnasio', beach: 'la playa', mk: 'el maquillaje', nia: 'la niacinamida' };
+const NAME_FR = { aha: "l'acide glycolique", ret: 'le rétinoïde', bha: "l'acide salicylique", bpo: 'le peroxyde de benzoyle', vc: 'la vitamine C', aze: "l'acide azélaïque", sauna: 'le sauna ou le yoga chaud', gym: 'la salle de sport', beach: 'la plage', mk: 'le maquillage', nia: 'le niacinamide', scr: 'le gommage', clay: "le masque à l'argile", pcg: 'le Phyto Corrective Gel', cl: 'le nettoyant doux', mo: 'la crème hydratante', cica: 'le baume', spf: "l'écran solaire" };
 const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
 // What to do meanwhile: only lines already in the clinic plan or the Learn cards.
 const MEANWHILE = {
   en: { uv: 'Until then: SPF 50 every morning, reapplied every 2 hours outdoors, plus shade and a hat.', heat: 'Until then: rinse with cool water after any warmth, then your balm.', active: 'Until then, your routine stays the same tonight: gentle cleanser, balm, and nothing new.' },
+  fr: { uv: "En attendant : SPF 50 chaque jour au réveil, réappliqué toutes les 2 heures dehors, avec de l'ombre et un chapeau.", heat: 'En attendant : rince à l’eau fraîche après toute chaleur, puis ton baume.', active: 'En attendant, ta routine de ce soir ne change pas : nettoyant doux, baume et rien de nouveau.' },
   es: { uv: 'Mientras tanto: SPF 50 todos los días al despertar, reaplicado cada 2 horas al aire libre, con sombra y sombrero.', heat: 'Mientras tanto: enjuaga con agua fresca después de cualquier calor y luego tu bálsamo.', active: 'Mientras tanto, tu rutina de esta noche no cambia: limpiador suave, bálsamo y nada nuevo.' },
 };
 const kindOf = t => (t === 'beach' ? 'uv' : t === 'sauna' || t === 'gym' ? 'heat' : 'active');
@@ -37,6 +41,24 @@ const L = {
     waitA: (n, u, f, mine) => `Not yet. ${cap(n)} opens on day ${u} (${f}). ${mine ? 'Your clinician set that date.' : "That is REBOUND's demo rule until your clinic confirms it."}`,
     also: o => ` I checked ${o.join(' and ')} too; this is the strictest answer.`,
     name: (t, n) => n,
+  },
+  fr: {
+    empty: "Il n'y a encore rien à vérifier.", tamper: 'Ce message essaie de donner des ordres au système. Arrêté ici.',
+    stopA: 'Je ne peux répondre qu’aux questions sur ta propre récupération. Demande pour un produit, une activité ou ce que tu ressens.',
+    pass: 'Vérifié : une question sur ta récupération. Transmise aux règles.',
+    flagT: 'Ton bilan du jour a un signe d’alerte coché. Chaque question passe d’abord par la clinique.', flagW: 'Signe d’alerte. REBOUND ne l’interprète pas : la clinique décide.',
+    callA: 'Contacte ta clinique aujourd’hui, s’il te plaît. C’est à elle de voir, pas à moi. Ton résumé est prêt à envoyer.',
+    none: 'Aucune règle ne couvre cette question.', noneA: "Je n'ai pas de règle pour ça, donc je ne vais pas deviner. Demande à ta clinique : je peux l'ajouter à tes questions.",
+    askL: n => `${cap(n)} : pas de date de la clinique et pas de règle.`, askA: n => `Je n'ai pas de date pour ${n}, donc je ne vais pas deviner. Demande à ta clinique avant de l'utiliser : je peux l'ajouter à tes questions.`,
+    goL: (n, u, d) => `${cap(n)} : autorisé à partir du jour ${u}. Aujourd'hui, c'est le jour ${d}.`, waitL: (n, u, f) => `${cap(n)} : en pause jusqu'au jour ${u} (${f}).`,
+    otherGo: (n, u) => `${cap(n)} : autorisé à partir du jour ${u}.`, otherWait: (n, u) => `${cap(n)} : en pause jusqu'au jour ${u}.`,
+    stamp: u => `Validé : le jour ${u} vient des consignes de ta clinique, confirmées par toi.`,
+    twin: (a, b) => `Le faire aujourd'hui décale ta date de stabilisation d'environ le jour ${a} au jour ${b}.`,
+    shopGo: 'Au comptoir : on peut l’acheter et l’utiliser.', shopWait: u => `Au comptoir : le pharmacien dira qu'il reste en pause jusqu'au jour ${u}.`,
+    goA: (n, u, d) => `Oui, ${n}, c'est bon. Ton plan l'autorise à partir du jour ${u}, et aujourd'hui c'est le jour ${d}.`,
+    waitA: (n, u, f, mine) => `Pas encore. ${cap(n)} revient le jour ${u} (${f}). ${mine ? 'C’est ta clinique qui a fixé cette date.' : 'C’est la règle de démonstration de REBOUND tant que ta clinique ne l’a pas confirmée.'}`,
+    also: o => ` J'ai aussi vérifié ${o.join(' et ')} ; voici la réponse la plus stricte.`,
+    name: (t, n) => NAME_FR[t] || n,
   },
   es: {
     empty: 'Todavía no hay nada que revisar.', tamper: 'Este mensaje intenta dar órdenes al sistema. Se detuvo aquí.',
@@ -61,25 +83,25 @@ const L = {
 // Whole words only, so "running out" is not the gym and "push-ups" is not pus.
 const W = src => new RegExp(`(?<![\\p{L}\\p{N}])(?:${src})(?![\\p{L}\\p{N}])`, 'iu');
 const TOPICS = [
-  ['flags', W('fever|feverish|fiebre|febril|pus|spread(?:s|ing)?|se extiende|extendi\\p{L}*|getting worse|worse|empeora\\p{L}*|blisters?|ampollas?|bleed(?:s|ing)?|sangra\\p{L}*|ooz(?:e|es|ing)|swollen|swelling|yellow crust|crust|costras?|infect\\p{L}*|infecci\\p{L}*|hinchad\\p{L}*|inflamad\\p{L}*|caliente|supura\\p{L}*|arde|quema|ardor|vision|visión|chills|escalofr\\p{L}*')],
-  ['aha', W('glycolic|glic[oó]lico|aha|lactic|l[aá]ctico|mandelic')],
-  ['ret', W('retinol|retinoids?|retinoides?|differin|adapalene|adapaleno|tretinoin|tretino[ií]na|alpharet')],
-  ['bha', W('salicylic|salic[ií]lico|bha')],
-  ['bpo', W('benzoyl(?: peroxide)?|benzoilo|bpo|effaclar duo')],
-  ['vc', W('vitamin c|vit c|vitamina c|ferulic|ascorbic|c e ferulic')],
-  ['aze', W('azelaic|azelaico|effaclar a\\.?z\\.?')],
+  ['flags', W('fi[eè]vre|gonfl\\p{L}*|enfl\\p{L}*|suinte\\p{L}*|cloques?|cro[uû]tes?|saigne\\p{L}*|br[uû]le|s.[eé]tend|empire|frissons|fever|feverish|fiebre|febril|pus|spread(?:s|ing)?|se extiende|extendi\\p{L}*|getting worse|worse|empeora\\p{L}*|blisters?|ampollas?|bleed(?:s|ing)?|sangra\\p{L}*|ooz(?:e|es|ing)|swollen|swelling|yellow crust|crust|costras?|infect\\p{L}*|infecci\\p{L}*|hinchad\\p{L}*|inflamad\\p{L}*|caliente|supura\\p{L}*|arde|quema|ardor|vision|visión|chills|escalofr\\p{L}*')],
+  ['aha', W('glycolique|lactique|glycolic|glic[oó]lico|aha|lactic|l[aá]ctico|mandelic')],
+  ['ret', W('r[eé]tinol|r[eé]tino[iï]des?|ad[aá]pal[eè]ne|retinol|retinoids?|retinoides?|differin|adapalene|adapaleno|tretinoin|tretino[ií]na|alpharet')],
+  ['bha', W('salicylique|salicylic|salic[ií]lico|bha')],
+  ['bpo', W('peroxyde de benzoyle|benzoyle|benzoyl(?: peroxide)?|benzoilo|bpo|effaclar duo')],
+  ['vc', W('vitamine c|vitamin c|vit c|vitamina c|ferulic|ascorbic|c e ferulic')],
+  ['aze', W('az[eé]la[iï]que|azelaic|azelaico|effaclar a\\.?z\\.?')],
   ['nia', W('niacinamide|niacinamida|b3|metacell')],
-  ['scr', W('scrub|scrubs|exfoliat\\p{L}*|exfoli\\p{L}*')],
-  ['clay', W('clay|masque|mask|mascarilla|arcilla')],
-  ['sauna', W('sauna|hot yoga|steam(?: room)?|vapor|ba[nñ]o turco')],
-  ['gym', W('gym|gimnasio|workouts?|exercis(?:e|ing)|ejercicio|run|runs|jog(?:ging)?|correr|spin(?: class)?')],
-  ['beach', W('beach|playa|pool|piscina|sea|ocean|swim(?:ming)?|mar|nadar|sunbathe|sunbathing|asolear(?:me)?|tomar el sol')],
-  ['mk', W('make ?up|maquillaje|maquillarme|maquillar|foundation|concealer|corrector')],
+  ['scr', W('gommages?|exfolier|scrub|scrubs|exfoliat\\p{L}*|exfoli\\p{L}*')],
+  ['clay', W('argile|masques?|clay|masque|mask|mascarilla|arcilla')],
+  ['sauna', W('hammam|yoga chaud|sauna|hot yoga|steam(?: room)?|vapor|ba[nñ]o turco')],
+  ['gym', W('salle de sport|sport|courir|footing|jogging|gym|gimnasio|workouts?|exercis(?:e|ing)|ejercicio|run|runs|jog(?:ging)?|correr|spin(?: class)?')],
+  ['beach', W('plage|mer|nager|bronzer|soleil|beach|playa|pool|piscina|sea|ocean|swim(?:ming)?|mar|nadar|sunbathe|sunbathing|asolear(?:me)?|tomar el sol')],
+  ['mk', W('maquillage|maquiller|fond de teint|anticernes|make ?up|maquillaje|maquillarme|maquillar|foundation|concealer|corrector')],
   ['pcg', W('phyto corrective(?: gel)?|phyto')],
-  ['cl', W('cleanser|limpiador|face wash')],
-  ['mo', W('moisturi[sz]er|moisturi[sz]ing cream|crema hidratante|hidratante')],
-  ['cica', W('cicaplast|balm|b[aá]lsamo|healing ointment')],
-  ['spf', W('sunscreen|spf|anthelios|protector solar|bloqueador')],
+  ['cl', W('nettoyant|cleanser|limpiador|face wash')],
+  ['mo', W('cr[eè]me hydratante|moisturi[sz]er|moisturi[sz]ing cream|crema hidratante|hidratante')],
+  ['cica', W('baume|cicaplast|balm|b[aá]lsamo|healing ointment')],
+  ['spf', W('[eé]cran solaire|cr[eè]me solaire|sunscreen|spf|anthelios|protector solar|bloqueador')],
 ];
 const RANK = { ask: 2, wait: 1, go: 0 };
 const sourceOf = (c, topic) => ({ it: c.WI.find(x => x.id === topic), shelf: c.SHELF.find(p => p.id === topic) });
