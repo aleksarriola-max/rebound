@@ -1,13 +1,13 @@
 import React from 'react';
 import PhaseRing from '../components/PhaseRing.jsx';
 import Icon from '../components/Icon.jsx';
-import HeroArt from '../components/HeroArt.jsx';
+import HealSequence from '../components/HealSequence.jsx';
 
 export default function Start({ loadPersona, startOnboard, openPharm }) {
   const Entry = ({ i, t, s, onClick }) => <button className="entry" onClick={onClick}><i>{i}</i><div><b>{t}</b><span>{s}</span></div></button>;
   return (
     <>
-      <div className="land"><HeroArt /><span className="wm">REBOUND</span><h1>The first system that learns how your skin heals.</h1><p>Your clinic does the procedure. REBOUND gives you the recovery.</p><p style={{ fontSize: 12, marginTop: 10 }}>Prototype with seeded demo data. Education and support only, never a medical assessment.</p></div>
+      <div className="land"><HealSequence /><span className="wm">REBOUND</span><h1>The first system that learns how your skin heals.</h1><p>Your clinic does the procedure. REBOUND gives you the recovery.</p><p style={{ fontSize: 12, marginTop: 10 }}>Prototype with seeded demo data. Education and support only, never a medical assessment.</p></div>
       <section className="card"><p className="eyebrow">Four phases, one path</p><PhaseRing mode="loop" /></section>
       <section className="card"><p className="eyebrow">Start with a passport</p>
         <div className="menu">

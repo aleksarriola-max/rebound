@@ -2,6 +2,7 @@ import React from 'react';
 import Chart from '../components/Chart.jsx';
 import PhaseRing from '../components/PhaseRing.jsx';
 import Empty from '../components/Empty.jsx';
+import TwinTile, { tintOf } from '../components/TwinTile.jsx';
 import { r1, clamp } from '../engine.js';
 
 export default function Today({ c, S, up, go, copy }) {
@@ -39,7 +40,7 @@ export default function Today({ c, S, up, go, copy }) {
           <div className="prog">{slots.map(([sl, a, b]) => <span key={sl}><b>{sl}</b><i><em style={{ width: (b ? (a / b) * 100 : 0) + '%' }} /></i>{a}/{b}</span>)}</div>
         </section>)}
       <section className="card">
-        <PhaseRing day={day} size={96} />
+        <div className="twinhead"><PhaseRing day={day} size={96} /><TwinTile value={tintOf(A(m, day))} day={day} /></div>
         <p className="eyebrow">My Healing Twin · day {day} of recovery</p>
         <p className="gap" dangerouslySetInnerHTML={{ __html: gapText(m, day) }} />
         <div className="tabs2" role="group" aria-label="Metric">

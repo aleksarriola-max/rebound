@@ -442,3 +442,21 @@ nav.tabs button[aria-current=page] svg{transform:translateY(-1px) scale(1.08);tr
 .jr.shown{opacity:1;transform:none}.jr b{min-width:64px;font-size:12.5px}.jr span{font-size:13.5px}
 .jr.stop b{color:var(--warn)}.jr.ok b{color:var(--go)}.jr.wait b{color:var(--wait)}.jr.ask b{color:var(--ask)}
 @media (prefers-reduced-motion:reduce){.jr{transition:none}.stn{transition:none}}
+
+/* Healing sequence hero */
+.land{padding-top:0}
+.heal{position:relative;margin:0 -20px 18px;aspect-ratio:16/9;background:#05090F;overflow:hidden;cursor:ew-resize;touch-action:pan-y;outline:none}
+.heal:focus-visible{box-shadow:inset 0 0 0 2px var(--me)}
+.heal img,.heal canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .4s}
+.heal-ui{position:absolute;left:14px;right:14px;bottom:12px;display:flex;align-items:center;gap:10px;font-size:11.5px;color:#D6E4EE}
+.heal-day{font:700 15px var(--disp);color:#fff;min-width:52px}
+.heal-ui i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}.heal-ui em{display:block;height:100%;background:#5FD0DC}
+.heal-hint{opacity:.8}
+.heal:after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(transparent,rgba(5,9,15,.75));pointer-events:none}
+.heal-ui{z-index:1}
+
+.twinhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.twintile{width:128px;height:128px;flex:none;position:relative;cursor:grab;touch-action:pan-y}
+.twintile img,.twintile canvas{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:contain}
+.pico{position:relative;overflow:hidden}
+.pico img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:2px;z-index:1;background:inherit}

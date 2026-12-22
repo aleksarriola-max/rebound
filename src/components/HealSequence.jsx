@@ -1,0 +1,44 @@
+import React, { useEffect, useRef, useState } from 'react';
+
+/* Cinematic healing sequence rendered in Blender (blender/skin.py): 48 frames from day 0 to day 28.
+   Plays once, then the person drags to scrub through recovery. Reduced motion: shows the healed frame. */
+export const FRAMES = 48;
+export const frameUrl = i => `/3d/heal/f${String(i + 1).padStart(4, '0')}.webp`;
+export const dayOfFrame = i => Math.round((i / (FRAMES - 1)) * 28);
+
+export default function HealSequence() {
+  const cv = useRef(null), imgs = useRef([]), cur = useRef(0);
+  const [i, setI] = useState(0), [ready, setReady] = useState(false);
+  const draw = k => {
+    const c = cv.current, im = imgs.current[k];
+    if (!c || !im || !im.complete || !im.naturalWidth) return false;
+    const x = c.getContext('2d'); c.width = im.naturalWidth; c.height = im.naturalHeight; x.drawImage(im, 0, 0); return true;
+  };
+  const show = k => { const n = Math.max(0, Math.min(FRAMES - 1, Math.round(k))); cur.current = n; if (draw(n)) setI(n); };
+  useEffect(() => {
+    let alive = true, loaded = 0, raf = 0;
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    imgs.current = Array.from({ length: FRAMES }, (_, k) => { const im = new Image(); im.decoding = 'async'; im.onload = () => { loaded++; if (loaded === FRAMES && alive) start(); }; im.src = frameUrl(k); return im; });
+    function start() {
+      setReady(true);
+      if (reduced) { show(FRAMES - 1); return; }
+      const t0 = performance.now(), dur = 3600;
+      const step = now => { const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3); show(e * (FRAMES - 1)); if (p < 1 && alive) raf = requestAnimationFrame(step); };
+      raf = requestAnimationFrame(step);
+    }
+    return () => { alive = false; cancelAnimationFrame(raf); };
+  }, []);
+  const drag = useRef(null);
+  const onDown = e => { drag.current = { x: e.clientX, i: cur.current, w: e.currentTarget.clientWidth }; e.currentTarget.setPointerCapture(e.pointerId); };
+  const onMove = e => { if (drag.current) show(drag.current.i + ((e.clientX - drag.current.x) / drag.current.w) * (FRAMES - 1) * 1.4); };
+  const onKey = e => { if (e.key === 'ArrowRight') show(cur.current + 2); if (e.key === 'ArrowLeft') show(cur.current - 2); };
+  const d = dayOfFrame(i);
+  return (
+    <div className="heal" role="img" aria-label={`Skin cross-section healing, day ${d} of 28. Drag or use arrow keys to move through recovery.`} tabIndex={0}
+      onPointerDown={onDown} onPointerMove={onMove} onPointerUp={() => { drag.current = null; }} onKeyDown={onKey}>
+      <img src={frameUrl(0)} alt="" aria-hidden="true" style={{ opacity: ready ? 0 : 1 }} />
+      <canvas ref={cv} aria-hidden="true" />
+      <div className="heal-ui"><span className="heal-day">Day {d}</span><i><em style={{ width: (i / (FRAMES - 1)) * 100 + '%' }} /></i><span className="heal-hint">{ready ? 'Drag to move through recovery' : 'Loading…'}</span></div>
+    </div>
+  );
+}

@@ -28,7 +28,7 @@ export default function Shelf({ c, S }) {
         const items = SHELF.filter(p => statusOf(p, day).k === k); if (!items.length) return null;
         return (<section className="card" key={k}><h2>{t} · {items.length}</h2><div className="list">{items.map(p => {
           const s = statusOf(p, day);
-          return (<div className={'row prod st-' + s.k} key={p.id}><span className="pico" aria-hidden="true"><Icon n={KIND[p.id] || 'serum'} size={20} /></span><div className="t"><b>{p.name}</b><span>{p.brand}{p.ldb ? " · L'Oréal Dermatological Beauty" : ''} · {p.cls}</span>
+          return (<div className={'row prod st-' + s.k} key={p.id}><span className="pico" aria-hidden="true"><img src={`/3d/kind-${KIND[p.id] || 'serum'}.webp`} alt="" loading="lazy" onError={e => { e.currentTarget.style.display = 'none'; }} /><Icon n={KIND[p.id] || 'serum'} size={20} /></span><div className="t"><b>{p.name}</b><span>{p.brand}{p.ldb ? " · L'Oréal Dermatological Beauty" : ''} · {p.cls}</span>
             <span style={{ display: 'block', color: 'var(--ink)', marginTop: 2 }}>{p.why}</span>
             {(r => r && <span className="src"><i className={'st ' + r.status} />{STATUS_LABEL[r.status]} · {r.source} · {r.date}</span>)(RULES.find(r => r.id === p.id))}</div><span className={'pill ' + s.k}>{s.t}</span></div>);
         })}</div></section>);
