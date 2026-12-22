@@ -43,7 +43,7 @@ describe('room router', () => {
   it('every answer passes the guards', () => {
     const c = ctx('maya');
     for (const q of ['glycolic?', 'retinol?', 'gym?', 'sauna?', 'makeup?', 'beach?', 'vitamin c?', 'azelaic?', 'bha?', 'benzoyl?', 'fever', 'hair dye?'])
-      expect([q, checkText(routeQuestion(q, c, 14).answer, ctxFor(c, 14, true)).findings]).toEqual([q, []]);
+      { const a = routeQuestion(q, c, 14).answer; expect([q, a.includes('held back'), checkText(a, ctxFor(c, 14, true)).findings]).toEqual([q, false, []]); }
   });
   it('whole words only: "running out of cream" and "spinach" are not the gym', () => {
     expect(routeQuestion('I am running out of cream', ctx('maya'), 14).topic).not.toBe('gym');
@@ -91,6 +91,6 @@ describe('room router', () => {
   it('Spanish answers pass the guards too', () => {
     const c = ctx('maya');
     for (const q of ['¿puedo usar glicólico?', '¿puedo ir al gimnasio?', '¿maquillaje hoy?', '¿puedo ir a la playa?', '¿sauna?', 'tengo fiebre', '¿me puedo teñir el pelo?'])
-      expect([q, checkText(routeQuestion(q, c, 14).answer, ctxFor(c, 14, true)).findings]).toEqual([q, []]);
+      { const a = routeQuestion(q, c, 14).answer; expect([q, a.includes('held back'), checkText(a, ctxFor(c, 14, true)).findings]).toEqual([q, false, []]); }
   });
 });

@@ -16,7 +16,7 @@ const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
 // What to do meanwhile: only lines already in the clinic plan or the Learn cards.
 const MEANWHILE = {
   en: { uv: 'Until then: SPF 50 every morning, reapplied every 2 hours outdoors, plus shade and a hat.', heat: 'Until then: rinse with cool water after any warmth, then your balm.', active: 'Until then, your routine stays the same tonight: gentle cleanser, balm, and nothing new.' },
-  es: { uv: 'Mientras tanto: SPF 50 cada mañana, reaplicado cada 2 horas al aire libre, con sombra y sombrero.', heat: 'Mientras tanto: enjuaga con agua fresca después de cualquier calor y luego tu bálsamo.', active: 'Mientras tanto, tu rutina de esta noche no cambia: limpiador suave, bálsamo y nada nuevo.' },
+  es: { uv: 'Mientras tanto: SPF 50 todos los días al empezar el día, reaplicado cada 2 horas al aire libre, con sombra y sombrero.', heat: 'Mientras tanto: enjuaga con agua fresca después de cualquier calor y luego tu bálsamo.', active: 'Mientras tanto, tu rutina de esta noche no cambia: limpiador suave, bálsamo y nada nuevo.' },
 };
 const kindOf = t => (t === 'beach' ? 'uv' : t === 'sauna' || t === 'gym' ? 'heat' : 'active');
 const L = {
