@@ -2,6 +2,7 @@ import QRCode from 'qrcode';
 import { makeCode, shareUrl } from '../passcode.js';
 import React from 'react';
 import Icon from '../components/Icon.jsx';
+import { questionsFor } from '../teach.js';
 import { PATIENTS, LEARN } from '../data.js';
 
 const Back = ({ go }) => <button className="back" onClick={() => go('more')}>‹ More</button>;
@@ -13,6 +14,7 @@ export function More({ c, S, up, go, openPharm, loadPersona, restart, resetDemo 
     <>
       <section className="card"><p className="eyebrow">More</p><h2>{P.name} · {P.proc}</h2><p className="sub">Fitzpatrick {P.fitz || 'not shared'} · {P.goal}</p></section>
       <div className="menu">
+        <Item t="Did I understand?" s="Four questions from my clinic dates, by voice or tap" tab="understood" i={<Icon n="check" />} />
         <Item t="Timeline" s="14, 30 and 90 days against my event date" tab="timeline" i={<Icon n="timeline" />} />
         <Item t="Passport" s="Share a summary with my clinic or pharmacist" tab="passport" i={<Icon n="passport" />} />
         <Item t="Learn" s="Short education cards by phase" tab="learn" i={<Icon n="learn" />} />
@@ -102,8 +104,10 @@ export function Clinic({ c, S, up, go }) {
   /* The demo person appears live, built from what they actually did in this session. */
   const { P, dir, A, fmt } = c, d0 = S.day, rv = dir('red', d0) === 'reversing', q = S.questions || [];
   const checked = !!S.adj || !!(S.over[c.key()] && S.over[c.key()].red && S.over[c.key()].red[d0] !== undefined);
-  const lvl = S.flags.length || rv ? 3 : !checked ? 2 : q.length ? 1 : 0;
-  const why = [S.flags.length && 'Self-screen: ' + S.flags[0].toLowerCase(), rv && `Trend changed direction on day ${d0}`, !checked && 'No check-in yet today', q.length && `${q.length} question${q.length > 1 ? 's' : ''} for the clinic`].filter(Boolean).join(' · ') || 'Within the usual band';
+  const TQ = questionsFor(c), T = S.teach || {}, answered = TQ.filter(x => T[x.id]), understood = TQ.filter(x => T[x.id] && T[x.id].ok).length;
+  const missed = TQ.filter(x => T[x.id] && !T[x.id].ok && T[x.id].tries >= 2);
+  const lvl = S.flags.length || rv ? 3 : !checked || missed.length ? 2 : q.length ? 1 : 0;
+  const why = [S.flags.length && 'Self-screen: ' + S.flags[0].toLowerCase(), rv && `Trend changed direction on day ${d0}`, missed.length && `Needs a call: missed ${missed.length} instruction${missed.length > 1 ? 's' : ''} twice`, answered.length && `Understood ${understood}/${TQ.length}`, !checked && 'No check-in yet today', q.length && `${q.length} question${q.length > 1 ? 's' : ''} for the clinic`].filter(Boolean).join(' · ') || 'Within the usual band';
   const live = { n: P.name.slice(0, 1).toUpperCase() + '.', live: true, proc: P.proc, day: d0, fz: P.fitz || '–', lvl, why,
     sum: `Day ${d0} (${fmt(d0)}). ${c.M.red.label} ${A('red', d0).toFixed(1)}, ${dir('red', d0)} vs yesterday. ${S.flags.length ? 'Ticked: ' + S.flags.join('; ') + '. ' : 'No red-flag items. '}${q.length ? 'Questions: ' + q.join('; ') + '.' : 'No questions.'}` };
   const sorted = [live, ...PATIENTS].sort((a, b) => b.lvl - a.lvl), call = sorted.filter(p => p.lvl >= 2).length;

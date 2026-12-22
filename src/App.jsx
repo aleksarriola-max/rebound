@@ -9,14 +9,15 @@ import Pharm from './views/Pharm.jsx';
 import Start from './views/Start.jsx';
 import Onboard from './views/Onboard.jsx';
 import { More, Timeline, Passport, Clinic, Learn } from './views/Tools.jsx';
+import Understood from './views/Understood.jsx';
 
 const STORE = 'rebound.demo.v2';
-const TABS = ['today', 'whatif', 'shelf', 'checkin', 'more', 'timeline', 'passport', 'clinic', 'learn'];
+const TABS = ['today', 'whatif', 'shelf', 'checkin', 'more', 'timeline', 'passport', 'clinic', 'learn', 'understood'];
 const SCREENS = ['start', 'onboard', 'app', 'pharm'];
 const INIT = {
   screen: 'start', tab: 'today', pid: 'maya', day: 14, metric: 'red', wi: 'ret', over: {}, ex: null, flags: [], questions: [], done: {},
   ob: { step: 0, proc: 'Microneedling', name: '', fitz: 'V', instr: '', parsed: null, sens: [], evd: 21, evl: 'Wedding', owned: null },
-  custom: null, doneBy: {}, flagsBy: {}, qBy: {}, adjBy: {}, tl: 30, learn: 'all', open: {}, priv: { checkins: true, shelf: true, photos: false, days: 7 }, counter: 'aha', contacted: {}, clinicOpen: null, started: false
+  custom: null, doneBy: {}, flagsBy: {}, qBy: {}, adjBy: {}, teachBy: {}, tl: 30, learn: 'all', open: {}, priv: { checkins: true, shelf: true, photos: false, days: 7 }, counter: 'aha', contacted: {}, clinicOpen: null, started: false
 };
 const NAV = [['today', 'Today', 'M3 17l5-6 4 3 4-7 5 5M3 21h18'], ['whatif', 'What if', 'M12 3v5M12 16v5M3 12h5M16 12h5'], ['shelf', 'Shelf', 'M4 3h6v18H4zM14 8h6v13h-6z'], ['checkin', 'Check-in', 'M9 3h6v11H9zM5 11a7 7 0 0014 0M12 18v3'], ['more', 'More', 'M5 12h.01M12 12h.01M19 12h.01']];
 
@@ -58,7 +59,7 @@ export function sanitize(s) {
   o.day = Number.isFinite(+o.day) && o.day !== null && o.day !== '' ? Math.min(14, Math.max(1, Math.round(+o.day))) : 14;
   if (!TABS.includes(o.tab)) o.tab = 'today';
   if (!SCREENS.includes(o.screen)) o.screen = 'start';
-  for (const k of ['doneBy', 'flagsBy', 'qBy', 'adjBy', 'over', 'open', 'contacted']) if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = {};
+  for (const k of ['doneBy', 'flagsBy', 'qBy', 'adjBy', 'teachBy', 'over', 'open', 'contacted']) if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = {};
   return o;
 }
 /* URL hash mirrors where you are, so Back works and every view has a link: #/maya/14/whatif */
@@ -74,13 +75,14 @@ const hashOf = s => s.screen === 'app' ? `#/${s.pid}/${s.day}/${s.tab}` : s.scre
 const keys = s => { const k = s.pid === 'custom' ? 'custom' : s.pid; return [k, k + '|' + s.day]; };
 export function viewOf(R) {
   const [pk, dk] = keys(R);
-  return { ...R, done: R.doneBy[dk] || {}, flags: R.flagsBy[dk] || [], questions: R.qBy[pk] || [], adj: R.adjBy[dk] || null, ex: R.adjBy[dk] || null };
+  return { ...R, done: R.doneBy[dk] || {}, flags: R.flagsBy[dk] || [], questions: R.qBy[pk] || [], adj: R.adjBy[dk] || null, ex: R.adjBy[dk] || null, teach: (R.teachBy || {})[pk] || {} };
 }
 export function applyPatch(s, patch) {
   const p = { ...patch }, [k, d] = keys({ ...s, ...('pid' in p ? { pid: p.pid } : {}), ...('day' in p ? { day: p.day } : {}) });
   if ('done' in p) { p.doneBy = { ...s.doneBy, [d]: p.done }; delete p.done; }
   if ('flags' in p) { p.flagsBy = { ...s.flagsBy, [d]: p.flags }; delete p.flags; }
   if ('questions' in p) { p.qBy = { ...s.qBy, [k]: p.questions }; delete p.questions; }
+  if ('teach' in p) { p.teachBy = { ...(s.teachBy || {}), [k]: p.teach }; delete p.teach; }
   if ('adj' in p) { p.adjBy = { ...s.adjBy, [d]: p.adj }; delete p.adj; }
   delete p.ex; /* what was heard is the day's adjustment record; it is never global */
   return { ...s, ...p };
@@ -145,9 +147,9 @@ export default function App() {
     (o.parsed || []).forEach(x => { over[x.id] = x.day; });
     const clinic = (o.parsed && o.parsed.length ? o.parsed.map(x => `No ${x.lab} until day ${x.day}.`) : PERS[base].clinic.slice(0, 1)).concat(PERS[base].clinic.slice(1));
     up({ custom: { base, over, fields: { id: 'custom', name: o.name.trim().slice(0, 30) || 'You', fitz: o.fitz, proc: o.proc, goal: 'your recovery', event: { day: 14 + o.evd, label: o.evl || 'Event' }, clinic } }, over: (({ custom, ...rest }) => rest)(S.over) });
-    loadPersona('custom'); toast('Your Twin is ready. Curves use seeded demo data.');
+    loadPersona('custom'); up({ tab: 'understood', teach: {} }); toast('Your Twin is ready. Four quick questions first.');
   };
-  const nav = ['timeline', 'passport', 'clinic', 'learn'].includes(S.tab) ? 'more' : S.tab;
+  const nav = ['timeline', 'passport', 'clinic', 'learn', 'understood'].includes(S.tab) ? 'more' : S.tab;
   const inApp = S.screen === 'app', day = S.day, { P, PHASES, fmt } = c;
   const props = { c, S, up, go, copy, toast };
   let body;
@@ -157,10 +159,11 @@ export default function App() {
   else body = ({
     today: <Today {...props} />, whatif: <WhatIf {...props} />, shelf: <Shelf {...props} />, checkin: <Checkin key={day + S.pid} {...props} />,
     more: <More {...props} openPharm={openPharm} loadPersona={loadPersona} restart={restart} resetDemo={resetDemo} />, timeline: <Timeline {...props} />,
-    passport: <Passport {...props} copyLink={copyLink} />, clinic: <Clinic {...props} />, learn: <Learn {...props} />
+    passport: <Passport {...props} copyLink={copyLink} />, clinic: <Clinic {...props} />, learn: <Learn {...props} />, understood: <Understood {...props} />
   })[S.tab];
-  const demo = (pid, patch) => setS(s => ({ ...s, started: true, pid, day: 14, ex: null, screen: 'app', tab: 'today', metric: 'red', wi: 'ret', counter: 'aha', ...patch }));
+  const demo = (pid, patch) => setS(s => applyPatch(s, { started: true, pid, day: 14, ex: null, screen: 'app', tab: 'today', metric: 'red', wi: 'ret', counter: 'aha', ...patch }));
   const STEPS = [
+    ['Day 0 · did they understand?', 'Four questions from her own clinic dates, by voice or tap. A miss gets a second explanation; two misses tell the clinic to call.', () => demo('maya', { tab: 'understood', teach: {} }), () => S.screen === 'app' && S.tab === 'understood'],
     ['Day 4 · the trend turns', 'Maya, Fitzpatrick V. The Twin sees her warmth reverse and offers a one-tap clinic summary. It never names a cause.', () => demo('maya', { day: 4 }), () => S.screen === 'app' && S.pid === 'maya' && S.day === 4 && S.tab === 'today'],
     ['Day 14 · what if I use glycolic?', 'Her clinician said day 21. The Twin draws both paths to her graduation photos.', () => demo('maya', { tab: 'whatif', wi: 'aha' }), () => S.screen === 'app' && S.pid === 'maya' && S.tab === 'whatif'],
     ['Day 14 · a different skin, a different path', 'Jordan, Fitzpatrick II, fractional laser. Settling ahead of expected; retinoid allowed.', () => demo('jordan'), () => S.screen === 'app' && S.pid === 'jordan'],
@@ -178,7 +181,7 @@ export default function App() {
         <div><b>2</b><span><strong>Rules</strong> decide anything safety-related</span></div>
         <div><b>3</b><span><strong>AI</strong> only explains what was decided</span></div>
       </div>
-      <p className="eyebrow">Demo in five moments</p>
+      <p className="eyebrow">Demo in six moments</p>
       <ol className="steps">{STEPS.map(([t, d, f, on], i) => <li key={i}><button onClick={f} aria-current={on() ? 'step' : undefined}><b>{t}</b><span>{d}</span></button></li>)}</ol>
       {S.screen === 'app' && (
         <div className="live-sum" aria-live="polite">
