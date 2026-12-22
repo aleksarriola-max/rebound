@@ -12,7 +12,7 @@ export async function createRoom(host, { reduced = false } = {}) {
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.setSize(w(), h());
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 0.92;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   host.appendChild(renderer.domElement);
   renderer.domElement.setAttribute('aria-hidden', 'true');
@@ -20,7 +20,7 @@ export async function createRoom(host, { reduced = false } = {}) {
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x1a2a3a, 0.8));
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x1a2a3a, 0.55));
   const sun = new THREE.DirectionalLight(0xfff4e6, 1.6); sun.position.set(6, 10, 6); scene.add(sun);
 
   const gltf = await new GLTFLoader().loadAsync('/3d/room.glb');
@@ -42,7 +42,7 @@ export async function createRoom(host, { reduced = false } = {}) {
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
   const home = { pos: new THREE.Vector3(11, 10.5, 11), look: new THREE.Vector3(0, 0.9, -0.4), zoom: 1 };
   const cur = { look: home.look.clone(), zoom: 1, yaw: 0 }, tgt = { look: home.look.clone(), zoom: 1, yaw: 0 };
-  const frame = () => { const a = w() / Math.max(1, h()), s = 6.6; cam.left = -s * a; cam.right = s * a; cam.top = s; cam.bottom = -s; cam.updateProjectionMatrix(); };
+  const frame = () => { const a = w() / Math.max(1, h()), hw = Math.max(6.1, 4.6 * a), hh = hw / a; cam.left = -hw; cam.right = hw; cam.top = hh; cam.bottom = -hh; cam.updateProjectionMatrix(); };
   frame();
 
   // Gentle drag to turn the room a little
