@@ -10,6 +10,50 @@ export const BRIEF = {
   fit: 'REBOUND covers the 30 days after an aesthetic procedure, the stage where those products are used and nobody guides the person day by day.',
 };
 
+/* Brandstorm scores every project on five equal criteria. Each point is marked:
+   built (runs in this prototype), fact (sourced), estimate (our assumption) or designed (planned). */
+export const CRITERIA = [
+  { k: 'Innovative', points: [
+    { s: 'built', t: 'A Healing Twin: your daily check-ins drawn against the usual path for skin like yours, so you see direction, not a score.' },
+    { s: 'built', t: 'Rules decide, the AI only words the answer, and a live exam lets anyone try to make it say something unsafe.' },
+    { s: 'built', t: 'Ask the Room: a question travels the Guard, the Rules, the Clinic and the Twin in 3D, in English or Spanish.' } ] },
+  { k: 'Sustainable', points: [
+    { s: 'built', t: 'Check before you buy: a product that is still paused is stopped at the shelf and the pharmacy counter, so it is bought when it can be used.' },
+    { s: 'built', t: 'No paper sheet and no photo upload: the plan lives on the phone and photos never leave it.' },
+    { s: 'designed', t: 'Refill-first suggestions where the brand offers refills, once a product is back in the routine.' } ] },
+  { k: 'Inclusive', points: [
+    { s: 'built', t: 'Fitzpatrick I to VI language: warmth and tone for deeper skin, not only redness. Three demo people: 24, 34 and 61; a woman, a non-binary person and a man.' },
+    { s: 'built', t: 'English and Spanish by voice or text, captions always on, keyboard and screen-reader labels.' },
+    { s: 'designed', t: 'Results reported separately by skin type, age band and gender in the pilot, before any release.' } ] },
+  { k: 'Feasible', points: [
+    { s: 'built', t: 'A working web app today, no install, with the clinic view, the pharmacy counter and a shareable passport.' },
+    { s: 'fact', t: 'The clinics already exist in the division: SkinCeuticals and Skinbetter Science are sold through medical aesthetic practices.' },
+    { s: 'estimate', t: 'Free for the person; the clinic pays a small fee per recovery, or the brand bundles it with its professional partnership.' } ] },
+  { k: 'Scalable', points: [
+    { s: 'fact', t: 'About 20.5 million non-surgical aesthetic procedures were performed in 2024 (ISAPS), chemical peels among the five most common.' },
+    { s: 'fact', t: "L'Oréal Dermatological Beauty reaches about 320,000 healthcare professionals a year." },
+    { s: 'built', t: 'A new procedure is a new template of clinician dates, not new code: three procedures run in the demo.' } ] },
+];
+
+export const KPIS = [
+  { k: 'Check-ins completed in the first 14 days', target: 'Pilot target: 70% or more' },
+  { k: 'Questions answered without a phone call', target: 'Pilot target: 6 in 10' },
+  { k: 'Paused products stopped before purchase', target: 'Pilot target: counted per patient, reported weekly' },
+  { k: 'Clinic summary sent within 24 hours of a trend change', target: 'Pilot target: 9 in 10' },
+  { k: 'Patients who say they understood their dates (four-question check)', target: 'Pilot target: 8 in 10 on the first try' },
+];
+
+export const MODEL = [
+  { k: 'Who pays', v: 'The clinic, or the brand on its behalf. The person never pays.', s: 'estimate' },
+  { k: 'Price', v: 'About $4 per 30-day recovery for the clinic.', s: 'estimate, not validated' },
+  { k: 'Why a clinic pays', v: 'Fewer routine calls after day 3, and a short summary when a trend changes. To be measured in the pilot.', s: 'estimate' },
+  { k: 'Why L\'Oréal funds it', v: 'It connects the clinic visit to the right product on the right day, inside the division.', s: 'estimate' },
+  { k: 'First step', v: 'One clinic, 50 patients, 30 days.', s: 'estimate: pilot design' },
+];
+
+const S_LABEL = { built: 'Built', fact: 'Sourced', estimate: 'Estimate', designed: 'Designed' };
+const S_TONE = { built: 'go', fact: 'go', estimate: 'wait', designed: 'ask' };
+
 export const RESPONSIBLE = [
   { k: 'Skin tones, Fitzpatrick I to VI', built: true, how: 'Maya is Fitzpatrick V, Jordan II and Samuel VI. For deeper skin the app talks about warmth and tone, not only redness. The clinic list in the demo runs from II to VI.', tab: ['maya', 'today'], cta: "See Maya's words" },
   { k: 'Ages and genders', built: true, how: 'Three demo people: Maya, 24, a woman; Jordan, 34, non-binary; Samuel, 61, a man. The pilot still recruits across ages and genders and reports results for each group before any release.', tab: ['samuel', 'today'], cta: "See Samuel's plan" },
@@ -45,6 +89,20 @@ export default function Brief({ go, up }) {
         <p className="lede">{BRIEF.mission}</p>
         <p className="sub">{BRIEF.scope}</p>
         <p className="fitline">{BRIEF.fit}</p>
+      </section>
+      <section className="card">
+        <h2>Brandstorm's five criteria</h2>
+        <p className="sub">Every project is scored on these, with equal weight. Each line says what it rests on.</p>
+        {CRITERIA.map(c => (
+          <div className="crit" key={c.k}><h3>{c.k}</h3>
+            <ul>{c.points.map((pt, i) => <li key={i}><span className={'tag ' + S_TONE[pt.s]}>{S_LABEL[pt.s]}</span> {pt.t}</li>)}</ul></div>))}
+      </section>
+      <section className="card">
+        <h2>How we would measure it</h2>
+        <div className="list">{KPIS.map(k => (<div className="row brief" key={k.k}><div className="t"><b>{k.k}</b><span>{k.target}</span></div></div>))}</div>
+        <h3 style={{ marginTop: 14 }}>The business model</h3>
+        <div className="list">{MODEL.map(m => (<div className="row brief" key={m.k}><div className="t"><b>{m.k} <span className="tag wait">{m.s}</span></b><span>{m.v}</span></div></div>))}</div>
+        <p className="note">Sources: ISAPS Global Survey 2024; L'Oréal Dermatological Beauty division page. Estimates are ours and not validated.</p>
       </section>
       <section className="card">
         <h2>Responsible AI, point by point</h2>
