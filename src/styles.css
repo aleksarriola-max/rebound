@@ -223,6 +223,7 @@ details.fold[open]>summary::after{transform:rotate(-135deg);top:24px}
 details.fold>summary b{font:700 16px var(--disp)}
 details.fold>summary span{font-size:12.5px;color:var(--mute)}
 details.fold>:not(summary){margin-left:14px;margin-right:14px}
+details.fold>.cta{width:calc(100% - 28px)}
 details.fold[open]{padding-bottom:14px}
 .qrreal{width:118px;height:118px;flex:none;border:1px solid var(--line);border-radius:10px;padding:4px;background:var(--card)}
 .qrreal svg{width:100%;height:100%;display:block}
@@ -658,3 +659,4 @@ html,.device .app{overflow-anchor:none}
 .bigqr .qrreal{width:min(260px,100%);height:auto;margin:6px auto}.bigqr .qrreal svg{width:100%;height:auto;display:block}
 .readings{margin:10px 0}.readings button{border-color:var(--me);font-weight:600}
 .guide{display:block;color:var(--mute);font-size:13px;margin-top:3px}.guide a{color:var(--me)}
+.app{overflow-wrap:anywhere}.twinhead>*{min-width:0}@media(max-width:374px){.twintile,.twintile:not(.live){width:112px;flex:0 1 112px}}
