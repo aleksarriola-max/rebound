@@ -1,4 +1,5 @@
 import React from 'react';
+import FedSim from '../components/FedSim.jsx';
 import { GUARDS } from '../guards.js';
 import { CASES } from '../../eval/cases.js';
 
@@ -27,7 +28,8 @@ export const CRITERIA = [
     { s: 'built', t: 'English, Spanish and French by voice or text, captions always on, keyboard and screen-reader labels.' },
     { s: 'designed', t: 'Results reported separately by skin type, age band and gender in the pilot, before any release.' } ] },
   { k: 'Feasible', points: [
-    { s: 'built', t: 'A working web app today, no install, with the clinic view, the pharmacy counter and a shareable passport.' },
+    { s: 'built', t: 'A working web app today, no install, that also works offline, with the clinic view, the pharmacy counter in English and French, and a shareable passport.' },
+    { s: 'built', t: 'A clinic onboards itself: it photographs its own aftercare sheet, confirms the dates the AI read, and hands the patient a QR or a printed card. No integration needed.' },
     { s: 'fact', t: 'The clinics already exist in the division: SkinCeuticals and Skinbetter Science are sold through medical aesthetic practices.' },
     { s: 'estimate', t: 'Free for the person; the clinic pays a small fee per recovery, or the brand bundles it with its professional partnership.' } ] },
   { k: 'Scalable', points: [
@@ -67,6 +69,7 @@ export const RESPONSIBLE = [
 export const NVIDIA = [
   { built: true, t: 'Every 3D scene was rendered on an NVIDIA RTX GPU', s: 'The Room, the healing sequence, the skin tile and the product models were built in Blender and rendered with Cycles on an RTX 4090 using OptiX.' },
   { built: false, t: 'Photo comparison on the device', s: 'Your own photos compared only with your own day 0, on the phone, so faces never leave it. Designed to be trained and tested on NVIDIA GPUs.' },
+  { built: false, t: 'Learning across clinics with NVIDIA FLARE', s: 'Federated averaging: the usual band for each skin type gets more precise as clinics join, and no photo or check-in ever leaves a clinic. See the simulation below.' },
   { built: false, t: 'Fairness testing before release', s: 'Results checked separately for each Fitzpatrick type, age band and gender before the photo feature ships.' },
   { built: false, t: 'Serving the language model', s: 'Today the wording model runs on Cloudflare Workers AI (Llama 3.3). For L’Oréal scale it is designed to run on NVIDIA NIM.' },
 ];
@@ -125,6 +128,11 @@ export default function Brief({ go, up }) {
         <h2>Where NVIDIA comes in</h2>
         <div className="list">{NVIDIA.map(n => (
           <div className="row brief" key={n.t}><div className="t"><b>{n.t} <span className={'tag ' + (n.built ? 'go' : 'ask')}>{n.built ? 'Built' : 'Designed'}</span></b><span>{n.s}</span></div></div>))}</div>
+      </section>
+      <section className="card">
+        <h2>Every recovery teaches the next, without sharing a photo</h2>
+        <p className="sub">Designed with NVIDIA FLARE, open-source federated learning: each clinic trains on its own recoveries and sends only model updates. Move the slider to add clinics.</p>
+        <FedSim />
       </section>
       <section className="card">
         <h2>Only L'Oréal Dermatological Beauty</h2>

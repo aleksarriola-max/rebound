@@ -509,3 +509,12 @@ nav.tabs button[aria-current=page] svg{transform:translateY(-1px) scale(1.08);tr
 .testerform fieldset .cta{margin:0;flex:1;text-transform:capitalize}
 .testlog{white-space:pre-wrap;font-size:11.5px;background:var(--soft);padding:10px;border-radius:10px;max-height:240px;overflow:auto}
 .tiers.small{margin-top:18px;opacity:.85}.tiers.small b{transform:scale(.85)}
+.filebtn{position:relative;overflow:hidden;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.dayin{width:64px;margin-left:4px;padding:4px 6px;font:inherit;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.fedsim{margin-top:6px}.fs-k{display:block;font-size:13px;margin-bottom:10px}.fs-k input{display:block;width:100%;margin-top:6px}
+.fs-row{display:grid;grid-template-columns:110px 1fr 46px;gap:8px;align-items:center;margin:7px 0;font-size:12.5px}
+.fs-t small{display:block;color:var(--mute);font-size:11px}
+.fs-bar{height:10px;border-radius:5px;background:var(--track);overflow:hidden}.fs-bar i{display:block;height:100%;background:var(--me);border-radius:5px;transition:width .35s var(--ease,ease)}
+.fs-v{text-align:right;font-variant-numeric:tabular-nums}
+.breakstats{display:flex;gap:18px;margin-top:12px}.breakstats div{display:flex;flex-direction:column}.breakstats b{font:700 30px/1 var(--disp);color:#5FD0DC}.breakstats small{color:#B9C6D6;font-size:11.5px;margin-top:4px}

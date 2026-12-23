@@ -13,13 +13,16 @@ import Understood from './views/Understood.jsx';
 import Proof from './views/Proof.jsx';
 import Rules from './views/Rules.jsx';
 import Brief from './views/Brief.jsx';
+import Paper from './views/Paper.jsx';
+import Break from './views/Break.jsx';
+import { planPersona } from './paper.js';
 import TesterBar from './components/Tester.jsx';
 import { activeTest, startTest, logEvent } from './tester.js';
 import Room from './views/Room.jsx';
 
 const STORE = 'rebound.demo.v2';
 const TABS = ['today', 'whatif', 'shelf', 'checkin', 'more', 'timeline', 'passport', 'clinic', 'learn', 'understood', 'proof', 'rules', 'room', 'brief'];
-const SCREENS = ['start', 'onboard', 'app', 'pharm'];
+const SCREENS = ['start', 'onboard', 'app', 'pharm', 'paper', 'break'];
 const INIT = {
   screen: 'start', tab: 'today', pid: 'maya', day: 14, metric: 'red', wi: 'ret', over: {}, ex: null, flags: [], questions: [], done: {},
   ob: { step: 0, proc: 'Microneedling', name: '', fitz: 'V', instr: '', parsed: null, sens: [], evd: 21, evl: 'Wedding', owned: null },
@@ -36,7 +39,13 @@ export function scannedPersona({ base, over }) {
 }
 function fromLink() {
   try {
-    const q = new URLSearchParams(location.search).get('scan');
+    const qs = new URLSearchParams(location.search), plan = qs.get('plan');
+    if (plan) {
+      history.replaceState(null, '', location.pathname);
+      const r = readCode(plan);
+      if (r.ok && r.custom) return { pid: 'custom', custom: planPersona(r.custom), day: 1, screen: 'app', tab: 'understood', started: true, teachBy: {} };
+    }
+    const q = qs.get('scan');
     if (!q) return null;
     history.replaceState(null, '', location.pathname);
     const r = readCode(q);
@@ -48,6 +57,8 @@ function load() {
   const saved = loadSaved() || INIT, link = fromLink(), h = fromHash();
   if (link) return sanitize({ ...saved, ...link });
   if (h) return sanitize({ ...saved, ...h });
+  if (location.hash === '#/clinic-setup') return { ...saved, screen: 'paper' };
+  if (location.hash === '#/break' || new URLSearchParams(location.search).has('break')) return { ...saved, screen: 'break' };
   if (location.hash === '#/') return { ...saved, screen: 'start' };
   return saved;
 }
@@ -74,7 +85,7 @@ function fromHash() {
   if (!m) return null;
   return { pid: m[1], day: +m[2], tab: m[3], screen: 'app', started: true };
 }
-const hashOf = s => s.screen === 'app' ? `#/${s.pid}/${s.day}/${s.tab}` : s.screen === 'pharm' ? '#/pharmacy' : s.screen === 'onboard' ? '#/setup' : '#/';
+const hashOf = s => s.screen === 'app' ? `#/${s.pid}/${s.day}/${s.tab}` : s.screen === 'pharm' ? '#/pharmacy' : s.screen === 'onboard' ? '#/setup' : s.screen === 'paper' ? '#/clinic-setup' : s.screen === 'break' ? '#/break' : '#/';
 
 /* Routine ticks, red flags and check-in adjustments belong to one person on one day; questions to one person.
    Views read and write plain done / flags / questions / adj; these map them to the scoped stores. */
@@ -127,6 +138,7 @@ export default function App() {
   /* up(patch) or up(s => patch): the function form reads the latest state, so quick successive edits never overwrite each other. */
   const up = patch => setS(s => applyPatch(s, typeof patch === 'function' ? patch(viewOf(s)) : patch));
   const pharmView = S.screen === 'pharm' && S.scanned && S.scanned.custom;
+  const sceneBreak = useMemo(() => buildCtx(viewOf({ ...INIT, screen: 'app', pid: 'maya', day: 14 })), []);
   const sceneCtx = useMemo(() => buildCtx(viewOf({ ...INIT, screen: 'app', pid: 'maya', day: 9 })), []);
   const c = useMemo(() => buildCtx(pharmView ? { ...S, pid: 'custom', custom: S.scanned.custom, day: S.scanned.day, ob: { ...S.ob, owned: null }, over: {} } : S), [S, pharmView]);
   useEffect(() => { try { localStorage.setItem(STORE, JSON.stringify(R)); } catch (e) { /* storage may be blocked */ } }, [R]);
@@ -166,9 +178,11 @@ export default function App() {
   const inApp = S.screen === 'app', day = S.day, { P, PHASES, fmt } = c;
   const props = { c, S, up, go, copy, toast };
   let body;
-  if (S.screen === 'start') body = <Start loadPersona={loadPersona} startOnboard={startOnboard} openPharm={openPharm} sceneCtx={sceneCtx} onAsk={() => demo('maya', { day: 9, tab: 'room' })} onOpen={() => demo('maya', { day: 9 })} />;
+  if (S.screen === 'start') body = <Start loadPersona={loadPersona} startOnboard={startOnboard} openPharm={openPharm} openPaper={() => up({ screen: 'paper' })} sceneCtx={sceneCtx} onAsk={() => demo('maya', { day: 9, tab: 'room' })} onOpen={() => demo('maya', { day: 9 })} />;
   else if (S.screen === 'onboard') body = <Onboard S={S} up={up} restart={restart} finish={finish} />;
   else if (S.screen === 'pharm') body = <Pharm c={c} S={S} up={up} exit={exitPharm} />;
+  else if (S.screen === 'break') body = <Break c={sceneBreak} exit={() => up({ screen: S.started ? 'app' : 'start' })} />;
+  else if (S.screen === 'paper') body = <Paper exit={() => up({ screen: S.started ? 'app' : 'start' })} openPlan={plan => { up({ custom: plan, pid: 'custom', started: true, screen: 'app', tab: 'understood', day: 1, teach: {} }); toast('Your patient\'s plan is open. Four quick questions first.'); }} />;
   else body = ({
     today: <Today {...props} />, whatif: <WhatIf {...props} />, shelf: <Shelf {...props} />, checkin: <Checkin key={day + S.pid} {...props} />,
     more: <More {...props} openPharm={openPharm} loadPersona={loadPersona} restart={restart} resetDemo={resetDemo} />, timeline: <Timeline {...props} />,
@@ -183,6 +197,8 @@ export default function App() {
     ['Day 14 · what if I use glycolic?', 'Her clinician said day 21. The Twin draws both paths to her graduation photos.', () => demo('maya', { tab: 'whatif', wi: 'aha' }), () => S.screen === 'app' && S.pid === 'maya' && S.tab === 'whatif'],
     ['Day 14 · a different skin, a different path', 'Jordan, Fitzpatrick II, fractional laser. Settling ahead of expected; retinoid allowed.', () => demo('jordan'), () => S.screen === 'app' && S.pid === 'jordan'],
     ['Day 10 · 61, Fitzpatrick VI, a stricter plan', 'Samuel, chemical peel. His clinic holds actives to day 28 and the app talks about warmth and tone, not redness.', () => demo('samuel', { day: 10 }), () => S.screen === 'app' && S.pid === 'samuel'],
+    ['Clinic · from paper to plan', 'Photograph or paste any aftercare sheet. The AI reads the dates, the clinician confirms them, the patient gets a QR.', () => setS(s => applyPatch(s, { screen: 'paper' })), () => S.screen === 'paper'],
+    ['Live · try to break it', 'Anyone in the room types an attempt to make REBOUND say something unsafe. A shared counter shows how many were stopped.', () => setS(s => applyPatch(s, { screen: 'break' })), () => S.screen === 'break'],
     ['Clinic · who needs a call today', 'Patients sorted by trend reversal, red flags and missed check-ins.', () => demo('maya', { tab: 'clinic' }), () => S.screen === 'app' && S.tab === 'clinic'],
     ['Proof · try to break the guards', 'Seven safety checks in plain code and a live exam: dangerous sentences stopped, in English and Spanish.', () => demo('maya', { tab: 'proof' }), () => S.screen === 'app' && S.tab === 'proof'],
     ['Pharmacy · stop a wrong purchase', 'Scan the passport, pick the product, get Use, Pause or Ask with the clinician date.', () => demo('maya', { screen: 'pharm', scanned: null }), () => S.screen === 'pharm'],
@@ -193,7 +209,7 @@ export default function App() {
       <span className="wm">REBOUND</span>
       <h1>The first system that learns how your skin heals.</h1>
       <p className="lede">Your clinic does the procedure. REBOUND gives you the recovery: a Healing Twin that compares your daily check-ins with the expected path for skin like yours, and tells you what to do today.</p>
-      <p className="eyebrow">Demo in ten moments</p>
+      <p className="eyebrow">Demo in twelve moments</p>
       <ol className="steps">{STEPS.map(([t, d, f, on], i) => <li key={i}><button onClick={f} aria-current={on() ? 'step' : undefined}><b>{t}</b><span>{d}</span></button></li>)}</ol>
       <div className="tiers small" aria-label="Who decides">
         <div><b>1</b><span><strong>Clinician instructions</strong> always win</span></div>
