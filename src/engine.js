@@ -57,7 +57,7 @@ function gapText(m,day){
   const head=L===0?`Your ${Mm.name} ${Mm.be==='are'?'are':'is'} tracking the expected curve for your skin type`:
     L>0?`Your ${Mm.name} ${Mm.be} settling about <em>${n} day${pl_} slower</em> than expected for your skin type`:
     `Your ${Mm.name} ${Mm.be} settling about <em>${n} day${pl_} ahead</em> of the expected curve for your skin type`;
-  const mid=ok?` — that is still within the normal band`:` — that is above the usual band today, so keep checking in daily and contact your clinic if it keeps rising`;
+  const mid=ok?` — that is inside the usual band`:` — that is above the usual band today, so keep checking in daily and contact your clinic if it keeps rising`;
   return head+mid+`, and here is what changes today.`;
 }
 function nextPause(day){const n=SHELF.filter(p=>!p.ask&&p.from>day).sort((a,b)=>a.from-b.from)[0];return n?n.from:null}

@@ -1,6 +1,6 @@
 /* Offline: the app shell and the 3D assets are kept after the first visit, so a person with weak signal at home
    can still open their plan. Pages: network first, then the saved copy. Built files and 3D: saved copy first. */
-const CACHE = 'rebound-v2';
+const CACHE = 'rebound-v3';
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/', '/manifest.webmanifest', '/favicon.svg']))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
@@ -13,4 +13,8 @@ self.addEventListener('fetch', e => {
   if (u.pathname.startsWith('/assets/') || u.pathname.startsWith('/3d/')) {
     e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(r => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); } return r; })));
   }
+});
+self.addEventListener('message', e => {
+  const list = (e.data && Array.isArray(e.data.keep) ? e.data.keep : []).filter(x => { try { const u = new URL(x); return u.origin === location.origin && /^\/(assets|3d)\//.test(u.pathname); } catch { return false; } });
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(list.map(async x => { if (!(await c.match(x))) { const r = await fetch(x); if (r.ok) await c.put(x, r); } }).map(p => p.catch(() => {})))));
 });

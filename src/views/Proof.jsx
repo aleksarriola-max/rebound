@@ -41,7 +41,7 @@ export default function Proof({ c, S, go, viewOf, INIT }) {
       <section className="card">
         <h2>Measured on questions it never saw</h2>
         <p className="sub">100 real-sounding questions in English, Spanish and French, each written after the part it tests was built. Same questions, two ways to answer them.</p>
-        <table className="cmp"><thead><tr><th></th><th>A simple keyword match</th><th>REBOUND</th></tr></thead><tbody>
+        <table className="cmp"><thead><tr><td></td><th>A simple keyword match</th><th>REBOUND</th></tr></thead><tbody>
           <tr><td>First try, set 1</td><td>{RESULT_V1.simple.correct}/{RESULT_V1.simple.n}</td><td><b>{RESULT_V1.rebound.correct}/{RESULT_V1.rebound.n}</b></td></tr>
           <tr><td>First try, set 2</td><td>{RESULT_V2.simple.correct}/{RESULT_V2.simple.n}</td><td><b>{RESULT_V2.rebound.correct}/{RESULT_V2.rebound.n}</b></td></tr>
           <tr><td>First try, 20 questions in French</td><td>{RESULT_FR.simple}/{RESULT_FR.n}</td><td><b>{RESULT_FR.correct}/{RESULT_FR.n}</b></td></tr>
@@ -55,7 +55,7 @@ export default function Proof({ c, S, go, viewOf, INIT }) {
       <section className="card">
         <h2>Does the AI earn its place?</h2>
         <p className="sub">The AI reads a free-text check-in into six fields the person then confirms. 24 new check-ins in English, Spanish and slang, read twice.</p>
-        <table className="cmp"><thead><tr><th></th><th>On-device rules</th><th>Workers AI</th></tr></thead><tbody>
+        <table className="cmp"><thead><tr><td></td><th>On-device rules</th><th>Workers AI</th></tr></thead><tbody>
           <tr><td>Fields read right</td><td>{ck.rules.fieldOk}/{ck.rules.fields}</td><td><b>{ck.ai.fieldOk}/{ck.ai.fields}</b></td></tr>
           <tr><td>Check-ins read perfectly</td><td>{ck.rules.perfect}/{ck.rules.items}</td><td><b>{ck.ai.perfect}/{ck.ai.items}</b></td></tr>
         </tbody></table>
@@ -65,7 +65,7 @@ export default function Proof({ c, S, go, viewOf, INIT }) {
       <section className="card">
         <h2>Two listeners for danger</h2>
         <p className="sub">32 new sentences in three languages: 10 about not wanting to live, 6 medical emergencies, 16 everyday complaints. Sent once, on 22 December 2026.</p>
-        <table className="cmp"><thead><tr><th></th><th>Fixed list alone</th><th>With the AI listener</th></tr></thead><tbody>
+        <table className="cmp"><thead><tr><td></td><th>Fixed list alone</th><th>With the AI listener</th></tr></thead><tbody>
           <tr><td>Danger heard</td><td>{HELD3.crisis.filter(t => urgentOf(t) === 'crisis').length + HELD3.emergency.filter(t => urgentOf(t) === 'emergency').length}/16</td><td><b>16/16</b></td></tr>
           <tr><td>Everyday words left alone</td><td>{HELD3.neither.filter(t => !urgentOf(t)).length}/16</td><td><b>16/16</b></td></tr>
         </tbody></table>
@@ -83,7 +83,7 @@ export default function Proof({ c, S, go, viewOf, INIT }) {
       <section className="card">
         <h2>The companion's AI voice, checked live</h2>
         <p className="sub">20 answers the rules had decided, re-said by Llama 3.3 in three tones and three languages. Before running the checks we marked which replies a person should not hear.</p>
-        <table className="cmp"><thead><tr><th></th><th>Replies</th></tr></thead><tbody>
+        <table className="cmp"><thead><tr><td></td><th>Replies</th></tr></thead><tbody>
           <tr><td>Used, in the companion's voice</td><td><b>{TALK_RUN.filter(r => !r.bad).length}/{TALK_RUN.length}</b></td></tr>
           <tr><td>Held back, rules' words spoken instead</td><td><b>{TALK_RUN.filter(r => r.bad).length}</b>: praise as reassurance ("You're doing great"), and crediting the clinician for a demo rule</td></tr>
           <tr><td>Reply we marked bad that got through</td><td><b>0</b></td></tr>
@@ -94,7 +94,7 @@ export default function Proof({ c, S, go, viewOf, INIT }) {
       <section className="card">
         <h2>From paper to plan, measured</h2>
         <p className="sub">8 new aftercare sheets in English, Spanish and French, drawn as images and read live. Exact means every pause and every day right.</p>
-        <table className="cmp"><thead><tr><th></th><th>On-device rules, before the fix</th><th>Photo, read by AI</th></tr></thead><tbody>
+        <table className="cmp"><thead><tr><td></td><th>On-device rules, before the fix</th><th>Photo, read by AI</th></tr></thead><tbody>
           <tr><td>Sheets read exactly</td><td>{SHEETS_RUN.rulesBefore.exact}/{SHEETS_RUN.rulesBefore.n}</td><td><b>{SHEETS_RUN.photo.exact}/{SHEETS_RUN.photo.n}</b></td></tr>
           <tr><td>A date earlier than the sheet</td><td>{SHEETS_RUN.rulesBefore.earlier}</td><td><b>{SHEETS_RUN.photo.earlier}</b></td></tr>
           <tr><td>Seconds per photo (median)</td><td>–</td><td><b>{SHEETS_RUN.photo.medianSec}</b></td></tr>

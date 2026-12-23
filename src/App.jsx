@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { buildCtx } from './engine.js';
 import { PERS } from './data.js';
 import Today from './views/Today.jsx';
@@ -129,6 +129,7 @@ class Boundary extends React.Component {
       <button className="cta" onClick={this.props.onReset}>Reset demo</button></section>);
   }
 }
+export const TITLES = { app: 'Today', onboard: 'Set up my recovery', pharm: 'Pharmacist counter', paper: 'From paper to plan', break: 'Try to break it', today: 'Today', whatif: 'What if', shelf: 'My shelf', checkin: 'Check-in', more: 'More', timeline: 'Timeline and reminders', passport: 'Passport', clinic: 'Clinic triage', learn: 'Learn', understood: 'Did I understand?', proof: 'Proof', rules: 'Rules', room: 'Ask the Room', brief: 'Built for Brandstorm 2027', talk: 'Talk with my companion' };
 export default function App() {
   const [R, setS] = useState(() => {
     /* ?test starts a silent test with a real person: fresh start screen, nothing from earlier demos. */
@@ -218,11 +219,20 @@ export default function App() {
     ['Proof · try to break the guards', 'Seven safety checks in plain code and a live exam: dangerous sentences stopped, in English and Spanish.', () => demo('maya', { tab: 'proof' }), () => S.screen === 'app' && S.tab === 'proof'],
     ['Pharmacy · stop a wrong purchase', 'Scan the passport, pick the product, get Use, Pause or Ask with the clinician date.', () => demo('maya', { screen: 'pharm', scanned: null }), () => S.screen === 'pharm'],
   ];
+  /* Each screen has one name: the hidden heading, the browser tab title, and where focus goes after a change of screen. */
+  const title = S.screen === 'app' ? (S.tab === 'talk' && S.persona ? `Talk with ${S.persona.name}` : TITLES[S.tab] || 'REBOUND') : TITLES[S.screen] || 'REBOUND';
+  const mainRef = useRef(null), first = useRef(true);
+  useEffect(() => {
+    document.title = S.screen === 'start' ? 'REBOUND · The first system that learns how your skin heals' : `${title} · REBOUND`;
+    if (first.current) { first.current = false; return; }
+    mainRef.current && mainRef.current.focus({ preventScroll: true });
+  }, [S.screen, S.tab]);
   return (
     <div className="stage">
+    <button className="skip" onClick={() => mainRef.current && mainRef.current.focus()}>Skip to content</button>
     <aside className="side" aria-label="About this prototype">
       <span className="wm">REBOUND</span>
-      <h1>The first system that learns how your skin heals.</h1>
+      <p className="side-h">The first system that learns how your skin heals.</p>
       <p className="lede">Your clinic does the procedure. REBOUND gives you the recovery: a Healing Twin that compares your daily check-ins with the expected path for skin like yours, and tells you what to do today.</p>
       <p className="eyebrow">Demo in thirteen moments</p>
       <ol className="steps">{STEPS.map(([t, d, f, on], i) => <li key={i}><button onClick={f} aria-current={on() ? 'step' : undefined}><b>{t}</b><span>{d}</span></button></li>)}</ol>
@@ -258,7 +268,7 @@ export default function App() {
           </div>
           <label className="scrub" htmlFor="scrub">Demo day <input type="range" id="scrub" min="1" max="14" step="1" value={day} onChange={e => up({ day: +e.target.value, ex: null })} /><output htmlFor="scrub">D{day} · {fmt(day)}</output></label>
         </header>)}
-      <main><Boundary key={S.screen + S.tab} onReset={resetDemo}><div className="view" key={S.screen + S.tab + S.pid}>{body}</div></Boundary>{testing && <TesterBar onDone={cancelled => { setTesting(false); toast(cancelled ? 'Test cancelled. Nothing was saved.' : 'Saved on this device. Thank you!'); }} />}</main>
+      <main ref={mainRef} tabIndex={-1} aria-label={title}>{S.screen !== 'start' && <h1 className="sr">{title}</h1>}<Boundary key={S.screen + S.tab} onReset={resetDemo}><div className="view" key={S.screen + S.tab + S.pid}>{body}</div></Boundary>{testing && <TesterBar onDone={cancelled => { setTesting(false); toast(cancelled ? 'Test cancelled. Nothing was saved.' : 'Saved on this device. Thank you!'); }} />}</main>
       {inApp && (
         <nav className="tabs" aria-label="Sections" style={{ '--i': Math.max(0, NAV.findIndex(n => n[0] === nav)) }}><span className="navpill" aria-hidden="true" />
           {NAV.map(([k, t, d]) => (<button key={k} aria-current={nav === k ? 'page' : undefined} onClick={() => go(k)}><svg viewBox="0 0 24 24"><path d={d} /></svg>{t}</button>))}

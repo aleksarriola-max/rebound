@@ -19,7 +19,8 @@ export default function HealSequence({ tone = 'medium' }) {
   const show = k => { const n = Math.max(0, Math.min(FRAMES - 1, Math.round(k))); cur.current = n; if (draw(n)) setI(n); };
   useEffect(() => {
     let alive = true, loaded = 0, raf = 0;
-    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const net = navigator.connection || {}; // on a slow or metered line the healed frame is enough
+    const reduced = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || net.saveData || /2g|3g/.test(net.effectiveType || '');
     // Reduced motion only needs the healed frame. A frame that fails still counts as settled, so playback never stalls.
     const need = reduced ? [FRAMES - 1] : Array.from({ length: FRAMES }, (_, k) => k);
     const settle = () => { loaded++; if (loaded === need.length && alive) start(); };
