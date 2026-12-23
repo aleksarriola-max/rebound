@@ -13,6 +13,8 @@ import Understood from './views/Understood.jsx';
 import Proof from './views/Proof.jsx';
 import Rules from './views/Rules.jsx';
 import Brief from './views/Brief.jsx';
+import TesterBar from './components/Tester.jsx';
+import { activeTest, startTest, logEvent } from './tester.js';
 import Room from './views/Room.jsx';
 
 const STORE = 'rebound.demo.v2';
@@ -104,7 +106,12 @@ class Boundary extends React.Component {
   }
 }
 export default function App() {
-  const [R, setS] = useState(load);
+  const [R, setS] = useState(() => {
+    /* ?test starts a silent test with a real person: fresh start screen, nothing from earlier demos. */
+    if (typeof location !== 'undefined' && new URLSearchParams(location.search).has('test')) { if (!activeTest()) startTest(); history.replaceState(null, '', location.pathname + '#/'); return { ...INIT }; }
+    return load();
+  });
+  const [testing, setTesting] = useState(() => !!activeTest());
   const [msg, setMsg] = useState('');
   const [compact, setCompact] = useState(false);
   /* Header shrinks once the person scrolls: window on phones, the device frame on wide screens. */
@@ -135,6 +142,7 @@ export default function App() {
     window.addEventListener('popstate', on);
     return () => window.removeEventListener('popstate', on);
   }, []);
+  useEffect(() => { if (testing) logEvent('screen', R.screen === 'app' ? R.tab : R.screen); }, [R.screen, R.tab, testing]);
   useEffect(() => { window.scrollTo(0, 0); const a = document.querySelector('.device .app'); if (a) a.scrollTop = 0; }, [S.tab, S.screen]);
   const toast = t => { setMsg(t); clearTimeout(toast.t); toast.t = setTimeout(() => setMsg(''), 2400); };
   const go = tab => up({ tab });
@@ -217,7 +225,7 @@ export default function App() {
           </div>
           <label className="scrub" htmlFor="scrub">Demo day <input type="range" id="scrub" min="1" max="14" step="1" value={day} onChange={e => up({ day: +e.target.value, ex: null })} /><output htmlFor="scrub">D{day} · {fmt(day)}</output></label>
         </header>)}
-      <main><Boundary key={S.screen + S.tab} onReset={resetDemo}><div className="view" key={S.screen + S.tab + S.pid}>{body}</div></Boundary></main>
+      <main><Boundary key={S.screen + S.tab} onReset={resetDemo}><div className="view" key={S.screen + S.tab + S.pid}>{body}</div></Boundary>{testing && <TesterBar onDone={() => { setTesting(false); toast('Saved on this device. Thank you!'); }} />}</main>
       {inApp && (
         <nav className="tabs" aria-label="Sections" style={{ '--i': Math.max(0, NAV.findIndex(n => n[0] === nav)) }}><span className="navpill" aria-hidden="true" />
           {NAV.map(([k, t, d]) => (<button key={k} aria-current={nav === k ? 'page' : undefined} onClick={() => go(k)}><svg viewBox="0 0 24 24"><path d={d} /></svg>{t}</button>))}
