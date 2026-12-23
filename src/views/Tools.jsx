@@ -20,15 +20,18 @@ export function More({ c, S, up, go, openPharm, loadPersona, restart, resetDemo 
       <div className="menu">
         <Item t={`Talk with ${S.persona ? S.persona.name : 'your companion'}`} s="A voice you name, hands-free; the crew speaks, the rules decide" tab="talk" i={<Icon n="learn" />} />
         <Item t="Ask the Room" s="Talk to REBOUND's crew in 3D" tab="room" i={<Icon n="shield" />} />
+        <Item t="Is this what usually happens?" s="What published guides describe for my procedure and day" tab="expect" i={<Icon n="book" />} />
         <Item t="Did I understand?" s="Four questions from my clinic dates, by voice or tap" tab="understood" i={<Icon n="check" />} />
         <Item t="Timeline and reminders" s="My dates, my calendar, and someone who helps" tab="timeline" i={<Icon n="timeline" />} />
         <Item t="Passport" s="Share a summary with my clinic or pharmacist" tab="passport" i={<Icon n="passport" />} />
+        <Item t="A problem with a product" s="Tell the company that makes it, in one clear message" tab="report" i={<Icon n="shield" />} />
         <Item t="Learn" s="Short education cards by phase" tab="learn" i={<Icon n="learn" />} />
       </div>
-      <h2 className="menu-h">For the clinic and the pharmacy</h2>
+      <h2 className="menu-h">For the clinic, the pharmacy and the brand</h2>
       <div className="menu">
         <Item t="Clinic triage (demo)" s="What the clinic sees each morning" tab="clinic" i={<Icon n="clinic" />} />
         <Item t="Pharmacist counter (demo)" s="Scan a passport, check what is on the counter" i={<Icon n="pharmacy" />} onClick={openPharm} />
+        <Item t="What the brand sees (simulation)" s="Counts and gaps for L'Oréal's teams, never people" tab="brand" i={<Icon n="timeline" />} />
       </div>
       <h2 className="menu-h">About this project</h2>
       <div className="menu">

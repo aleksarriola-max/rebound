@@ -33,6 +33,8 @@ Three demo people: Maya (24, Fitzpatrick V, microneedling), Jordan (34, II, frac
 - **Reminders** in the phone's calendar, a message for someone who helps, a guided camera, and a Simple view in large text.
 - **From paper to plan** now carries the date of the procedure, and a cut or changed link is refused.
 
+- **For each client**: what published guides describe for the person's day, whether they need to buy anything, a message for the maker when a product causes trouble, and a simulated view of what a brand would see (counts only).
+
 What broke and how it was fixed: [docs/NIGHT.md](docs/NIGHT.md).
 
 ## What it does

@@ -35,3 +35,11 @@ Also fixed:
 ## Block 4, morning check
 - Live site: 90 screens opened (3 people, 2 days, 15 tabs), no error and no overflow. The AI listener and companion answered. The shared challenge counter is still not connected (`shared: false`).
 - README corrected: exam numbers, endpoints, limits.
+
+# 23 December, day: four clients
+
+Looked at the product as each client would, with sources, and built what was missing.
+- Person recovering: "Is this what usually happens?" (AAD, Mayo Clinic, University of Utah ranges; never says their skin is fine) and "Do I need to buy anything?".
+- Safety team at the brand: a clear message when a product causes trouble, with the FDA list of serious outcomes and the legal clocks.
+- Analyst at the brand: counts by question, too-early product and missing rule, with small groups hidden. Simulation with 600 invented recoveries; no real data source exists.
+- Found while building the simulation: a sheet mask was answered as a clay mask. Fixed.

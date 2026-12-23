@@ -202,6 +202,7 @@ export default function Companion({ c, S, up, go, copyText }) {
               {m.r && URGENT_CALL[m.r.verdict] && <div className="btns">{URGENT_CALL[m.r.verdict][m.r.lang].map(([h, l], k) => <a key={h} className={'cta' + (k ? ' sec' : '')} href={h}>{l}</a>)}</div>}
               {m.r && m.r.intent === 'feel' && <button className="cta sec" onClick={() => { stopAll(); setBreathing(true); }}>Breathe with {p.name} for a minute</button>}
               {m.r && (m.r.next === 'summary' || m.r.verdict === 'call') && <button className="cta sec" onClick={() => { stopAll(); setHandoff(true); }}>Talk to my clinic</button>}
+              {m.r && m.r.special === 'normal' && <button className="cta sec" onClick={() => { stopAll(); go('expect'); }}>{{ es: 'Ver lo que describen las guías', fr: 'Voir ce que décrivent les guides' }[m.r.lang] || 'See what guides describe'}</button>}
               {m.r && m.r.next === 'question' && <button className="linkbtn" onClick={() => up({ questions: [...(S.questions || []), log[i - 1] ? log[i - 1].text : ''] })}>Add to my questions for the clinic</button>}
               {m.r && m.r.whatIf && <button className="linkbtn" onClick={() => { up({ wi: m.r.topic }); go('whatif'); }}>See both paths</button>}
             </div>)}

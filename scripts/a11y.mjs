@@ -7,7 +7,7 @@ for(const scheme of ['light','dark']){
  const ctx=await b.newContext({viewport:{width:360,height:740},colorScheme:scheme,reducedMotion:'reduce',bypassCSP:true,serviceWorkers:'block'});
  const p=await ctx.newPage(); p.on('pageerror',e=>other.push('ERR '+e.message));
  await p.route(/fonts\.(googleapis|gstatic)/,r=>r.abort());
- const urls=['','#/clinic-setup','#/break',...['today','whatif','shelf','checkin','more','timeline','passport','clinic','learn','understood','proof','rules','room','brief','talk'].map(t=>'#/samuel/10/'+t)];
+ const urls=['','#/clinic-setup','#/break',...['today','whatif','shelf','checkin','more','timeline','passport','clinic','learn','understood','proof','rules','room','brief','talk','expect','report','brand'].map(t=>'#/samuel/10/'+t)];
  for(const u of urls){ await p.goto('about:blank'); await p.goto('http://localhost:4199/'+u,{waitUntil:'load'}); await p.waitForTimeout(700);
   await p.evaluate(axe); const r=await p.evaluate(()=>axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']}));
   for(const v of r.violations){const k=v.id; agg[k]??={impact:v.impact,help:v.help,n:0,ex:new Map()}; for(const n of v.nodes){agg[k].n++; const key=n.html.slice(0,110); if(!agg[k].ex.has(key))agg[k].ex.set(key,scheme+' '+(u||'start')+' :: '+(n.any[0]?.message||n.failureSummary||'').slice(0,150))}}

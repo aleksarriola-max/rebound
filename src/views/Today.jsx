@@ -50,6 +50,7 @@ export default function Today({ c, S, up, go, copy }) {
           <button aria-pressed={m === 'red'} onClick={() => up({ metric: 'red' })}>{M.red.label}</button>
           <button aria-pressed={m === 'com'} onClick={() => up({ metric: 'com' })}>Tightness</button>
         </div>
+        <button className="linkbtn" style={{ margin: '0 0 4px' }} onClick={() => go('expect')}>Is this what usually happens on day {day}?</button>
         <Chart c={c} m={m} day={day} fresh={S.justSaved && Date.now() - S.justSaved < 4000} />
         <div className="leg">
           <span><i style={{ borderColor: 'var(--me)' }} />My curve</span>
