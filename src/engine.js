@@ -18,9 +18,21 @@ export function datesIn(s){
   for(const m of s.matchAll(/(?:until|before|after|till|hasta|jusqu'?a|avant)\s*(?:the\s*|el\s*|le\s*)?(\d{1,3})(?!\s*\p{L}|\d|\s*(?:-|–)|\/)/gu))put(m.index,+m[1]);
   return out.sort((x,y)=>x.i-y.i);
 }
+/* Days written for one product: in its own sentence, or in the heading of the list it sits in ("Stop for 2 weeks:"). */
+const plainText=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’`]/g,"'").replace(/(?:a |one )?fortnight/g,'2 weeks').replace(/(?:une )?quinzaine(?: de jours)?/g,'15 jours').replace(/(?:una )?quincena/g,'15 dias');
+const PRODUCT={ret:/retin(?!al\b)|adapalen|tretino|differin/,aha:/glycoli|glicoli|lactic|mandelic|\bahas?\b|acid/,bha:/\bbhas?\b|salicyli|salicili/,bpo:/benzo(?:yl|il)|\bbpo\b/};
+export function daysFor(id,t){
+  const out=new Set();let head=[];
+  plainText(t).split(/\.(?!\d)|[\n;]/).forEach(s=>{
+    if(!s.trim())return;const ds=datesIn(s).map(d=>d.day);
+    if(/:\s*$/.test(s))head=ds;
+    if(PRODUCT[id]&&PRODUCT[id].test(s))(ds.length?ds:head).forEach(d=>out.add(d));
+    else if(ds.length&&!/:\s*$/.test(s))head=[]});
+  return out;
+}
 export function parseClinic(t){
   const map=[[/retin(?!al\b)|adapalen|tretino/g,'ret','retinoid'],[/glycoli|glicoli|\bahas?\b|acid/g,'aha','AHA'],[/\bbhas?\b|salicyli|salicili/g,'bha','BHA'],[/benzo(?:yl|il)/g,'bpo','benzoyl peroxide']],out=[];
-  const low=String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’`]/g,"'");
+  const low=plainText(t);
   low.split(/\.(?!\d)|[\n;]/).forEach(s=>{const ds=datesIn(s);if(!ds.length)return;
     const names=[];map.forEach(([re,id])=>{for(const m of s.matchAll(re))names.push({i:m.index,id})});names.sort((x,y)=>x.i-y.i);
     map.forEach(([,id,lab])=>{const at=names.filter(n=>n.id===id).map(n=>n.i);if(!at.length)return;

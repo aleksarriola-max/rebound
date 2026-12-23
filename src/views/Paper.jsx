@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { readClinic, SRC_LABEL } from '../ai.js';
 import { PROCS, OSAMPLE } from '../data.js';
-import { planFrom, planUrl, shrink, readPhoto, validDay, missingDates } from '../paper.js';
+import { planFrom, sealedPlan, shrink, readPhoto, validDay, missingDates } from '../paper.js';
 import { startFor, daySince } from '../data.js';
 import { gapsIn } from '../coverage.js';
 import { QR } from './Tools.jsx';
+import SealTry from '../components/SealTry.jsx';
 import { printCard } from '../card.js';
 
 /* For clinics: an aftercare sheet, pasted or photographed, becomes a patient's plan and a QR in seconds.
@@ -14,6 +15,8 @@ export default function Paper({ exit, openPlan }) {
   const [busy, setBusy] = useState(''), [items, setItems] = useState(null), [src, setSrc] = useState(''), [photo, setPhoto] = useState(''), [err, setErr] = useState('');
   const [plan, setPlan] = useState(null), [start, setStart] = useState(() => startFor(0));
   const ago = daySince(start), okStart = ago !== null && ago <= 60 && ago >= -30;
+  const [sealed, setSealed] = useState(null), [sealErr, setSealErr] = useState(false);
+  useEffect(() => { let on = true; setSealed(null); setSealErr(false); if (plan) sealedPlan(plan).then(r => on && setSealed(r)).catch(() => on && setSealErr(true)); return () => { on = false; }; }, [plan]);
   const missing = items ? missingDates(text, items) : [];
   const onPhoto = async e => {
     const f = e.target.files && e.target.files[0]; if (!f) return;
@@ -50,7 +53,7 @@ export default function Paper({ exit, openPlan }) {
         <section className="card">
           <h2>2 · Confirm the dates</h2>
           {items.length ? items.map(x => (
-            <div className="row" key={x.id}><div className="t"><b>{x.lab}</b><span>Not before day <input className="dayin" type="number" min="1" max="120" value={x.day} aria-label={`First day for ${x.lab}`} onChange={e => setDay(x.id, e.target.value)} /></span></div>
+            <div className="row" key={x.id}><div className="t"><b>{x.lab}</b><span>Not before day <input className="dayin" type="number" min="1" max="120" value={x.day} aria-label={`First day for ${x.lab}`} onChange={e => setDay(x.id, e.target.value)} />{x.lost ? <em className="lost"> The AI said day {x.lost}, but your sheet does not say it for this product. Type the right one.</em> : null}</span></div>
               <button className="pill wait chipx" aria-label={'Remove ' + x.lab} onClick={() => { setPlan(null); setItems(items.filter(y => y.id !== x.id)); }}>Remove</button></div>)) : <p className="sub">No dates found. REBOUND's standard rules will apply, marked as demo rules.</p>}
           {missing.map(m => <div className="row" key={m.id}><div className="t"><b>{m.lab}</b><span>Your sheet mentions it, but I found no clear date. Without one, a demo rule applies.</span></div><button className="pill ask" onClick={() => { setPlan(null); setItems([...items, { id: m.id, lab: m.lab, day: '' }]); }}>Add a date</button></div>)}
           {src && <p className="note">{SRC_LABEL[src]}.</p>}
@@ -63,15 +66,15 @@ export default function Paper({ exit, openPlan }) {
           {g.length ? <><p className="sub">I did not find these in the text. Patients are likely to ask, so a line each may save a call.</p>
             <ul style={{ margin: '6px 0', paddingLeft: 20 }}>{g.map(x => <li key={x.k} style={{ marginBottom: 6 }}><b>{x.t}.</b> {x.q}</li>)}</ul></> : <p className="sub">It touches all nine everyday questions I look for.</p>}
           <p className="note">A plain word search in English, Spanish and French. It finds topics, not whether the advice is right. You write the answers.</p></section>); })()}
-      {plan && (
+      {plan && (<>
         <section className="card">
           <h2>3 · Hand it over</h2>
           <p className="sub">Your patient scans this before leaving. Their plan opens with your dates, then four questions check they understood.</p>
-          <QR text={planUrl(plan)} />
-          <div className="btns"><button className="cta" onClick={() => openPlan(plan)}>Open it as the patient</button>
-            <button className="cta sec" onClick={() => printCard({ url: planUrl(plan), proc, lines: plan.fields.clinic })}>Print the recovery card</button><a className="cta sec" href={'https://wa.me/?text=' + encodeURIComponent('Your recovery plan from the clinic: ' + planUrl(plan))} target="_blank" rel="noreferrer">Send by WhatsApp</a></div>
-          <p className="note">The link holds only the procedure type, its date and your confirmed pause days. No name, no photo.</p>
-        </section>)}
+          {sealed ? <><div className="bigqr"><QR text={sealed.url} /></div><p className="sealwords"><small>Your clinic's seal</small><b>{sealed.words}</b></p></> : <p className="note" role="status">{sealErr ? 'This browser could not seal the plan, so there is no link to share.' : 'Sealing…'}</p>}
+          <div className="btns"><button className="cta" onClick={() => openPlan({ ...plan, seal: sealed && { words: sealed.words, pub: new URL(sealed.url).searchParams.get('plan').split('~')[1] } })}>Open it as the patient</button>
+            <button className="cta sec" disabled={!sealed} onClick={() => printCard({ url: sealed.url, proc, lines: plan.fields.clinic, words: sealed.words })}>Print the recovery card</button>{sealed && <a className="cta sec" href={'https://wa.me/?text=' + encodeURIComponent('Your recovery plan from the clinic: ' + sealed.url)} target="_blank" rel="noreferrer">Send by WhatsApp</a>}</div>
+          <p className="note">The link holds only the procedure type, its date and your confirmed pause days. No name, no photo. If anyone changes a character, your patient's phone will not open it.</p>
+        </section><SealTry /></>)}
     </>
   );
 }

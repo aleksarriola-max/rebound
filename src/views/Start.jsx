@@ -4,13 +4,14 @@ import HealSequence from '../components/HealSequence.jsx';
 import OneBottle from '../components/OneBottle.jsx';
 import TheCall from '../components/TheCall.jsx';
 
-export default function Start({ openLab, tapPlans, openTap, openBrand, loadPersona, startOnboard, openPharm, openPaper, sceneCtx, onAsk, onOpen }) {
+export default function Start({ startJudge, openLab, tapPlans, openTap, openBrand, loadPersona, startOnboard, openPharm, openPaper, sceneCtx, onAsk, onOpen }) {
   const Entry = ({ i, t, s, onClick }) => <button className="entry" onClick={onClick}><i>{i}</i><div><b>{t}</b><span>{s}</span></div></button>;
   return (
     <>
       <div className="land lead"><span className="wm">REBOUND</span><h1>The first system that learns how your skin heals.</h1><p>Your clinic does the procedure. REBOUND gives you the recovery.</p></div>
       {tapPlans && <OneBottle plans={tapPlans} onTry={openTap} />}
       <div className="land why"><HealSequence /><h2>Why wait? Under the surface, skin is still rebuilding.</h2><p style={{ fontSize: 12 }}>An illustration, not a medical image. Prototype with seeded demo data. Education and support only, never a medical assessment.</p></div>
+      {startJudge && <section className="card"><h2>Judging? You need 90 seconds</h2><p className="sub">Four things to try, then a list of what really ran.</p><button className="cta" onClick={startJudge}>Guide me</button></section>}
       {sceneCtx && <TheCall c={sceneCtx} onAsk={onAsk} onOpen={onOpen} />}
       <section className="card"><p className="eyebrow">Start with a passport</p>
         <div className="menu">

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { runLab, ranked, FRICTIONS, PHASE, segName } from '../lab.js';
 import { simulateLab, WEEKS, PER_WEEK, HIDDEN, grade } from '../labsim.js';
 import { IDEAS, cleanIdeas, searchFor, needText } from '../ideas.js';
+import { note } from '../run.js';
 import { LAB_RESULT as R } from '../../eval/lab-result.js';
 
 const ALCHEMI = 'https://www.loreal.com/en/press-release/group/loreal-and-nvidia-to-accelerate-beauty-discovery-powered-by-predictive-ai-science/'; // copy-guard: definition (a link address, not our words)
@@ -31,7 +32,7 @@ export default function Lab({ S, up, go, initialWeek = WEEKS - 1 }) {
   useEffect(() => { let on = true; fetch('/api/lab').then(x => x.json()).then(d => on && setReal(d)).catch(() => on && setReal({ connected: false })); return () => { on = false; }; }, []);
   const key = l && l.id, mine = (key && ai[key]) || {}, live = useRef(true); useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
   const ask = async () => { setAi(a => ({ ...a, [key]: { busy: true } })); let ideas = [];
-    try { const d = await (await fetch('/api/idea', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ f: l.f, h: l.h, p: l.g.p, s: l.g.s }) })).json(); ideas = cleanIdeas(d.ideas, l.f); } catch (e) { /* offline */ }
+    try { const d = await (await fetch('/api/idea', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ f: l.f, h: l.h, p: l.g.p, s: l.g.s }) })).json(); ideas = cleanIdeas(d.ideas, l.f); note('idea', ideas.length); } catch (e) { /* offline */ }
     if (live.current) setAi(a => ({ ...a, [key]: { ideas, none: !ideas.length } })); };
   const vote = v => up({ labVotes: { ...votes, [l.f]: votes[l.f] === v ? 0 : v } });
   return (<>
@@ -40,7 +41,7 @@ export default function Lab({ S, up, go, initialWeek = WEEKS - 1 }) {
       <p>The Lab reads recoveries and looks for what skin still needs. It makes a bet, waits for new people, and drops what does not hold.</p>
       <div className="labnums"><div><b>{((w + 1) * PER_WEEK).toLocaleString('en-US')}</b><span>recoveries read</span></div><div><b>{count('kept')}</b><span>needs that held up</span></div><div><b>{count('dropped')}</b><span>bets it lost</span></div></div>
       <label htmlFor="labw">Week {w + 1} of {WEEKS}</label><input id="labw" type="range" min="0" max={WEEKS - 1} value={w} onChange={e => { setPlay(false); setW(+e.target.value); }} />
-      <button className="cta" onClick={() => { if (play) { setPlay(false); return; } if (w >= WEEKS - 1) setW(0); setPlay(true); }}>{play ? 'Pause' : 'Watch it learn from week 1'}</button></section>
+      <button className="cta" onClick={() => { note('lab', 'play'); if (play) { setPlay(false); return; } if (w >= WEEKS - 1) setW(0); setPlay(true); }}>{play ? 'Pause' : 'Watch it learn from week 1'}</button></section>
     {l ? <section className="card"><p className="eyebrow">A need that held up</p>
       {best.length > 1 && <div className="chips" role="group" aria-label="Needs that held up">{best.map((x, i) => <button key={x.id} aria-pressed={x === l} onClick={() => setPick(i)}>{FRICTIONS[x.f]}</button>)}</div>}
       <p className="labneed">{FRICTIONS[l.f]}</p><p className="sub">{PHASE[l.h]}, {who(l.g)}</p>

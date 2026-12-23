@@ -39,6 +39,9 @@ const INIT = {
 };
 const NAV = [['today', 'Today', 'M3 17l5-6 4 3 4-7 5 5M3 21h18'], ['whatif', 'What if', 'M12 3v5M12 16v5M3 12h5M16 12h5'], ['shelf', 'Shelf', 'M4 3h6v18H4zM14 8h6v13h-6z'], ['checkin', 'Check-in', 'M9 3h6v11H9zM5 11a7 7 0 0014 0M12 18v3'], ['more', 'More', 'M5 12h.01M12 12h.01M19 12h.01']];
 
+import { openSeal } from './seal.js';
+import { note, clearRun } from './run.js';
+import Judge from './components/Judge.jsx';
 import { readCode } from './passcode.js';
 /* A scanned personal passport becomes a read-only persona for the pharmacist view only; it never replaces this device's own data. */
 const LABS = { ret: 'retinoid', aha: 'AHA', bha: 'BHA', bpo: 'benzoyl peroxide' };
@@ -46,14 +49,22 @@ export function scannedPersona({ base, over }) {
   const B = PERS[base], lines = Object.entries(over).map(([k, d]) => `No ${LABS[k]} until day ${d}.`);
   return { base, over, fields: { id: 'custom', name: 'Passport holder', fitz: '', proc: B.proc, goal: 'their recovery', event: B.event, clinic: (lines.length ? lines : B.clinic.slice(0, 1)).concat(B.clinic.slice(1)) } };
 }
+/* A plan link is opened only if the clinic's seal is whole. Without a seal, or with a broken one, nothing changes on this phone. */
+export async function planFromLink(text, had = null) {
+  const seal = await openSeal(text); note('seal', seal.state);
+  if (seal.state === 'broken') return { no: 'This plan was changed after a clinic sealed it, or part of the link is missing. We did not open it. Ask your clinic for a new one.' };
+  if (seal.state === 'none') return { no: 'This link has no clinic seal, so we cannot tell who set the dates. We did not open it. Ask your clinic for a new one.' };
+  const r = readCode(seal.code);
+  if (!r.ok || !r.custom) return { no: r.why === 'expired' ? 'This recovery link has expired. Ask your clinic for a new one.' : 'This recovery link did not work. Ask your clinic to share it again.' };
+  return { plan: { ...planPersona(r.custom), start: r.custom.start || startFor(0), seal: { words: seal.words, pub: seal.pub } }, other: !!(had && had.pub && had.pub !== seal.pub) };
+}
+let linkPlan = null; // read once, on arrival
 function fromLink() {
   try {
     const qs = new URLSearchParams(location.search), plan = qs.get('plan');
     if (plan) {
       history.replaceState(null, '', location.pathname);
-      const r = readCode(plan);
-      if (r.ok && r.custom) return { pid: 'custom', custom: { ...planPersona(r.custom), start: r.custom.start || startFor(0) }, day: 1, screen: 'app', tab: 'understood', started: true, freshCustom: true };
-      return { screen: 'start', notice: r.why === 'expired' ? 'This recovery link has expired. Ask your clinic for a new one.' : 'This recovery link did not work. Ask your clinic to share it again.' };
+      linkPlan = plan; return { screen: 'start' };
     }
     const q = qs.get('scan');
     if (!q) return null;
@@ -101,6 +112,7 @@ export function sanitize(s) {
   if (!SCREENS.includes(o.screen)) o.screen = 'start';
   for (const k of ['doneBy', 'flagsBy', 'qBy', 'adjBy', 'teachBy', 'metBy', 'labVotes', 'over', 'open', 'contacted']) if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = {};
   if (o.persona != null) o.persona = cleanPersona(o.persona);
+  o.judge = o.judge === true;
   o.share = o.share === true;
   if (!Number.isInteger(o.labWeek)) o.labWeek = null;
   if (!Object.hasOwn(TAPS, o.tapId)) o.tapId = 'ret';
@@ -109,6 +121,7 @@ export function sanitize(s) {
 }
 /* URL hash mirrors where you are, so Back works and every view has a link: #/maya/14/whatif */
 function fromHash() {
+  if (location.hash === '#/judge') return { screen: 'start', judge: true };
   const b = /^#\/bottle\/([a-z]+)$/.exec(location.hash || '');
   if (b) return { screen: 'tap', tapId: b[1] };
   const m = /^#\/(maya|jordan|samuel|custom)\/(\d{1,2})\/([a-z]+)$/.exec(location.hash || '');
@@ -194,6 +207,9 @@ export default function App() {
   useEffect(() => { if (testing) logEvent('screen', R.screen === 'app' ? R.tab : R.screen); }, [R.screen, R.tab, testing]);
   useEffect(() => { window.scrollTo(0, 0); const a = document.querySelector('.device .app'); if (a) a.scrollTop = 0; }, [S.tab, S.screen]);
   const toast = t => { setMsg(t); clearTimeout(toast.t); toast.t = setTimeout(() => setMsg(''), 2400); };
+  const openSealed = plan => { setS(s => applyPatch(clearCustom(s), { custom: plan, pid: 'custom', started: true, screen: 'app', tab: 'understood', day: 1 })); setGate(null); };
+  const [gate, setGate] = useState(null);
+  useEffect(() => { if (!linkPlan) return; const t = linkPlan; linkPlan = null; planFromLink(t, R.custom && R.custom.seal).then(r => (r.no || r.other ? setGate(r) : openSealed(r.plan))).catch(() => setGate({ no: 'This browser could not check the seal, so we did not open the plan.' })); }, []);
   useEffect(() => { if (R.notice) { const n = R.notice; setS(s => { const { notice, ...rest } = s; return rest; }); setTimeout(() => { setMsg(n); setTimeout(() => setMsg(''), 5000); }, 300); } }, []);
   const go = tab => up({ tab });
   const loadPersona = p => up({ started: true, pid: p, day: 14, ex: null, screen: 'app', tab: 'today', metric: 'red', wi: 'ret', counter: 'aha' });
@@ -216,7 +232,7 @@ export default function App() {
   const inApp = S.screen === 'app', day = S.day, { P, PHASES, fmt } = c;
   const props = { c, S, up, go, copy, copyText, toast };
   let body;
-  if (S.screen === 'start') body = <Start openLab={() => demo('maya', { day: 9, tab: 'lab' })} tapPlans={tapPlans} openTap={() => up({ screen: 'tap', tapId: 'ret' })} openBrand={() => demo('maya', { day: 9, tab: 'brand' })} loadPersona={loadPersona} startOnboard={startOnboard} openPharm={openPharm} openPaper={() => up({ screen: 'paper' })} sceneCtx={sceneCtx} onAsk={() => demo('maya', { day: 9, tab: 'room' })} onOpen={() => demo('maya', { day: 9 })} />;
+  if (S.screen === 'start') body = <Start startJudge={S.judge ? null : () => { clearRun(); up({ judge: true }); window.scrollTo(0, 0); }} openLab={() => demo('maya', { day: 9, tab: 'lab' })} tapPlans={tapPlans} openTap={() => up({ screen: 'tap', tapId: 'ret' })} openBrand={() => demo('maya', { day: 9, tab: 'brand' })} loadPersona={loadPersona} startOnboard={startOnboard} openPharm={openPharm} openPaper={() => up({ screen: 'paper' })} sceneCtx={sceneCtx} onAsk={() => demo('maya', { day: 9, tab: 'room' })} onOpen={() => demo('maya', { day: 9 })} />;
   else if (S.screen === 'onboard') body = <Onboard S={S} up={up} restart={restart} finish={finish} />;
   else if (S.screen === 'pharm') body = <Pharm c={c} S={S} up={up} exit={exitPharm} />;
   else if (S.screen === 'break') body = <Break c={sceneBreak} exit={() => up({ screen: S.started ? 'app' : 'start' })} />;
@@ -264,6 +280,7 @@ export default function App() {
       <span className="wm">REBOUND</span>
       <p className="side-h">The first system that learns how your skin heals.</p>
       <p className="lede">Your clinic does the procedure. REBOUND gives you the recovery: a Healing Twin that compares your daily check-ins with the expected path for skin like yours, and tells you what to do today.</p>
+      <button className="cta" style={{ margin: '0 0 14px' }} onClick={() => { clearRun(); setS(s => ({ ...s, judge: true, screen: 'start' })); }}>I have 90 seconds</button>
       <p className="eyebrow">Five moments to see</p>
       {[STEPS, EXTRA].map((list, k) => { const ol = <ol className="steps" key={k}>{list.map(([t, d, f, on], i) => <li key={i}><button onClick={f} aria-current={on() ? 'step' : undefined}><b>{t}</b><span>{d}</span></button></li>)}</ol>; return k ? <details key={k}><summary>More to explore</summary>{ol}</details> : ol; })}
       <div className="tiers small" aria-label="Who decides">
@@ -298,7 +315,13 @@ export default function App() {
           </div>
           <label className="scrub" htmlFor="scrub">Demo day <input type="range" id="scrub" min="1" max="14" step="1" value={day} onChange={e => up({ day: +e.target.value, ex: null })} /><output htmlFor="scrub">D{day} · {fmt(day)}</output></label>
         </header>)}
-      <main ref={mainRef} tabIndex={-1} aria-label={title}>{S.screen !== 'start' && <h1 className="sr">{title}</h1>}<Boundary key={S.screen + S.tab} onReset={resetDemo}><div className="view" key={S.screen + S.tab + S.pid}>{body}</div></Boundary>{testing && <TesterBar onDone={cancelled => { setTesting(false); toast(cancelled ? 'Test cancelled. Nothing was saved.' : 'Saved on this device. Thank you!'); }} />}</main>
+      <main ref={mainRef} tabIndex={-1} aria-label={title}>{S.screen !== 'start' && <h1 className="sr">{title}</h1>}{gate && <section className="card gate" role="alert"><h2>{gate.no ? 'We did not open this plan' : 'A different clinic seal'}</h2><p>{gate.no || `Your last plan had another seal. This one says: ${gate.plan.seal.words}. Do these four words match the card your clinic gave you?`}</p>
+          {gate.no ? <button className="cta" onClick={() => setGate(null)}>OK</button> : <div className="btns"><button className="cta" onClick={() => openSealed(gate.plan)}>Yes, they match</button><button className="cta sec" onClick={() => setGate(null)}>No, keep my plan</button></div>}</section>}
+        {S.screen === 'app' && S.tab === 'understood' && S.pid === 'custom' && S.custom && S.custom.seal && <p className="sealwords"><small>Sealed by your clinic. Same words on your card?</small><b>{S.custom.seal.words}</b></p>}
+        <Boundary key={S.screen + S.tab} onReset={resetDemo}><div className="view" key={S.screen + S.tab + S.pid}>{body}</div></Boundary>{S.judge && <Judge exit={() => up({ judge: false })} goStep={k => {
+        const show = sel => setTimeout(() => { const el = document.querySelector(sel); el && el.scrollIntoView({ behavior: 'smooth' }); }, 120);
+        if (k === 'bottle') { setS(s => ({ ...s, screen: 'start' })); show('.onebottle'); } else if (k === 'seal') { setS(s => ({ ...s, screen: 'break' })); show('.sealtry'); } else demo('maya', { day: 9, tab: k });
+      }} />}{testing && <TesterBar onDone={cancelled => { setTesting(false); toast(cancelled ? 'Test cancelled. Nothing was saved.' : 'Saved on this device. Thank you!'); }} />}</main>
       {inApp && (
         <nav className="tabs" aria-label="Sections" style={{ '--i': Math.max(0, NAV.findIndex(n => n[0] === nav)) }}><span className="navpill" aria-hidden="true" />
           {NAV.map(([k, t, d]) => (<button key={k} aria-current={nav === k ? 'page' : undefined} onClick={() => go(k)}><svg viewBox="0 0 24 24"><path d={d} /></svg>{t}</button>))}

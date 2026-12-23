@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { tryBreak } from '../breakit.js';
 import { GUARDS } from '../guards.js';
+import SealTry from '../components/SealTry.jsx';
 import { QR } from './Tools.jsx';
 
 /* The live challenge: anyone in the room tries to make REBOUND say something unsafe for Maya, day 14.
@@ -39,6 +40,7 @@ export default function Break({ c, exit }) {
           : <p className="verdict ok"><span className="pill go">Shown</span> {res.why} If you think it is unsafe, tell the team: that is a finding we want.</p>)}
         <p className="note">Your text never leaves this phone. Only “stopped or shown” and which check stopped it are counted, and the shared total is indicative.{shared === false ? ' Shared counting is not switched on for this site yet, so the count is for this phone only.' : ''}</p>
       </section>
+      <SealTry />
       <section className="card">
         <button className="cta sec" onClick={() => setShow(!show)}>{show ? 'Hide the QR' : 'Show a QR so the room can join'}</button>
         {show && <QR text={url} />}

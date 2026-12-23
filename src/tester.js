@@ -1,5 +1,6 @@
 /* Silent test sessions with real people, kept on this device only. A session records which screens were opened,
    when the first decision was made, and three short answers. No names, no contact details, no photos. */
+import { note } from './run.js';
 const KEY = 'rebound-tests', LIVE = 'rebound-test-live';
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch (e) { return d; } };
 const write = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage blocked */ } };
@@ -7,6 +8,7 @@ const write = (k, v) => { try { v === null ? localStorage.removeItem(k) : localS
 export const activeTest = () => read(LIVE, null);
 export function startTest(now = Date.now()) { const t = { t0: now, ev: [] }; write(LIVE, t); return t; }
 export function logEvent(kind, what, now = Date.now()) {
+  note(kind, what);
   const t = activeTest(); if (!t) return;
   const last = t.ev[t.ev.length - 1];
   if (kind === 'screen' && last && last.k === 'screen' && last.w === what) return;

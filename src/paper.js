@@ -1,6 +1,7 @@
 /* From a clinic's aftercare sheet to a patient's plan. The clinician confirms every date; nothing is invented.
    The patient link holds only the demo base, day 1, what is shared and the confirmed pause days. */
 import { PERS } from './data.js';
+import { clinicKey, sealCode, wordsOf } from './seal.js';
 import { makeCode } from './passcode.js';
 
 const LABS = { ret: 'retinoid', aha: 'AHA', bha: 'BHA', bpo: 'benzoyl peroxide' };
@@ -24,6 +25,8 @@ export function planFrom(proc, items, start) {
   if (start) p.start = start;
   return p;
 }
+/* Every character of the link is signed by the clinic's device. This is the only kind of plan a patient's phone opens. */
+export async function sealedPlan(plan, origin) { const key = await clinicKey(), u = new URL(planUrl(plan, origin)); u.searchParams.set('plan', await sealCode(u.searchParams.get('plan'), key)); return { url: u.toString(), words: await wordsOf(key.pub) }; }
 export const planUrl = (plan, origin = typeof location !== 'undefined' ? location.origin : 'https://rebound-8xg.pages.dev') =>
   `${origin}/?plan=${encodeURIComponent(makeCode('custom', plan, 1, { checkins: true, shelf: true, days: 30 }))}`;
 
