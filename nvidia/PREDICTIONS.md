@@ -20,3 +20,5 @@ I think:
 7. When a reader gives a date EARLIER than the sheet, the other one will disagree in at least 4 of 5 cases.
 
 Breaks if: both give the same early date often. Then two readers are theatre, and we should not ship them.
+
+**Changed before any sheet was read:** Nemotron 3 Super was retired from Cloudflare Workers AI on Nov 20, 2026 and has no successor there. We found out by calling it, not from its page. The second reader is therefore not from NVIDIA. Prediction 5 now applies to whichever live model is chosen (gpt-oss-120b or Mistral Small 3.1), prediction 6 is dropped, prediction 7 stands.

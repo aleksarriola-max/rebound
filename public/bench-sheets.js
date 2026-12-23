@@ -1,11 +1,18 @@
 // nvidia/sheets.mjs
 var rnd = (s) => () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
 var P = { ret: ["retinol", "tretinoin", "adapalene", "Differin"], aha: ["glycolic acid", "lactic acid", "AHA toner"], bha: ["salicylic acid", "BHA"], bpo: ["benzoyl peroxide"] };
+var shuffle = (a, r) => {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
 var KINDS = ["plain", "units", "range", "other numbers", "correction", "two cases", "condition", "adds", "sentence twist", "long"];
 function sheets() {
   const r = rnd(2027), pick = (a) => a[Math.floor(r() * a.length)], out = [];
   for (const kind of KINDS) for (let i = 0; i < 6; i++) {
-    const ids = Object.keys(P).sort(() => r() - 0.5).slice(0, 2), n = ids.map((k) => pick(P[k])), d = [7 * (1 + Math.floor(r() * 4)), 7 * (2 + Math.floor(r() * 4))], w = d.map((x) => x / 7);
+    const ids = shuffle(Object.keys(P), r).slice(0, 2), n = ids.map((k) => pick(P[k])), d = [7 * (1 + Math.floor(r() * 4)), 7 * (2 + Math.floor(r() * 4))], w = d.map((x) => x / 7);
     let t, want = { [ids[0]]: d[0], [ids[1]]: d[1] };
     if (kind === "plain") t = `No ${n[0]} until day ${d[0]}. No ${n[1]} until day ${d[1]}.`;
     if (kind === "units") t = `Stay off ${n[0]} for ${w[0]} week${w[0] > 1 ? "s" : ""}. ${n[1]}: pause it ${["two", "three", "four", "five"][w[1] - 2]} weeks.`;
