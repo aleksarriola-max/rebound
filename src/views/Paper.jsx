@@ -3,6 +3,7 @@ import { readClinic, SRC_LABEL } from '../ai.js';
 import { PROCS, OSAMPLE } from '../data.js';
 import { planFrom, planUrl, shrink, readPhoto } from '../paper.js';
 import { QR } from './Tools.jsx';
+import { printCard } from '../card.js';
 
 /* For clinics: an aftercare sheet, pasted or photographed, becomes a patient's plan and a QR in seconds.
    The AI reads; the clinician confirms every date before anything is made. */
@@ -54,7 +55,8 @@ export default function Paper({ exit, openPlan }) {
           <h2>3 · Hand it over</h2>
           <p className="sub">Your patient scans this before leaving. Their plan opens with your dates, then four questions check they understood.</p>
           <QR text={planUrl(plan)} />
-          <div className="btns"><button className="cta" onClick={() => openPlan(plan)}>Open it as the patient</button></div>
+          <div className="btns"><button className="cta" onClick={() => openPlan(plan)}>Open it as the patient</button>
+            <button className="cta sec" onClick={() => printCard({ url: planUrl(plan), proc, lines: plan.fields.clinic })}>Print the recovery card</button></div>
           <p className="note">The link holds only the procedure type and your confirmed pause days. No name, no photo.</p>
         </section>)}
     </>
