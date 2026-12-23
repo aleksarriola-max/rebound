@@ -2,7 +2,7 @@
 
 After a skin procedure, strong creams have to wait, and how long depends on the person. REBOUND puts each clinic's date on the bottle: tap it with your phone and it says yes or not yet.
 
-![One bottle, tapped by three phones: Maya waits 7 more nights, Samuel 14](docs/scene.webp)
+![One bottle, tapped by three phones: Maya not yet, Jordan yes, Samuel not yet](docs/scene.webp)
 
 **Try it (60 seconds, no account):** https://rebound-8xg.pages.dev · **Judging?** https://rebound-8xg.pages.dev/#/judge
 

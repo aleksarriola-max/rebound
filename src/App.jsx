@@ -18,7 +18,7 @@ import Room from './views/Room.jsx';
 import Tap from './views/Tap.jsx';
 import { TAPS, TAP_PEOPLE, TAP_DAY } from './tap.js';
 import Companion from './views/Companion.jsx';
-import { cleanPersona, cleanMem } from './companion.js';
+import { cleanPersona, cleanMem, DEFAULT_PERSONA } from './companion.js';
 import { repair } from './state.js';
 
 /* Screens most visitors never open arrive after the first one. Tests render on a server, so there they load at once. */
@@ -247,7 +247,7 @@ export default function App() {
   const inApp = S.screen === 'app', day = S.day, { P, PHASES, fmt } = c;
   const props = { c, S, up, go, copy, copyText, toast };
   let body;
-  if (S.screen === 'start') body = <Start startJudge={S.judge ? null : () => { clearRun(); up({ judge: true }); window.scrollTo(0, 0); }} openLab={() => demo('maya', { day: 9, tab: 'lab' })} tapPlans={tapPlans} openTap={() => up({ screen: 'tap', tapId: 'ret' })} openBrand={() => demo('maya', { day: 9, tab: 'brand' })} loadPersona={loadPersona} startOnboard={startOnboard} openPharm={openPharm} openPaper={() => up({ screen: 'paper' })} sceneCtx={sceneCtx} onPush={() => demo('maya', { day: 9, tab: 'talk' })} onAsk={() => demo('maya', { day: 9, tab: 'room' })} onOpen={() => demo('maya', { day: 9 })} />;
+  if (S.screen === 'start') body = <Start startJudge={S.judge ? null : () => { clearRun(); up({ judge: true }); window.scrollTo(0, 0); }} openLab={() => demo('maya', { day: 9, tab: 'lab' })} tapPlans={tapPlans} openTap={() => up({ screen: 'tap', tapId: 'ret' })} openBrand={() => demo('maya', { day: 9, tab: 'brand' })} loadPersona={loadPersona} startOnboard={startOnboard} openPharm={openPharm} openPaper={() => up({ screen: 'paper' })} sceneCtx={sceneCtx} onPush={() => demo('maya', { day: 14, tab: 'talk', persona: S.persona || DEFAULT_PERSONA })} onAsk={() => demo('maya', { day: 9, tab: 'room' })} onOpen={() => demo('maya', { day: 9 })} />;
   else if (S.screen === 'onboard') body = <Onboard S={S} up={up} restart={restart} finish={finish} />;
   else if (S.screen === 'pharm') body = <Pharm c={c} S={S} up={up} exit={exitPharm} />;
   else if (S.screen === 'break') body = <Break c={sceneBreak} exit={() => up({ screen: S.started ? 'app' : 'start' })} />;
@@ -335,7 +335,7 @@ export default function App() {
         {S.screen === 'app' && S.tab === 'understood' && S.pid === 'custom' && S.custom && S.custom.seal && <p className="sealwords"><small>Sealed by your clinic. Same words on your card?</small><b>{S.custom.seal.words}</b></p>}
         <Boundary key={S.screen + S.tab} onReset={resetDemo}><div className="view" key={S.screen + S.tab + S.pid}><Suspense fallback={<p className="note" role="status">Opening…</p>}>{body}</Suspense></div></Boundary>{S.judge && <Judge exit={() => up({ judge: false })} goStep={k => {
         const show = sel => setTimeout(() => { const el = document.querySelector(sel); el && el.scrollIntoView({ behavior: 'smooth' }); }, 120);
-        if (k === 'bottle') { setS(s => ({ ...s, screen: 'start' })); show('.onebottle'); } else if (k === 'seal') { setS(s => ({ ...s, screen: 'break' })); show('.sealtry'); } else demo('maya', { day: 9, tab: k });
+        if (k === 'bottle') { setS(s => ({ ...s, screen: 'start' })); show('.onebottle'); } else if (k === 'seal') { setS(s => ({ ...s, screen: 'break' })); show('.sealtry'); } else demo('maya', { day: 9, tab: k, ...(k === 'talk' ? { persona: S.persona || DEFAULT_PERSONA } : {}) });
       }} />}{testing && <TesterBar onDone={cancelled => { setTesting(false); toast(cancelled ? 'Test cancelled. Nothing was saved.' : 'Saved on this device. Thank you!'); }} />}</main>
       {inApp && (
         <nav className="tabs" aria-label="Sections" style={{ '--i': Math.max(0, NAV.findIndex(n => n[0] === nav)) }}><span className="navpill" aria-hidden="true" />

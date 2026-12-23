@@ -15,7 +15,7 @@ if arm == "people":
     kw["aggregator"] = ByPeople()
 name = f"{arm}-{spread}-{seed}-{C}"
 rec = NumpyFedAvgRecipe(name=name, model=start(), min_clients=C, num_rounds=R, train_script=f"{H}/client.py", train_args=f"--seed {seed} --spread {spread} --clinics {C} --home {H}", aggregator_data_kind=DataKind.WEIGHT_DIFF, params_transfer_type=TransferType.DIFF, **kw)
-if arm == "filter": rec.add_client_output_filter(PercentilePrivacy())  # NVIDIA's defaults: percentile 10, gamma 0.01
+if arm == "filter": rec.add_client_output_filter(PercentilePrivacy(), tasks=["train"])  # NVIDIA's defaults: percentile 10, gamma 0.01
 t = time.time(); run = rec.execute(SimEnv(num_clients=C, num_threads=C, workspace_root="/tmp/nv/ws")); res = run.get_result()
 f = [x for x in glob.glob(f"/tmp/nv/ws/{name}/**/*", recursive=True) if x.endswith((".npy", ".npz")) or "FL_global" in x]
 print("FILES", res, f, file=sys.stderr)

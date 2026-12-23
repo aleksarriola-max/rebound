@@ -1,5 +1,19 @@
-# Notes for the NVIDIA FLARE team (written, not sent)
+# Notes for the NVIDIA FLARE team (written, not sent; the owner of this repository decides)
 FLARE 2.9.2, Python 3.13, CPU, simulator, `NumpyFedAvgRecipe`.
+
+## 0. `add_client_output_filter(filter)` crashes when `tasks` is left out
+- **Steps:**
+```python
+from nvflare.app_common.filters.percentile_privacy import PercentilePrivacy
+from nvflare.app_common.np.recipes.fedavg import NumpyFedAvgRecipe
+open("client.py", "w").close()
+r = NumpyFedAvgRecipe(name="x", model=[1.0], min_clients=2, num_rounds=1, train_script="client.py")
+r.add_client_output_filter(PercentilePrivacy())   # TypeError: 'NoneType' object is not iterable
+```
+- **Expected:** the signature says `tasks: Optional[List[str]] = None`.
+- **Got:** `base_app_config.py`, `_add_task_filter`, does `set(tasks)` on `None`. With `tasks=["train"]` it works. **Already fixed by NVIDIA** on their main branch (see #5778 and #5923), so there is nothing to report; release 2.9.2 of Dec 22, 2026 still has it.
+- **Who it hurts:** anyone adding a privacy filter for the first time.
+- **Until the next release:** pass `tasks=["train"]`.
 
 ## 1. Averaging by site size starves a parameter that few sites can train
 - **Steps:** `python nvidia/run.py plain 3 1 6`, then `... 12`, then `... 24`. The same 36 people with one skin type stay in the same 3 sites; other sites join.
