@@ -1,4 +1,5 @@
 import React from 'react';
+import CostSim from '../components/CostSim.jsx';
 import FedSim from '../components/FedSim.jsx';
 import { GUARDS } from '../guards.js';
 import { CASES } from '../../eval/cases.js';
@@ -36,6 +37,14 @@ export const CRITERIA = [
     { s: 'fact', t: 'About 20.5 million non-surgical aesthetic procedures were performed in 2024 (ISAPS), chemical peels among the five most common.' },
     { s: 'fact', t: "L'Oréal Dermatological Beauty reaches about 320,000 healthcare professionals a year." },
     { s: 'built', t: 'A new procedure is a new template of clinician dates, not new code: three procedures run in the demo.' } ] },
+];
+
+/* Who it is for: what published sources say about these patients, and what REBOUND does about it. */
+export const AUDIENCE = [
+  { k: 'Mostly women, most of them 35 to 54', v: 'In AmSpa\'s 2022 report women were 88% of medical spa patients, and 35 to 54 was the largest age group (52%).', do: 'Maya is 24 and the plan is the same at any age: dates, not looks.', src: 'https://www.americanmedspa.org/news/the-2022-medical-spa-state-of-the-industry-executive-summary-in-context/' },
+  { k: 'People over 66 are the fastest growing', v: 'The American Society of Plastic Surgeons reported 24% more cosmetic procedures in people aged 66 and over in 2025.', do: 'Simple view: three lines and large text, one tap away on Today.', src: 'https://www.americanmedspa.org/?p=21228' },
+  { k: 'Men want short routines', v: 'A review of skincare for men describes a preference for streamlined routines and clear, practical language.', do: 'The same Simple view, and a companion that can be told to get straight to the point.', src: 'https://www.thieme-connect.de/products/ejournals/abstract/10.1055/a-2680-4309' },
+  { k: 'Most people stop opening health apps', v: 'A review of lifestyle and mental health apps found a median of 70% of users gone within 100 days.', do: 'REBOUND is built to end: about 30 days, with reminders in your own calendar and nothing to install.', src: 'https://www.jmir.org/2024/1/e56897' },
 ];
 
 export const KPIS = [
@@ -76,7 +85,7 @@ export const NVIDIA = [
 ];
 
 export const ASKS = [
-  { t: 'WhatsApp from the clinic QR (designed)', s: 'The patient scans a QR at the clinic and the companion continues on WhatsApp, the way Bot MD follows up on Allergan procedures. Same rules and checks; needs the WhatsApp Business API, not built.' },
+  { t: 'WhatsApp conversation from the clinic QR (designed)', s: 'Built: sending the plan or the helper message through WhatsApp with one tap. Not built: the patient scans a QR at the clinic and the companion continues on WhatsApp, the way Bot MD follows up on Allergan procedures. Same rules and checks; needs the WhatsApp Business API, not built.' },
   { t: 'Procedure-tagged product data', s: 'SkinCeuticals already publishes, per procedure, which products are tested for the recovery period. As data, that would turn REBOUND\'s demo rules into brand-backed ones. Built for one product: Phyto Corrective Gel now carries a brand-tested rule with its public source.' },
   { t: 'One rule source for clinic and shelf', s: 'Our demo rule holds hydrating serums until day 3, while SkinCeuticals positions Hydrating B5 and Phyto Corrective for use right after procedures. A dermatology review should settle such conflicts once, for every clinic.' },
   { t: 'Which products are still sold where', s: 'While choosing products we found items discontinued in one country and sold in another, such as the Vichy clay mask. A shelf check must know the person\'s market.' },
@@ -110,10 +119,18 @@ export default function Brief({ go, up }) {
             <ul>{c.points.map((pt, i) => <li key={i}><span className={'tag ' + S_TONE[pt.s]}>{S_LABEL[pt.s]}</span> {pt.t}</li>)}</ul></div>))}
       </section>
       <section className="card">
+        <h2>Who it is for</h2>
+        <p className="sub">What published sources say, and what we did about it.</p>
+        <div className="list">{AUDIENCE.map(a => (<div className="row brief" key={a.k}><div className="t"><b>{a.k}</b><span>{a.v} <a href={a.src} target="_blank" rel="noreferrer">Source</a></span><span style={{ color: 'var(--ink)' }}>{a.do}</span></div></div>))}</div>
+        <button className="cta sec" style={{ marginTop: 10 }} onClick={() => up({ pid: 'samuel', day: 10, simple: true, tab: 'today' })}>See Samuel's Simple view</button>
+        <p className="note">US figures, from different years and samples. The gap we could not find data for: how many people misread their aftercare sheet. The pilot measures it.</p>
+      </section>
+      <section className="card">
         <h2>How we would measure it</h2>
         <div className="list">{KPIS.map(k => (<div className="row brief" key={k.k}><div className="t"><b>{k.k}</b><span>{k.target}</span></div></div>))}</div>
         <h3 style={{ marginTop: 14 }}>The business model</h3>
         <div className="list">{MODEL.map(m => (<div className="row brief" key={m.k}><div className="t"><b>{m.k} <span className="tag wait">{m.s}</span></b><span>{m.v}</span></div></div>))}</div>
+        <CostSim />
         <p className="note">Sources: ISAPS Global Survey 2024; L'Oréal Dermatological Beauty division page. Estimates are ours and not validated.</p>
       </section>
       <section className="card">

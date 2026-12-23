@@ -572,3 +572,5 @@ a.cta{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .lab-res{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--soft)}
 .cmsg{display:block;margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--tint);font-size:13px}.cmsg b{display:block}
 .danger-line{font-size:13px;margin:10px 0 0;padding:8px 10px;border-radius:10px;background:var(--warn-bg);color:var(--ink)}.danger-line a{color:inherit;font-weight:700}
+.simple{font-size:19px}.simple h2{font-size:28px}.simple ol{margin:8px 0 16px;padding-left:26px}.simple li{margin:0 0 16px}.simple li b{display:block;font-size:20px}.simple li span{display:block;line-height:1.45}.simple .cta{font-size:19px;padding:16px}.simple .sub{font-size:16px;margin-top:12px}
+.simple-on{margin:0 0 8px auto;font-size:14px}

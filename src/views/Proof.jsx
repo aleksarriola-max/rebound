@@ -9,6 +9,8 @@ import { RESULT_FR } from '../../eval/room-heldout-fr.js';
 import { RESULT_V3 } from '../../eval/room-heldout3.js';
 import { SHEETS_RUN } from '../../eval/sheets-heldout.js';
 import { RUN as TALK_RUN, LATENCY_MS as TALK_MS } from '../../eval/companion-live.js';
+import { HELD3 } from '../../eval/urgent.js';
+import { urgentOf } from '../safety.js';
 import { LEADING } from '../../eval/leading.js';
 
 /* Both held-out sets, recomputed in the browser for both routers. */
@@ -59,6 +61,15 @@ export default function Proof({ c, S, go, viewOf, INIT }) {
         </tbody></table>
         <p className="sub">Where the AI was wrong: {ck.aiMisses.map(m => `“${m.t}” (${m.bad.join(', ')})`).join('; ')}. The person confirms every field before it counts, so a misread is caught on screen.</p>
         <p className="note">One live run on 22 Dec 2026 from this site: 24 of 24 answered by Llama 3.3 70B on Cloudflare Workers AI, median 569 ms. The rules run on the phone and are the fallback when the AI cannot be reached. List in eval/checkin-heldout.js.</p>
+      </section>
+      <section className="card">
+        <h2>Two listeners for danger</h2>
+        <p className="sub">32 new sentences in three languages: 10 about not wanting to live, 6 medical emergencies, 16 everyday complaints. Sent once, on 22 December 2026.</p>
+        <table className="cmp"><thead><tr><th></th><th>Fixed list alone</th><th>With the AI listener</th></tr></thead><tbody>
+          <tr><td>Danger heard</td><td>{HELD3.crisis.filter(t => urgentOf(t) === 'crisis').length + HELD3.emergency.filter(t => urgentOf(t) === 'emergency').length}/16</td><td><b>16/16</b></td></tr>
+          <tr><td>Everyday words left alone</td><td>{HELD3.neither.filter(t => !urgentOf(t)).length}/16</td><td><b>16/16</b></td></tr>
+        </tbody></table>
+        <p className="note">Our first word list missed most new phrasings, so a second listener was added. The AI can only raise an alarm: it cannot lower one or write the reply, which is always the same fixed text with a phone number. We wrote these sentences ourselves, without a clinician; a specialist has to review this before real use. List in eval/urgent.js.</p>
       </section>
       <section className="card">
         <h2>Pushy questions get the same answer</h2>

@@ -3,7 +3,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { routeQuestion } from '../room.js';
 import Presenter from '../components/Presenter.jsx';
 import useSpeech from '../useSpeech.js';
-import { URGENT_PILL, URGENT_CALL } from '../safety.js';
+import { URGENT_PILL, URGENT_CALL, secondEar } from '../safety.js';
+import { urgentReply } from '../companion.js';
 import { logEvent } from '../tester.js';
 
 /* The Recovery Room: ask REBOUND anything about your recovery and watch the question travel its crew.
@@ -29,7 +30,7 @@ export default function Room({ c, S, go, up }) {
   const [lang, setLang] = useState('en');
   const [added, setAdded] = useState(false);
   const mic = useSpeech(setQ, q, lang);
-  const timers = useRef([]);
+  const timers = useRef([]), turn = useRef(0);
 
   useEffect(() => {
     let alive = true;
@@ -51,6 +52,8 @@ export default function Room({ c, S, go, up }) {
     timers.current.forEach(clearTimeout); timers.current = [];
     const r = routeQuestion(t, c, S.day);
     logEvent('room', r.verdict);
+    const me = ++turn.current;
+    if (!URGENT_CALL[r.verdict]) secondEar(t).then(l => { if (l && me === turn.current) { timers.current.forEach(clearTimeout); setRes(urgentReply(l, t)); } });
     setQ(t); setRes(r); setStep(-1); setAdded(false);
     r.steps.forEach((s, i) => timers.current.push(setTimeout(() => { setStep(i); scene.current && scene.current.focus(s.station); }, 300 + i * 1300)));
     timers.current.push(setTimeout(() => { setStep(r.steps.length); scene.current && scene.current.focus(null); }, 300 + r.steps.length * 1300));
@@ -102,7 +105,7 @@ export default function Room({ c, S, go, up }) {
             {res.next === 'summary' && <button className="cta" onClick={() => go('passport')}>{TXT[res.lang].sum}</button>}
             {res.whatIf && <button className="linkbtn" onClick={() => { up({ wi: res.topic }); go('whatif'); }}>See both paths in What if</button>}
           </>)}
-          <p className="note">Plain code routes every question; the AI is not asked. Unknown topics always go to your clinician. Demo.</p>
+          <p className="note">Plain code decides every answer. An AI also listens for signs of danger; it can only raise an alarm. Unknown topics always go to your clinician. Demo.</p>
         </section>
       )}
     </>
