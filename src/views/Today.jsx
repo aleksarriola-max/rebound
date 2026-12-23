@@ -3,6 +3,7 @@ import Chart from '../components/Chart.jsx';
 import PhaseRing from '../components/PhaseRing.jsx';
 import Empty from '../components/Empty.jsx';
 import TwinTile, { tintOf } from '../components/TwinTile.jsx';
+import Simple from './Simple.jsx';
 import { r1, clamp } from '../engine.js';
 
 export default function Today({ c, S, up, go, copy }) {
@@ -20,8 +21,10 @@ export default function Today({ c, S, up, go, copy }) {
   const next = S.flags.length ? null : !checked ? ['Do your 30-second check-in', 'It keeps your Twin accurate and rewrites tomorrow.', () => go('checkin'), 'Check in now']
     : slots[0][1] < slots[0][2] ? ['Finish your morning routine', `${slots[0][1]} of ${slots[0][2]} steps done.`, () => document.getElementById('routine')?.scrollIntoView({ behavior: 'smooth' }), 'See routine']
     : ['You are done for now', soon ? `${soon.name} comes back on day ${soon.from} (${fmt(soon.from)}).` : 'Nothing else today.', () => go('whatif'), 'Ask a what-if'];
+  if (S.simple) return <Simple c={c} S={S} up={up} go={go} rev={rev} checked={checked} />;
   return (
     <>
+      <button className="linkbtn simple-on" onClick={() => up({ simple: true })}>Simple view: just tonight, in large text</button>
       {rev && (
         <section className="card alert">
           <h2>Your trend changed direction on day {day}</h2>

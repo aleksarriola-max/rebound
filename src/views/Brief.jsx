@@ -1,4 +1,5 @@
 import React from 'react';
+import CostSim from '../components/CostSim.jsx';
 import FedSim from '../components/FedSim.jsx';
 import { GUARDS } from '../guards.js';
 import { CASES } from '../../eval/cases.js';
@@ -38,6 +39,14 @@ export const CRITERIA = [
     { s: 'built', t: 'A new procedure is a new template of clinician dates, not new code: three procedures run in the demo.' } ] },
 ];
 
+/* Who it is for: what published sources say about these patients, and what REBOUND does about it. */
+export const AUDIENCE = [
+  { k: 'Mostly women, most of them 35 to 54', v: 'In AmSpa\'s 2022 report women were 88% of medical spa patients, and 35 to 54 was the largest age group (52%).', do: 'Maya is 24 and the plan is the same at any age: dates, not looks.', src: 'https://www.americanmedspa.org/news/the-2022-medical-spa-state-of-the-industry-executive-summary-in-context/' },
+  { k: 'People over 66 are the fastest growing', v: 'The American Society of Plastic Surgeons reported 24% more cosmetic procedures in people aged 66 and over in 2025.', do: 'Simple view: three lines and large text, one tap away on Today.', src: 'https://www.americanmedspa.org/?p=21228' },
+  { k: 'Men want short routines', v: 'A review of skincare for men describes a preference for streamlined routines and clear, practical language.', do: 'The same Simple view, and a companion that can be told to get straight to the point.', src: 'https://www.thieme-connect.de/products/ejournals/abstract/10.1055/a-2680-4309' },
+  { k: 'Most people stop opening health apps', v: 'A review of lifestyle and mental health apps found a median of 70% of users gone within 100 days.', do: 'REBOUND is built to end: about 30 days, with reminders in your own calendar and nothing to install.', src: 'https://www.jmir.org/2024/1/e56897' },
+];
+
 export const KPIS = [
   { k: 'Check-ins completed in the first 14 days', target: 'Pilot target: 70% or more' },
   { k: 'Questions answered without a phone call', target: 'Pilot target: 6 in 10' },
@@ -63,7 +72,7 @@ export const RESPONSIBLE = [
   { k: 'Medical ethics', built: true, how: 'The clinician’s instructions always come first. Plain rules decide anything safety-related. The AI only puts the decision into words. Anything without a rule goes back to the clinic.', tab: ['maya', 'rules'], cta: 'See every rule and its source' },
   { k: 'Human oversight', built: true, how: 'A change in direction, or a ticked warning sign, sends one summary to the clinic. The person and the clinic decide; REBOUND never does.', tab: ['maya', 'clinic'], cta: 'See the clinic view' },
   { k: 'Data privacy', built: true, how: 'Face photos never leave the phone. A photo of an aftercare sheet or a product label is sent once, only to be typed out, and REBOUND does not save it. A shared link carries only the recovery day and what the person chose to share, with no name, ratings or photos, and it expires. Export and delete are designed for the production build.', tab: ['maya', 'passport'], cta: 'See sharing' },
-  { k: 'Says it is an AI, with a crisis protocol', built: true, how: 'The companion opens every conversation by saying it is an AI, not a person or a professional, and names that claim a medical role are refused. Words about self-harm in English, Spanish or French get a fixed reply with a crisis line (988 in the US, 3114 in France) and never reach the AI. Built with California’s companion-chatbot law (SB 243) in mind.', tab: ['maya', 'talk'], cta: 'Talk to the companion' },
+  { k: 'Says it is an AI, with a crisis protocol', built: true, how: 'The companion opens every conversation by saying it is an AI, not a person or a professional, and names that claim a medical role are refused. Words about self-harm or a medical emergency get a fixed reply with a phone number, in English, Spanish or French. A fixed list listens first and an AI listens second; the AI can only raise an alarm, never lower one or write the reply. Built with California’s companion-chatbot law (SB 243) in mind.', tab: ['maya', 'talk'], cta: 'Talk to the companion' },
   { k: 'AI that can be checked', built: true, how: `Every AI sentence passes ${GUARDS.length} safety checks before it is shown. A live exam of ${CASES.length} written cases runs in the app.`, tab: ['maya', 'proof'], cta: 'Run the exam' },
 ];
 
@@ -76,7 +85,7 @@ export const NVIDIA = [
 ];
 
 export const ASKS = [
-  { t: 'WhatsApp from the clinic QR (designed)', s: 'The patient scans a QR at the clinic and the companion continues on WhatsApp, the way Bot MD follows up on Allergan procedures. Same rules and checks; needs the WhatsApp Business API, not built.' },
+  { t: 'WhatsApp conversation from the clinic QR (designed)', s: 'Built: sending the plan or the helper message through WhatsApp with one tap. Not built: the patient scans a QR at the clinic and the companion continues on WhatsApp, the way Bot MD follows up on Allergan procedures. Same rules and checks; needs the WhatsApp Business API, not built.' },
   { t: 'Procedure-tagged product data', s: 'SkinCeuticals already publishes, per procedure, which products are tested for the recovery period. As data, that would turn REBOUND\'s demo rules into brand-backed ones. Built for one product: Phyto Corrective Gel now carries a brand-tested rule with its public source.' },
   { t: 'One rule source for clinic and shelf', s: 'Our demo rule holds hydrating serums until day 3, while SkinCeuticals positions Hydrating B5 and Phyto Corrective for use right after procedures. A dermatology review should settle such conflicts once, for every clinic.' },
   { t: 'Which products are still sold where', s: 'While choosing products we found items discontinued in one country and sold in another, such as the Vichy clay mask. A shelf check must know the person\'s market.' },
@@ -110,10 +119,18 @@ export default function Brief({ go, up }) {
             <ul>{c.points.map((pt, i) => <li key={i}><span className={'tag ' + S_TONE[pt.s]}>{S_LABEL[pt.s]}</span> {pt.t}</li>)}</ul></div>))}
       </section>
       <section className="card">
+        <h2>Who it is for</h2>
+        <p className="sub">What published sources say, and what we did about it.</p>
+        <div className="list">{AUDIENCE.map(a => (<div className="row brief" key={a.k}><div className="t"><b>{a.k}</b><span>{a.v} <a href={a.src} target="_blank" rel="noreferrer">Source</a></span><span style={{ color: 'var(--ink)' }}>{a.do}</span></div></div>))}</div>
+        <button className="cta sec" style={{ marginTop: 10 }} onClick={() => up({ pid: 'samuel', day: 10, simple: true, tab: 'today' })}>See Samuel's Simple view</button>
+        <p className="note">US figures, from different years and samples. The gap we could not find data for: how many people misread their aftercare sheet. The pilot measures it.</p>
+      </section>
+      <section className="card">
         <h2>How we would measure it</h2>
         <div className="list">{KPIS.map(k => (<div className="row brief" key={k.k}><div className="t"><b>{k.k}</b><span>{k.target}</span></div></div>))}</div>
         <h3 style={{ marginTop: 14 }}>The business model</h3>
         <div className="list">{MODEL.map(m => (<div className="row brief" key={m.k}><div className="t"><b>{m.k} <span className="tag wait">{m.s}</span></b><span>{m.v}</span></div></div>))}</div>
+        <CostSim />
         <p className="note">Sources: ISAPS Global Survey 2024; L'Oréal Dermatological Beauty division page. Estimates are ours and not validated.</p>
       </section>
       <section className="card">

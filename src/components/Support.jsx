@@ -27,6 +27,7 @@ export default function Support({ c, S, copyText, toast }) {
       <span className="seg2" role="group" aria-label="Message language">{[['en', 'EN'], ['es', 'ES'], ['fr', 'FR']].map(([k, l]) => <button key={k} aria-pressed={lang === k} onClick={() => setLang(k)}>{l}</button>)}</span>
       <div className="toggles"><label><input type="checkbox" checked={paused} onChange={e => setPaused(e.target.checked)} /> What I am skipping</label><label><input type="checkbox" checked={proc} onChange={e => setProc(e.target.checked)} /> Say which procedure</label></div>
       <pre className="sum">{msg}</pre>
-      <button className="cta" onClick={send}>{canShare ? 'Send it' : 'Copy the message'}</button></section>
+      <button className="cta" onClick={send}>{canShare ? 'Send it' : 'Copy the message'}</button>
+      <a className="cta sec" style={{ marginTop: 8 }} href={'https://wa.me/?text=' + encodeURIComponent(msg)} target="_blank" rel="noreferrer">Open in WhatsApp</a></section>
   </>);
 }

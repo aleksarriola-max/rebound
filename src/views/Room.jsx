@@ -3,6 +3,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { routeQuestion } from '../room.js';
 import Presenter from '../components/Presenter.jsx';
 import useSpeech from '../useSpeech.js';
+import { URGENT_PILL, URGENT_CALL, secondEar } from '../safety.js';
+import { urgentReply } from '../companion.js';
 import { logEvent } from '../tester.js';
 
 /* The Recovery Room: ask REBOUND anything about your recovery and watch the question travel its crew.
@@ -28,7 +30,7 @@ export default function Room({ c, S, go, up }) {
   const [lang, setLang] = useState('en');
   const [added, setAdded] = useState(false);
   const mic = useSpeech(setQ, q, lang);
-  const timers = useRef([]);
+  const timers = useRef([]), turn = useRef(0);
 
   useEffect(() => {
     let alive = true;
@@ -43,12 +45,15 @@ export default function Room({ c, S, go, up }) {
     return () => { alive = false; timers.current.forEach(clearTimeout); scene.current && scene.current.dispose(); scene.current = null; };
   }, []);
 
+  const urg = res && URGENT_CALL[res.verdict];
   const ask = text => {
     const t = (text ?? q).trim(); if (!t) return;
     if (mic.on) mic.stop();
     timers.current.forEach(clearTimeout); timers.current = [];
     const r = routeQuestion(t, c, S.day);
     logEvent('room', r.verdict);
+    const me = ++turn.current;
+    if (!URGENT_CALL[r.verdict]) secondEar(t).then(l => { if (l && me === turn.current) { timers.current.forEach(clearTimeout); setRes(urgentReply(l, t)); } });
     setQ(t); setRes(r); setStep(-1); setAdded(false);
     r.steps.forEach((s, i) => timers.current.push(setTimeout(() => { setStep(i); scene.current && scene.current.focus(s.station); }, 300 + i * 1300)));
     timers.current.push(setTimeout(() => { setStep(r.steps.length); scene.current && scene.current.focus(null); }, 300 + r.steps.length * 1300));
@@ -88,11 +93,11 @@ export default function Room({ c, S, go, up }) {
 
       {res && (
         <section className="card" aria-live="polite">
-          <p className="eyebrow">The journey</p>
+          {urg ? <><span className="pill warn">{URGENT_PILL[res.verdict][res.lang]}</span><p style={{ margin: '8px 0' }}>{res.answer}</p><div className="btns">{urg[res.lang].map(([h, l], k) => <a key={h} className={'cta' + (k ? ' sec' : '')} href={h}>{l}</a>)}</div></> : <p className="eyebrow">The journey</p>}
           <ol className="journey">{res.steps.map((s, i) => (
             <li key={i} className={'jr ' + s.tone + (i <= step ? ' shown' : '')} aria-hidden={i > step}>
               <b>{ST[s.station][0]}</b><span>{s.line}</span></li>))}</ol>
-          {finished && (<>
+          {finished && !urg && (<>
             <div style={{ margin: '10px 0 8px' }}><span className={'pill ' + VERDICT[res.verdict][0]}>{res.lang === 'es' ? VERDICT_ES[res.verdict] : res.lang === 'fr' ? VERDICT_FR[res.verdict] : VERDICT[res.verdict][1]}</span></div>
             <Presenter key={res.answer} text={res.answer} speak={sound} lang={res.lang} mood={res.verdict === 'go' ? 'calm' : 'again'} />
             {res.next === 'question' && (added ? <p className="note">{TXT[res.lang].added}</p>
@@ -100,7 +105,7 @@ export default function Room({ c, S, go, up }) {
             {res.next === 'summary' && <button className="cta" onClick={() => go('passport')}>{TXT[res.lang].sum}</button>}
             {res.whatIf && <button className="linkbtn" onClick={() => { up({ wi: res.topic }); go('whatif'); }}>See both paths in What if</button>}
           </>)}
-          <p className="note">Plain code routes every question; the AI is not asked. Unknown topics always go to your clinician. Demo.</p>
+          <p className="note">Plain code decides every answer. An AI also listens for signs of danger; it can only raise an alarm. Unknown topics always go to your clinician. Demo.</p>
         </section>
       )}
     </>

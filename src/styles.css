@@ -564,10 +564,13 @@ nav.tabs button[aria-current=page] svg{transform:translateY(-1px) scale(1.08);tr
 .breathe-ring.in{transform:scale(1)}
 .breathe-ring.out{transform:scale(.7);transition-duration:6s}
 .handoff .sumtext{white-space:pre-wrap;font:inherit;font-size:14px;background:var(--soft);padding:10px;border-radius:12px;max-height:220px;overflow:auto}
-.handoff a.cta{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+a.cta{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .gcam{margin:8px 0}.gcam-frame{position:relative;aspect-ratio:3/4;max-height:56vh;margin:0 auto;border-radius:14px;overflow:hidden;background:#0E1B2B}
 .gcam-frame video,.gcam-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .gcam-frame.mirror video,.gcam-frame.mirror img{transform:scaleX(-1)}
 .gcam .btns{flex-wrap:wrap}
 .lab-res{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--soft)}
 .cmsg{display:block;margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--tint);font-size:13px}.cmsg b{display:block}
+.danger-line{font-size:13px;margin:10px 0 0;padding:8px 10px;border-radius:10px;background:var(--warn-bg);color:var(--ink)}.danger-line a{color:inherit;font-weight:700}
+.simple{font-size:19px}.simple h2{font-size:28px}.simple ol{margin:8px 0 16px;padding-left:26px}.simple li{margin:0 0 16px}.simple li b{display:block;font-size:20px}.simple li span{display:block;line-height:1.45}.simple .cta{font-size:19px;padding:16px}.simple .sub{font-size:16px;margin-top:12px}
+.simple-on{margin:0 0 8px auto;font-size:14px}

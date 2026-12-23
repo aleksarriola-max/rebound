@@ -57,7 +57,7 @@ export default function Paper({ exit, openPlan }) {
           <p className="sub">Your patient scans this before leaving. Their plan opens with your dates, then four questions check they understood.</p>
           <QR text={planUrl(plan)} />
           <div className="btns"><button className="cta" onClick={() => openPlan(plan)}>Open it as the patient</button>
-            <button className="cta sec" onClick={() => printCard({ url: planUrl(plan), proc, lines: plan.fields.clinic })}>Print the recovery card</button></div>
+            <button className="cta sec" onClick={() => printCard({ url: planUrl(plan), proc, lines: plan.fields.clinic })}>Print the recovery card</button><a className="cta sec" href={'https://wa.me/?text=' + encodeURIComponent('Your recovery plan from the clinic: ' + planUrl(plan))} target="_blank" rel="noreferrer">Send by WhatsApp</a></div>
           <p className="note">The link holds only the procedure type and your confirmed pause days. No name, no photo.</p>
         </section>)}
     </>
