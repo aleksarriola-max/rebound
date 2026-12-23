@@ -56,6 +56,7 @@ function load() {
   const saved = loadSaved() || INIT, link = fromLink(), h = fromHash();
   if (link) return sanitize({ ...saved, ...link });
   if (h) return sanitize({ ...saved, ...h });
+  if (location.hash === '#/clinic-setup') return { ...saved, screen: 'paper' };
   if (location.hash === '#/') return { ...saved, screen: 'start' };
   return saved;
 }

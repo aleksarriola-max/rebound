@@ -30,7 +30,7 @@ export default function Paper({ exit, openPlan }) {
       <section className="card">
         <h2>1 · Your sheet</h2>
         <div className="btns">
-          <label className="cta sec filebtn">{busy === 'photo' ? 'Reading the photo…' : 'Take a photo of the sheet'}<input type="file" accept="image/*" capture="environment" onChange={onPhoto} disabled={!!busy} /></label>
+          <label className="cta sec filebtn">{busy === 'photo' ? 'Reading the photo (about 15 s)…' : 'Take a photo of the sheet'}<input type="file" accept="image/*" capture="environment" onChange={onPhoto} disabled={!!busy} /></label>
           <button className="cta sec" onClick={() => { setText(OSAMPLE); setPhoto(''); }}>Use a sample sheet</button>
         </div>
         <textarea aria-label="Aftercare sheet text" placeholder="Or paste the text of your sheet here" value={text} onChange={e => setText(e.target.value)} />
