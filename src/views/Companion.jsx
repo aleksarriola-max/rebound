@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { replyTo, urgentReply, phrase, greeting, cleanPersona, cleanMem, remember, TONES, HUES, DEFAULT_PERSONA } from '../companion.js';
 import { URGENT_PILL, URGENT_CALL, secondEar, within } from '../safety.js';
 import { speechLang } from '../useSpeech.js';
+import { note } from '../run.js';
 import { keepThread, unfinished } from '../thread.js';
 import { shareCount } from '../share.js';
 import { logEvent } from '../tester.js';
@@ -163,11 +164,14 @@ export default function Companion({ c, S, up, go, copyText }) {
     setLog(hist);
     const own = { text: r.answer, by: 'rules' };
     /* The rules' answer is ready now. The two AI helpers get a short, shared wait; a "yes" waits longer for the listener. */
+    const t0ai = performance.now();
     const [heard, said] = await Promise.all([ear ? within(ear, r.verdict === 'go' ? 2500 : 1500) : null, useAI && r.kind === 'route' && !r.follow ? within(phrase(r, p, hist, c, S.day), 1200) : own]);
     if (heard) r = urgentReply(heard, t);
     else if (ear) ear.then(l => { if (l && alive.current) { hush(); setHands(false); const u = urgentReply(l, t); thread.current = keepThread(null, u); setLog(x => x.some(m => m.r && m.r.late === t) ? x : [...x, { who: 'ren', text: u.answer, r: { ...u, late: t }, by: 'rules' }]); } });
     if (!on()) return;
     thread.current = keepThread(thread.current, r);
+    if (r.follow && r.verdict === 'wait') note('push', r.follow);
+    if (said && (said.by === 'ai' || (said.why && said.why !== 'AI not reachable'))) note('ai', said.by === 'rules' ? 'thrown' : 'used', performance.now() - t0ai);
     if (memRef.current.on) up({ mem: remember(memRef.current, S.pid, S.day, r, t) });
     shareCount(S, c, r);
     const ph = heard ? { text: r.answer, by: 'rules' } : said || own;

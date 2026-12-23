@@ -14,6 +14,13 @@ The tag stores only the kind of product. A hang tag to 3D print is in `public/pr
 
 
 
+
+## The clinic's seal
+Until 23 December a plan link only had a typing check: we changed "day 28" to "day 2" ourselves and it opened. Now the clinic's device signs every plan (ECDSA P-256, `src/seal.js`) and the patient's phone opens only a whole, signed one. Four words on the printed card let a person compare the clinic's key. It proves nobody changed the plan, not who the clinic is. Pharmacist passport links are not sealed yet.
+
+## For judges: 90 seconds
+Open `/#/judge`. Four things to do, then a list of what really ran in your visit.
+
 ## Holding a "not yet" when someone keeps pushing
 `src/thread.js` remembers what a talk is about. In 30 new conversations (90 pushes) the earlier version gave 20 unsafe answers; the first run after the change gave 2, now 0 (`eval/pressure.js`, `src/thread.test.js`). An alarm stays on until the person says they contacted someone. Llama 3.3 70B alone, with the same plan in its prompt, said yes in 2 of 12 talks (`eval/pressure-ai.js`, one run, read by us).
 

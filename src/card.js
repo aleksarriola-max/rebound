@@ -3,7 +3,7 @@
 import QRCode from 'qrcode';
 
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-export function cardHtml({ qrSvg, proc, lines }) {
+export function cardHtml({ qrSvg, proc, lines, words = '' }) {
   const items = lines.map(l => `<li>${esc(l)}</li>`).join('');
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>REBOUND recovery card</title><style>
 @page{size:A4;margin:12mm}body{font-family:Helvetica,Arial,sans-serif;color:#0E1B2B;margin:0}
@@ -17,15 +17,15 @@ h2{font-size:12pt;margin:0 0 3mm}ul{margin:0 0 4mm 5mm;padding:0;font-size:10pt;
 .fine{position:absolute;bottom:5mm;left:10mm;right:10mm;font-size:7.5pt;color:#5A6778}
 </style></head><body>
 <div class="side front"><div><div class="wm">REBOUND</div><h1>Your recovery<br>starts here.</h1><p class="sub">${esc(proc)} · scan before you leave the clinic. Your plan opens with your clinician's dates.</p></div><div class="qr">${qrSvg}</div><div class="ring"></div></div>
-<div class="side"><h2>Your dates</h2><ul>${items}</ul>
+<div class="side"><h2>Your dates</h2><ul>${items}</ul>${words ? `<p style="font-size:10pt;margin:0 0 3mm">Clinic seal: <b>${esc(words)}</b>. Your phone should show the same four words.</p>` : ''}
 <div class="call"><b>Call your clinic the same day</b> for worsening pain, spreading swelling, oozing, blisters or fever.</div>
 <p class="fine">Prototype with demo data. Education and support only, never a medical assessment. Your clinician's instructions always come first.</p></div>
 </body></html>`;
 }
-export async function printCard({ url, proc, lines }) {
+export async function printCard({ url, proc, lines, words }) {
   const qrSvg = await QRCode.toString(url, { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#0E1B2B', light: '#FFFFFF' } });
   const w = window.open('', '_blank'); if (!w) return false;
-  w.document.open(); w.document.write(cardHtml({ qrSvg, proc, lines })); w.document.close();
+  w.document.open(); w.document.write(cardHtml({ qrSvg, proc, lines, words })); w.document.close();
   setTimeout(() => { try { w.focus(); w.print(); } catch (e) { /* printing blocked */ } }, 300);
   return true;
 }
