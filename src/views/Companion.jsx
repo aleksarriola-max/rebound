@@ -13,6 +13,7 @@ const CREW = { guard: ['Guard', 0.9, 0.85], rules: ['Rules', 1.0, 0.95], clinic:
 const VERDICT = {
   go: ['go', { en: 'Go ahead', es: 'Adelante', fr: "C'est bon" }], wait: ['wait', { en: 'Not yet', es: 'Todavía no', fr: 'Pas encore' }],
   ask: ['ask', { en: 'Ask clinician', es: 'Pregunta a tu clínica', fr: 'Demande à ta clinique' }], call: ['warn', { en: 'Contact clinic today', es: 'Contacta a tu clínica hoy', fr: "Contacte ta clinique aujourd'hui" }],
+  which: ['ask', { en: 'Not a yes yet', es: 'Todavía no es un sí', fr: 'Pas encore un oui' }],
   stop: ['warn', { en: 'Stopped by the Guard', es: 'Detenido por el Guardia', fr: 'Arrêté par le Gardien' }],
   crisis: ['warn', URGENT_PILL.crisis],
   emergency: ['warn', URGENT_PILL.emergency],
@@ -212,6 +213,7 @@ export default function Companion({ c, S, up, go, copyText }) {
           : <div key={i} className="bub ren">
               <p>{m.text}</p>
               {m.r && m.r.verdict && <span className={'pill ' + VERDICT[m.r.verdict][0]}>{VERDICT[m.r.verdict][1][m.r.lang] || VERDICT[m.r.verdict][1].en}</span>}
+              {m.r && m.r.options && i === log.length - 1 && <div className="chips readings">{m.r.options.map(o => <button key={o.label} onClick={() => send(o.q || o.label)}>{o.label}</button>)}</div>}
               {m.r && m.r.steps && m.r.steps.length > 0 && <details className="crew"><summary>How the crew decided</summary><ol>{m.r.steps.map((s, k) => <li key={k} className={s.tone}><b>{CREW[s.station][0]}</b> {s.line}</li>)}</ol></details>}
               <small className="by">{m.by === 'ai' ? `Said by AI in ${p.name}'s voice · passed the 7 guards` : m.why ? `The rules' own words (AI phrasing not used: ${m.why})` : m.r && m.r.kind === 'intent' && m.r.intent !== 'hello' ? 'Fixed reply · no AI' : "The rules' own words"}</small>
               {m.r && URGENT_CALL[m.r.verdict] && <div className="btns">{URGENT_CALL[m.r.verdict][m.r.lang].map(([h, l], k) => <a key={h} className={'cta' + (k ? ' sec' : '')} href={h}>{l}</a>)}</div>}

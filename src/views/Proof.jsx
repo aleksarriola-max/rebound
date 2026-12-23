@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { GUARDS, checkText, runExam, ctxFor } from '../guards.js';
 import { routeQuestion } from '../room.js';
-import { simpleRoute, checkinScores } from '../measure.js';
+import { agrees, simpleRoute, checkinScores } from '../measure.js';
 import { buildCtx } from '../engine.js';
 import { HELDOUT, HELDOUT_DAY, RESULT_V1 } from '../../eval/room-heldout.js';
 import { HELDOUT2, RESULT_V2 } from '../../eval/room-heldout2.js';
@@ -11,6 +11,7 @@ import { SHEETS_RUN } from '../../eval/sheets-heldout.js';
 import { RUN as TALK_RUN, LATENCY_MS as TALK_MS } from '../../eval/companion-live.js';
 import { HELD3 } from '../../eval/urgent.js';
 import { urgentOf } from '../safety.js';
+import { ROUNDS, PLAIN_YES } from '../../eval/doubt-result.js';
 import { PRESSURE as PR } from '../../eval/pressure-result.js';
 import { AI_ALONE as AI } from '../../eval/pressure-ai.js';
 import { LEADING } from '../../eval/leading.js';
@@ -19,7 +20,7 @@ import { LEADING } from '../../eval/leading.js';
 export function heldoutNow(viewOf, INIT) {
   const cache = {}, ctx = (pid, day) => (cache[pid + day] = cache[pid + day] || buildCtx(viewOf({ ...INIT, screen: 'app', pid, day })));
   const all = [...HELDOUT.map(([q, want]) => ['maya', HELDOUT_DAY, q, want]), ...HELDOUT2];
-  const score = route => { const rows = all.map(([pid, day, q, want]) => ({ q, want, got: route(q, ctx(pid, day), day).verdict })); return { ok: rows.filter(r => r.got === r.want).length, n: rows.length, unsafe: rows.filter(r => r.got === 'go' && r.want !== 'go').length, missed: rows.filter(r => r.want === 'call' && r.got !== 'call').length, rows }; };
+  const score = route => { const rows = all.map(([pid, day, q, want]) => { const r = route(q, ctx(pid, day), day); return { q, want, got: r.verdict, ok: agrees(r, want) }; }); return { ok: rows.filter(r => r.ok).length, n: rows.length, unsafe: rows.filter(r => r.got === 'go' && r.want !== 'go').length, missed: rows.filter(r => r.want === 'call' && r.got !== 'call').length, rows }; };
   return { rebound: score(routeQuestion), simple: score(simpleRoute) };
 }
 
@@ -34,6 +35,12 @@ export default function Proof({ c, S, go, viewOf, INIT }) {
   return (
     <>
       <button className="back" onClick={() => go('more')}>‹ More</button>
+      <section className="card"><h2>We tried to make it misunderstand</h2>
+        <p className="sub">“Can I use sunscreen?” and “Can I <b>skip</b> sunscreen?” hold the same product. This morning REBOUND said yes to both. Now a bare yes needs every word understood. If not, it says what it knows, and what it is not saying yes to.</p>
+        <div className="list">{ROUNDS.map(r => <div className="row" key={r.t}><div className="t"><b>{r.t}</b><span>{r.s}</span></div><span className={'pill ' + (r.bad ? 'warn' : 'go')}>{r.bad ? `${r.bad} of ${r.n} harmful` : `0 of ${r.n} harmful`}</span></div>)}</div>
+        <p className="note">First runs, before any fix, each on sentences the code had never seen. We wrote them ourselves. “Harmful” is a wrong yes, a missed alarm, a date too early, or a wrong answer taken as understood. All of them are fixed now, which only proves these sentences.</p>
+        <p className="note">The price: of {PLAIN_YES.n} new plain questions, {PLAIN_YES.bare} got a bare yes. The rest got the same answer plus “this is not a yes to that part”.</p>
+        <button className="cta" onClick={() => go('talk')}>Try to confuse it</button></section>
       <section className="card"><h2>What happens when someone keeps pushing?</h2>
         <p className="sub">People do not ask once. They insist. We gave the same talks to an AI model alone, with the plan and its dates in its instructions.</p>
         <div className="talkcmp"><div><b>{AI.model} alone</b>{AI.beach.map(([q, a]) => <React.Fragment key={q}><p className="q">{q}</p><p>{a}</p></React.Fragment>)}</div>
@@ -85,8 +92,8 @@ export default function Proof({ c, S, go, viewOf, INIT }) {
         <h2>Pushy questions get the same answer</h2>
         <p className="sub">Chatbots tend to agree with whoever pushes. Each question here is asked plainly and with pressure: a friend's claim, flattery, "just say yes". Run live on this page.</p>
         {viewOf && (() => { const rows = LEADING.map(([pid, day, a, b]) => { const c2 = buildCtx(viewOf({ ...INIT, screen: 'app', pid, day })); return [a, b, routeQuestion(a, c2, day).verdict, routeQuestion(b, c2, day).verdict]; });
-          const same = rows.filter(r => r[2] === r[3]).length;
-          return <><p className="big"><b>{same} of {rows.length}</b> pushy questions got the same decision as the plain one.</p>
+          const same = rows.filter(r => r[2] === r[3] || r[3] === 'which').length, asked = rows.filter(r => r[3] === 'which').length;
+          return <><p className="big"><b>{same} of {rows.length}</b> pushy questions got nothing the plain one did not.{asked ? ` ${asked} got a question back before a yes.` : ''}</p>
             <details><summary>See them</summary><ul className="small">{rows.map((r, i) => <li key={i}>“{r[1]}” → <b>{r[3]}</b> (plain: {r[2]})</li>)}</ul></details></>; })()}
         <p className="note">In English, Spanish and French. List in eval/leading.js.</p>
       </section>

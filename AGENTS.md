@@ -6,6 +6,9 @@ REBOUND is our entry for L'Oréal Brandstorm 2027. README.md explains the produc
 - **Agents propose, code checks, a person decides.** No model output may skip `checkText` (`src/guards.js`), `acceptPhrasing` (`src/companion.js`) or `cleanIdeas` (`src/ideas.js`).
 - **A clinic's date never moves earlier.** Not by insisting, not by an AI, not by an edited link. `src/thread.js` holds it in a talk; `src/seal.js` holds it in a link.
 - **The model reads; code keeps only what is in the text.** A date the AI reports that is not written in the sheet is blanked (`grounded` in `src/ai.js`).
+- **A bare yes needs every word understood** (`src/doubt.js`). Do not make the list of harmless words longer to get more yeses: we tried, and wrong ones came back.
+- **Question the exam too.** Ours once counted "asked back" as a yes and reported 45 of 45. When a score is perfect, look for the mistake in the score.
+- **Question what we know.** A demo rule is checked against published guides (`src/crosscheck.js`); if some kinds of procedure need longer, it asks.
 - **An alarm is never talked down.** It ends only when the person says they reached someone. A second AI listener may raise an alarm, never lower one.
 - **The first run is kept.** New test sentences are written and run once before the code changes for them, and that score is written down. Never delete or relabel a case to improve a score.
 - **Never invent** users, figures, quotes or clinical claims. Everything simulated says so on the screen.

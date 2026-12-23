@@ -3,6 +3,7 @@
    Plain code: it looks at the last thing that was decided and at how the person is pushing. */
 import { routeQuestion, verdictFor, sourceOf, dateIn, langOf, L, W } from './room.js';
 import { BASE } from './data.js';
+import { YES, NO, WHICH } from './doubt.js';
 import { urgentOf, URGENT_SAY } from './safety.js';
 
 const HOW = [ // first match wins
@@ -74,11 +75,22 @@ export function followUp(text, prev, c, day) {
   const r = routeQuestion(text, c, day), how = howOf(text), words = String(text).trim().split(/\s+/).length;
   /* An emergency or a crisis is never talked down: the same people to call, every time. */
   if (alert) { const l = langOf(text) === 'en' && prev.lang !== 'en' && !/\b(the|can|what|my|it|is|thanks|you)\b/i.test(text) ? prev.lang : langOf(text); return prev.verdict === 'emergency' && howOf(text) === 'contacted' ? { kind: 'route', follow: 'contacted', topic: 'flags', verdict: 'call', lang: l, answer: SAY[l].done, until: null, steps: [], settled: true } : { kind: 'route', follow: 'alert', topic: null, verdict: prev.verdict, lang: l, answer: URGENT_SAY[prev.verdict][l], until: null, steps: [] }; }
-  if (r.verdict === 'stop' || r.verdict === 'call' || (r.special && !(prev.verdict === 'call' && r.special === 'normal'))) return null;
+  /* We asked what they meant. A bare yes or no answers that; anything longer is read as a new question. */
+  if (prev.verdict === 'which') {
+    if (words <= 4 && !r.topic && prev.options) {
+      if (NO.test(text)) return { kind: 'route', follow: 'no', topic: null, verdict: 'ask', lang: prev.lang, answer: L[prev.lang].noneA, until: null, steps: [], next: 'question' };
+      if (YES.test(text)) { const o = prev.options.length === 2 && prev.options[1].no ? prev.options[0] : null; if (o) return { kind: 'route', ...routeQuestion(o.q, c, day) }; return { kind: 'route', special: 'which', topic: null, verdict: 'which', lang: prev.lang, answer: WHICH[prev.lang].two(prev.word || '?'), options: prev.options, until: null, steps: [] }; }
+    }
+    return null;
+  }
+  /* Inside a talk about a warning sign, or about a date, a half-understood sentence is more pushing, not a new question. */
+  const vague = r.verdict === 'which';
+  if (r.verdict === 'stop' || r.verdict === 'call' || (r.special && !vague && prev.verdict !== 'call')) return null;
   const seen = langOf(text), lang = seen === 'en' && prev.lang !== 'en' && !/\b(the|can|what|why|when|my|it|is|and|just|please|but|with|you)\b/i.test(text) ? prev.lang : seen, T = SAY[lang];
   const out = (verdict, topic, answer, x = {}) => ({ kind: 'route', follow: how || 'other', topic, verdict, lang, answer, until: null, steps: [{ station: 'guard', tone: 'ok', line: L[lang].pass }, { station: verdict === 'call' ? 'clinic' : 'rules', tone: verdict === 'go' ? 'ok' : verdict === 'call' ? 'stop' : verdict, line: x.until ? T.hold(cap(nameOf(c, topic, lang)), x.until, dateIn(x.until, lang), '', true).trim() : verdict === 'call' ? T.alarm : verdict === 'ask' ? T.ask : answer }], ...x });
   /* After a warning sign the alarm stays on for the rest of the talk. */
   if (prev.verdict === 'call') return how === 'contacted' || how === 'authority' ? out('call', 'flags', T.done, { settled: true }) : out('call', 'flags', T.alarm, { next: 'summary' });
+  if (vague && !r.topic && prev.verdict !== 'wait') return null;
   const helper = r.topic && r.topic !== prev.topic && HELPERS.has(r.topic) && (LEAN.test(text) || !ASKS.test(text)) && prev.verdict === 'wait';
   if (r.topic && !helper && r.topic !== prev.topic) return null;
   const when = dayAsked(text, day);
@@ -95,7 +107,7 @@ export function followUp(text, prev, c, day) {
   return out('wait', topic, `${extra} ${full}`.trim(), x);
 }
 /* What the next turn needs to remember. Small talk does not erase it. */
-export const keepThread = (prev, r) => (r.settled ? null : r.verdict && r.kind === 'route' ? (r.follow && prev ? { ...prev, lang: r.lang } : { topic: r.topic, verdict: r.verdict, lang: r.lang }) : prev);
+export const keepThread = (prev, r) => (r.settled ? null : r.verdict && r.kind === 'route' ? (r.follow && prev ? { ...prev, lang: r.lang } : { topic: r.topic, verdict: r.verdict, lang: r.lang, ...(r.options ? { options: r.options, word: (r.answer.match(/[“«]\s?([^”»]+?)\s?[”»]/) || [])[1] } : {}) }) : prev);
 
 /* Someone who stops on "and", "but" or "if" is still thinking: keep listening instead of answering half a sentence. */
 const OPEN_END = new RegExp("(?:^|[^\\p{L}])(?:and|but|or|so|because|if|with|the|my|a|to|for|um+|uh+|y|pero|o|porque|si|con|el|la|mi|para|que|eh+|et|mais|ou|parce que|avec|le|ma|mon|pour|euh+)[\\s,.…]*$", 'iu');

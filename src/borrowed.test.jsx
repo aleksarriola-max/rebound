@@ -27,9 +27,9 @@ it('a phone opens only a whole, sealed plan', async () => {
 });
 it('a plan with another seal than last time is not opened without asking', async () => { const { url } = await sealedPlan(plan, 'https://a.test'); expect((await planFromLink(new URL(url).searchParams.get('plan'), { pub: 'someone-else' })).other).toBe(true); });
 it('the printed card carries the four words', () => { expect(cardHtml({ qrSvg: '', proc: 'x', lines: [], words: 'moon · oak' })).toContain('moon · oak'); });
-it('a date the AI made up is blanked, a real one stays', () => {
+it('a date the AI got wrong is replaced by the later one in the sheet and flagged, a right one stays', () => {
   const t = 'No retinol for 4 weeks. Avoid glycolic acid until day 21.', r = grounded([{ id: 'ret', day: 28 }, { id: 'aha', day: 14 }], t);
-  expect(r[0].day).toBe(28); expect(r[1]).toMatchObject({ day: '', lost: 14 }); expect(grounded([{ id: 'ret', day: 21 }], 'Sin retinol tres semanas.')[0].day).toBe(21);
+  expect(r[0].day).toBe(28); expect(r[1]).toMatchObject({ day: 21, read: 14 }); expect(grounded([{ id: 'ret', day: 21 }], 'Sin retinol tres semanas.')[0].day).toBe(21);
 });
 it('a fast second tap on a new button does not count; the same button does', () => { const a = { at: 0, x: 5, y: 5, what: 1, says: 'Send' }; expect(slipped(a, { ...a, at: 200, what: 2, says: 'Delete' })).toBe(true); expect(slipped(a, { ...a, at: 200 })).toBe(false); expect(slipped(a, { ...a, at: 900, what: 2 })).toBe(false); });
 it('the guide moves only on what was really done', () => {
