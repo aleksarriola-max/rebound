@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { buildCtx } from './engine.js';
-import { PERS, setBase, startFor, daySince } from './data.js';
+import { PERS, setBase, startFor, daySince, isoOf } from './data.js';
 import Today from './views/Today.jsx';
 import WhatIf from './views/WhatIf.jsx';
 import Shelf from './views/Shelf.jsx';
@@ -202,6 +202,13 @@ export default function App() {
     const prev = fromHash(), sameView = prev && prev.pid === R.pid && prev.tab === R.tab && R.screen === 'app';
     history[sameView ? 'replaceState' : 'pushState'](null, '', h);
   }, [R.screen, R.pid, R.day, R.tab]);
+  /* Left open overnight, a personal plan moves to the new day when the person comes back to it. */
+  const seen = useRef(isoOf());
+  useEffect(() => {
+    const on = () => { if (document.hidden || seen.current === isoOf()) return; seen.current = isoOf(); setS(s => liveDay(s)); };
+    document.addEventListener('visibilitychange', on); window.addEventListener('focus', on);
+    return () => { document.removeEventListener('visibilitychange', on); window.removeEventListener('focus', on); };
+  }, []);
   /* Two tabs share one phone. What the person entered in the other tab is taken over here, so an old tab never writes back an old plan. */
   useEffect(() => {
     const on = e => { if (e.key !== STORE || !e.newValue) return; const o = loadSaved(); if (o) setS(s => sanitize({ ...s, ...Object.fromEntries(SHARED.map(k => [k, o[k]])) })); };

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { dateIn } from '../room.js';
 import { COUNTER } from '../data.js';
 
 const FR = {
@@ -15,7 +16,7 @@ export default function Pharm({ c, S, up, exit }) {
   const flagged = COUNTER.filter(x => { const q = SHELF.find(y => y.id === x[0]); return q && statusOf(q, day).k !== 'go'; }).length;
   const d = dir('red', day);
   const who = p && p.src === 'c' ? (lang === 'fr' ? 'Sa clinique' : "This customer's clinician") : (lang === 'fr' ? 'La règle de démonstration de REBOUND' : "REBOUND's demo rule");
-  const frDate = d => { const x = new Date(2026, 11, 2); x.setDate(x.getDate() + d); return x.toLocaleDateString('fr-FR', { month: 'short', day: 'numeric' }); };
+  const frDate = d => dateIn(d, 'fr');
   const advice = st.k === 'wait' ? (lang === 'fr' ? FR.wait(p.from, frDate(p.from), who) : `Not today. ${who} set day ${p.from} (${fmt(p.from)}) for this ingredient class. Suggest Cicaplast Baume B5+ and Anthelios SPF 50 for now and keep this one for after that date.`)
     : st.k === 'ask' ? (lang === 'fr' ? FR.ask : 'No instruction covers this. Suggest the customer asks their clinic before buying.') : (lang === 'fr' ? FR.go : 'Fine for this phase. Remind the customer of the SPF rule.');
   const sc = S.scanned, show = sc && sc.priv ? sc.priv : { checkins: true, shelf: true };

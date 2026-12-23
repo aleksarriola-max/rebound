@@ -33,11 +33,13 @@ soft hydrating daytime nighttime spf 30 50 cream creme crema serum `);
 const plain = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe');
 /* What is left once the product's own name and the known words are taken out. */
 export function leftover(text, topicRe) {
-  let t = String(text || '').normalize('NFC').replace(CLEAR, ' '); for (const re of topicRe) t = t.replace(new RegExp(re.source, 'giu'), ' ');
+  let t = String(text || '').normalize('NFC').replace(CLEAR, ' ').replace(ACID, '$1$2 '); for (const re of topicRe) t = t.replace(new RegExp(re.source, 'giu'), ' ');
   return [...new Set(plain(t).split(/[^a-z0-9]+/).filter(w => w && !KNOWN.has(w)))];
 }
 /* Whole phrases that say when, and nothing else. */
 const CLEAR = /(?<![\p{L}])(?:before (?:bed|work|sleep(?:ing)?|dinner|lunch|going to bed)|after (?:my |the |a )?(?:shower|cleanser|dinner|work)|antes de (?:dormir|dormirme|salir|cenar)|despu[eé]s de (?:ba[nñ]arme|cenar|la ducha)|avant de (?:dormir|sortir)|apr[eè]s la douche|on (?:my|the) nose|sur (?:mon|le) nez|do you think|what about)(?![\p{L}])/giu;
+/* "Glycolic acid" already says which acid it is. */
+const ACID = /(glycolic|salicylic|lactic|mandelic)\s+acids?(?![\p{L}])|(?<![\p{L}])(?:[aá]cido|acide)\s+(?=(?:gl[iy]c|salic|l[aá]ct|mand[eé]l))()/giu;
 const has = src => new RegExp(`(?<![\\p{L}\\p{N}])(?:${src})(?![\\p{L}\\p{N}])`, 'iu');
 /* [the word, unless one of these makes it clear, the readings: label and the question that says it plainly] */
 const TWO = [

@@ -33,7 +33,7 @@ describe('round 2, damaged storage', () => {
   it('any wrong shape still builds', () => { for (const k of [...Object.keys(INIT), 'custom', 'ob', 'priv']) for (const j of [null, 5, 'zz', [], {}, [null]]) { expect(() => buildCtx(viewOf(sanitize(repair(st({ [k]: j }), INIT))))).not.toThrow(); } });
 });
 import { makeCode, readCode } from './passcode.js';
-import { routeQuestion } from './room.js';
+import { routeQuestion, dateIn } from './room.js';
 describe('round 3, a date nobody could read', () => {
   const custom = { base: 'maya', over: { ret: null, aha: 180 }, fields: { ...planFrom('Microneedling', []).fields } };
   const c = p => buildCtx(viewOf({ ...INIT, screen: 'app', pid: 'custom', custom: p, day: 14 })), get = (x, id) => x.SHELF.find(p => p.id === id);
@@ -60,4 +60,22 @@ it('no screen ever prints a missing date as a word', () => {
 }, 20000);
 it('round 4: every screen with an address opens from that address', () => {
   for (const [h, w] of [['#/pharmacy', 'Pharmacist counter'], ['#/setup', 'Set up my recovery'], ['#/clinic-setup', 'From paper to plan'], ['#/break', 'Try to break it']]) expect(open(h, null)).toContain(`<h1 class="sr">${w}`);
+});
+import { readLabel } from './label.js';
+import { startFor, daySince, setBase } from './data.js';
+describe('round 5, dates', () => {
+  const Q = { ret: ['Can I use retinol tonight?', 'Adapalene'], aha: ['Can I use glycolic acid tonight?', 'Glycolic Acid'], bha: ['¿Puedo usar ácido salicílico hoy?', 'Salicylic Acid'], bpo: ['Can I use benzoyl peroxide tonight?', 'Benzoyl Peroxide'] };
+  it('shelf, Room, what-if, label and passport give the same answer for every date', () => {
+    for (const proc of ['Microneedling', 'Fractional laser', 'Chemical peel', 'Injectable']) for (const D of [1, 7, 14, 15, 28, 120, 180, 365]) {
+      const plan = planFrom(proc, Object.keys(Q).map(id => ({ id, day: D })), startFor(0)), back = scannedPersona(readCode(makeCode('custom', plan, 1, { days: 7 })).custom);
+      for (const day of [1, 6, 7, 13, 14]) { const [a, b] = [plan, back].map(p => buildCtx(viewOf({ ...INIT, screen: 'app', pid: 'custom', custom: p, day })));
+        for (const id in Q) { const want = day >= D ? 'go' : 'wait', at = x => x.statusOf(x.SHELF.find(p => p.id === id), day).k, w = a.WI.find(x => x.id === id);
+          expect([proc, D, day, id, at(a), at(b), routeQuestion(Q[id][0], a, day).verdict, w ? a.whatIf(w, day).verdict : want, (l => (l === 'none' ? 'go' : l))(readLabel(`Aqua, Glycerin, Carbomer, ${Q[id][1]}, Panthenol, Tocopherol, Xanthan Gum, Phenoxyethanol`, a, day).verdict)]).toEqual([proc, D, day, id, want, want, want, want, want]); } } }
+  }, 30000);
+  it('a start date survives the link on every day of two years', () => {
+    for (let i = 0; i < 730; i++) { const now = new Date(2027, 0, 1 + i, [0, 2, 23][i % 3], 30), s = startFor(1, now); expect(daySince(s, now)).toBe(1); expect(readCode(makeCode('custom', planFrom('Microneedling', [], s), 1, { days: 7 })).custom.start).toBe(s); }
+  });
+  it('the pharmacist sees the person\'s real date in French too', () => {
+    setBase('2027-03-01'); expect(dateIn(28, 'fr')).toMatch(/29 mars/); setBase(null);
+  });
 });
