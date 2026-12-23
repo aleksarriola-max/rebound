@@ -657,3 +657,4 @@ html,.device .app{overflow-anchor:none}
 .judge-go{background:#5FD0DC;color:#0E1B2B;border:0;border-radius:10px;font-weight:700;padding:10px 14px;min-height:44px}
 .bigqr .qrreal{width:min(260px,100%);height:auto;margin:6px auto}.bigqr .qrreal svg{width:100%;height:auto;display:block}
 .readings{margin:10px 0}.readings button{border-color:var(--me);font-weight:600}
+.guide{display:block;color:var(--mute);font-size:13px;margin-top:3px}.guide a{color:var(--me)}
