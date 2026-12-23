@@ -7,6 +7,11 @@ Live prototype: https://rebound-8xg.pages.dev · Built for L'Oréal Brandstorm 2
 
 > Prototype with seeded demo data. Education and support only, never a medical assessment. No clinical or validation claims are made.
 
+
+## The one thing to try: the bottle that says "not yet"
+Tap one bottle with three phones and get three answers, because the date comes from each person's plan. Open `/?tap=ret`, or put that address on any NFC sticker or QR code.
+The tag stores only the kind of product. A hang tag to 3D print is in `public/print/rebound-tag.stl` (made by `scripts/tag.py`). Connected packaging already exists; what is ours is the answer changing with the person's recovery date. We have not yet tested it with a physical sticker.
+
 ## For judges: 5 minutes
 
 | Minute | Open | What you should see |

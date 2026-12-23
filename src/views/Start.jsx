@@ -1,13 +1,16 @@
 import React from 'react';
 import Icon from '../components/Icon.jsx';
 import HealSequence from '../components/HealSequence.jsx';
+import OneBottle from '../components/OneBottle.jsx';
 import TheCall from '../components/TheCall.jsx';
 
-export default function Start({ openBrand, loadPersona, startOnboard, openPharm, openPaper, sceneCtx, onAsk, onOpen }) {
+export default function Start({ tapPlans, openTap, openBrand, loadPersona, startOnboard, openPharm, openPaper, sceneCtx, onAsk, onOpen }) {
   const Entry = ({ i, t, s, onClick }) => <button className="entry" onClick={onClick}><i>{i}</i><div><b>{t}</b><span>{s}</span></div></button>;
   return (
     <>
-      <div className="land"><HealSequence /><span className="wm">REBOUND</span><h1>The first system that learns how your skin heals.</h1><p>Your clinic does the procedure. REBOUND gives you the recovery.</p><p style={{ fontSize: 12, marginTop: 10 }}>Prototype with seeded demo data. Education and support only, never a medical assessment.</p></div>
+      <div className="land lead"><span className="wm">REBOUND</span><h1>The first system that learns how your skin heals.</h1><p>Your clinic does the procedure. REBOUND gives you the recovery.</p></div>
+      {tapPlans && <OneBottle plans={tapPlans} onTry={openTap} />}
+      <div className="land why"><HealSequence /><h2>Why wait? Under the surface, skin is still rebuilding.</h2><p style={{ fontSize: 12 }}>An illustration, not a medical image. Prototype with seeded demo data. Education and support only, never a medical assessment.</p></div>
       {sceneCtx && <TheCall c={sceneCtx} onAsk={onAsk} onOpen={onOpen} />}
       <section className="card"><p className="eyebrow">Start with a passport</p>
         <div className="menu">

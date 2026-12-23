@@ -20,6 +20,8 @@ import TesterBar from './components/Tester.jsx';
 import { activeTest, startTest, logEvent } from './tester.js';
 import { dropGhost } from './ghost.js';
 import Room from './views/Room.jsx';
+import Tap from './views/Tap.jsx';
+import { TAPS, TAP_PEOPLE, TAP_DAY } from './tap.js';
 import Expect from './views/Expect.jsx';
 import Report from './views/Report.jsx';
 import Brand from './views/Brand.jsx';
@@ -28,7 +30,7 @@ import { cleanPersona, cleanMem } from './companion.js';
 
 const STORE = 'rebound.demo.v2';
 const TABS = ['today', 'whatif', 'shelf', 'checkin', 'more', 'timeline', 'passport', 'clinic', 'learn', 'understood', 'proof', 'rules', 'room', 'brief', 'talk', 'expect', 'report', 'brand'];
-const SCREENS = ['start', 'onboard', 'app', 'pharm', 'paper', 'break'];
+const SCREENS = ['start', 'onboard', 'app', 'pharm', 'paper', 'break', 'tap'];
 const INIT = {
   screen: 'start', tab: 'today', pid: 'maya', day: 14, metric: 'red', wi: 'ret', over: {}, ex: null, flags: [], questions: [], done: {},
   ob: { step: 0, proc: 'Microneedling', name: '', fitz: 'V', instr: '', parsed: null, sens: [], evd: 21, evl: 'Wedding', owned: null },
@@ -99,16 +101,19 @@ export function sanitize(s) {
   for (const k of ['doneBy', 'flagsBy', 'qBy', 'adjBy', 'teachBy', 'over', 'open', 'contacted']) if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = {};
   if (o.persona != null) o.persona = cleanPersona(o.persona);
   o.share = o.share === true;
+  if (!Object.hasOwn(TAPS, o.tapId)) o.tapId = 'ret';
   if (o.mem != null) o.mem = cleanMem(o.mem);
   return o;
 }
 /* URL hash mirrors where you are, so Back works and every view has a link: #/maya/14/whatif */
 function fromHash() {
+  const b = /^#\/bottle\/([a-z]+)$/.exec(location.hash || '');
+  if (b) return { screen: 'tap', tapId: b[1] };
   const m = /^#\/(maya|jordan|samuel|custom)\/(\d{1,2})\/([a-z]+)$/.exec(location.hash || '');
   if (!m) return null;
   return { pid: m[1], day: +m[2], tab: m[3], screen: 'app', started: true };
 }
-const hashOf = s => s.screen === 'app' ? `#/${s.pid}/${s.day}/${s.tab}` : s.screen === 'pharm' ? '#/pharmacy' : s.screen === 'onboard' ? '#/setup' : s.screen === 'paper' ? '#/clinic-setup' : s.screen === 'break' ? '#/break' : '#/';
+const hashOf = s => s.screen === 'app' ? `#/${s.pid}/${s.day}/${s.tab}` : s.screen === 'pharm' ? '#/pharmacy' : s.screen === 'onboard' ? '#/setup' : s.screen === 'paper' ? '#/clinic-setup' : s.screen === 'break' ? '#/break' : s.screen === 'tap' ? `#/bottle/${s.tapId}` : '#/';
 
 /* Routine ticks, red flags and check-in adjustments belong to one person on one day; questions to one person.
    Views read and write plain done / flags / questions / adj; these map them to the scoped stores. */
@@ -139,11 +144,13 @@ class Boundary extends React.Component {
       <button className="cta" onClick={this.props.onReset}>Reset demo</button></section>);
   }
 }
-export const TITLES = { app: 'Today', onboard: 'Set up my recovery', pharm: 'Pharmacist counter', paper: 'From paper to plan', break: 'Try to break it', today: 'Today', whatif: 'What if', shelf: 'My shelf', checkin: 'Check-in', more: 'More', timeline: 'Timeline and reminders', passport: 'Passport', clinic: 'Clinic triage', learn: 'Learn', understood: 'Did I understand?', proof: 'Proof', rules: 'Rules', room: 'Ask the Room', brief: 'Built for Brandstorm 2027', talk: 'Talk with my companion', expect: 'What guides describe', report: 'A problem with a product', brand: 'What the brand sees' };
+export const TITLES = { app: 'Today', onboard: 'Set up my recovery', pharm: 'Pharmacist counter', paper: 'From paper to plan', break: 'Try to break it', tap: 'The bottle that answers you', today: 'Today', whatif: 'What if', shelf: 'My shelf', checkin: 'Check-in', more: 'More', timeline: 'Timeline and reminders', passport: 'Passport', clinic: 'Clinic triage', learn: 'Learn', understood: 'Did I understand?', proof: 'Proof', rules: 'Rules', room: 'Ask the Room', brief: 'Built for Brandstorm 2027', talk: 'Talk with my companion', expect: 'What guides describe', report: 'A problem with a product', brand: 'What the brand sees' };
 export default function App() {
   const [R, setS] = useState(() => {
     /* ?test starts a silent test with a real person: fresh start screen, nothing from earlier demos. */
     if (typeof location !== 'undefined' && new URLSearchParams(location.search).has('test')) { if (!activeTest()) startTest(); history.replaceState(null, '', location.pathname + '#/'); return { ...INIT }; }
+    /* ?tap=ret is what a tag on a bottle holds. It never replaces the plan on the phone. */
+    if (typeof location !== 'undefined') { const id = new URLSearchParams(location.search).get('tap'); if (id) { const s = sanitize({ ...load(), screen: 'tap', tapId: id }); history.replaceState(null, '', location.pathname + hashOf(s)); return s; } }
     return load();
   });
   const [testing, setTesting] = useState(() => !!activeTest());
@@ -163,6 +170,8 @@ export default function App() {
   const up = patch => setS(s => applyPatch(s, typeof patch === 'function' ? patch(viewOf(s)) : patch));
   const pharmView = S.screen === 'pharm' && S.scanned && S.scanned.custom;
   const sceneBreak = useMemo(() => buildCtx(viewOf({ ...INIT, screen: 'app', pid: 'maya', day: 14 })), []);
+  const tapPlans = useMemo(() => Object.fromEntries(TAP_PEOPLE.map(p => [p, buildCtx(viewOf({ ...INIT, screen: 'app', pid: p, day: TAP_DAY }))])), []);
+  const tapOwn = useMemo(() => (S.screen === 'tap' && S.custom ? buildCtx(viewOf(liveDay({ ...R, screen: 'app', pid: 'custom' }))) : null), [R, S.screen]);
   const sceneCtx = useMemo(() => buildCtx(viewOf({ ...INIT, screen: 'app', pid: 'maya', day: 9 })), []);
   setBase(pharmView ? startFor(S.scanned.day) : S.pid === 'custom' && S.custom && !['start', 'break'].includes(S.screen) ? S.custom.start : null);
   const c = useMemo(() => buildCtx(pharmView ? { ...S, pid: 'custom', custom: S.scanned.custom, day: S.scanned.day, ob: { ...S.ob, owned: null }, over: {} } : S), [S, pharmView]);
@@ -204,10 +213,11 @@ export default function App() {
   const inApp = S.screen === 'app', day = S.day, { P, PHASES, fmt } = c;
   const props = { c, S, up, go, copy, copyText, toast };
   let body;
-  if (S.screen === 'start') body = <Start openBrand={() => demo('maya', { day: 9, tab: 'brand' })} loadPersona={loadPersona} startOnboard={startOnboard} openPharm={openPharm} openPaper={() => up({ screen: 'paper' })} sceneCtx={sceneCtx} onAsk={() => demo('maya', { day: 9, tab: 'room' })} onOpen={() => demo('maya', { day: 9 })} />;
+  if (S.screen === 'start') body = <Start tapPlans={tapPlans} openTap={() => up({ screen: 'tap', tapId: 'ret' })} openBrand={() => demo('maya', { day: 9, tab: 'brand' })} loadPersona={loadPersona} startOnboard={startOnboard} openPharm={openPharm} openPaper={() => up({ screen: 'paper' })} sceneCtx={sceneCtx} onAsk={() => demo('maya', { day: 9, tab: 'room' })} onOpen={() => demo('maya', { day: 9 })} />;
   else if (S.screen === 'onboard') body = <Onboard S={S} up={up} restart={restart} finish={finish} />;
   else if (S.screen === 'pharm') body = <Pharm c={c} S={S} up={up} exit={exitPharm} />;
   else if (S.screen === 'break') body = <Break c={sceneBreak} exit={() => up({ screen: S.started ? 'app' : 'start' })} />;
+  else if (S.screen === 'tap') body = <Tap plans={tapPlans} own={S.custom ? tapOwn : null} ownDay={S.custom ? daySince(S.custom.start) : null} id={S.tapId} setId={tapId => up({ tapId })} exit={() => up({ screen: 'start' })} onPlan={w => (w === 'own' ? up({ pid: 'custom', started: true, screen: 'app', tab: 'today' }) : demo(w, {}))} />;
   else if (S.screen === 'paper') body = <Paper exit={() => up({ screen: S.started ? 'app' : 'start' })} openPlan={plan => { setS(s => applyPatch(clearCustom(s), { custom: { ...plan, start: plan.start || startFor(0) }, pid: 'custom', started: true, screen: 'app', tab: 'understood', day: 1 })); toast('Your patient\'s plan is open. Four quick questions first.'); }} />;
   else body = ({
     today: <Today {...props} />, whatif: <WhatIf {...props} />, shelf: <Shelf {...props} />, checkin: <Checkin key={day + S.pid} {...props} />,
@@ -217,6 +227,7 @@ export default function App() {
   })[S.tab];
   const demo = (pid, patch) => setS(s => applyPatch(s, { started: true, pid, day: 14, ex: null, screen: 'app', tab: 'today', metric: 'red', wi: 'ret', counter: 'aha', ...patch }));
   const STEPS = [
+    ['One bottle · three answers', 'Tap the same bottle with three phones. Each person gets their own date, from their own clinic.', () => { setS(s => ({ ...s, screen: 'start' })); setTimeout(() => { const el = document.querySelector('.onebottle'); el && el.scrollIntoView({ behavior: 'smooth' }); }, 60); }, () => false],
     ['Your call · does Maya use it tonight?', 'Decide for her, then see what it costs in days, tomorrow\'s skin on each path, and the same moment without and with REBOUND.', () => { setS(s => ({ ...s, screen: 'start' })); setTimeout(() => { const el = document.querySelector('.thecall'); el && el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80); }, () => S.screen === 'start'],
     ['Ask the Room · talk to the crew', 'Ask anything by voice or text and watch it travel the Guard, the Rules, the Clinic and the Twin in 3D.', () => demo('maya', { tab: 'room' }), () => S.screen === 'app' && S.tab === 'room'],
     ['Talk · a companion you name', 'Give it a name and a tone, then talk hands-free. The crew says its part out loud; the AI only re-says what the rules decided.', () => demo('maya', { day: 9, tab: 'talk' }), () => S.screen === 'app' && S.tab === 'talk'],

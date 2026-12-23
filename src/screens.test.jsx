@@ -15,4 +15,4 @@ const TABS = ['today', 'whatif', 'shelf', 'checkin', 'more', 'timeline', 'passpo
 for (const pid of ['maya', 'jordan', 'samuel']) it(`every tab opens for ${pid}, with one name`, () => {
   for (const t of TABS) { const h = at(`#/${pid}/10/${t}`); expect(h, t).toMatch(/class="view"/); expect((h.match(/<h1/g) || []).length, t).toBe(1); expect(h, t).toContain(TITLES[t].replace("'", '&#x27;')); }
 }, 20000);
-it('start, clinic set-up and the live challenge open', () => { for (const h of ['', '#/clinic-setup', '#/break']) { const x = at(h); expect(x).toMatch(/class="view"/); expect((x.match(/<h1/g) || []).length).toBe(1); } });
+it('start, clinic set-up and the live challenge open', () => { for (const h of ['', '#/clinic-setup', '#/break', '#/bottle/ret', '#/bottle/zzz']) { const x = at(h); expect(x).toMatch(/class="view"/); expect((x.match(/<h1/g) || []).length).toBe(1); } });
