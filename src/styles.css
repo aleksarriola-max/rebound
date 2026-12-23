@@ -596,3 +596,6 @@ input[type=checkbox]{width:22px;height:22px}
 .card .menu-h{margin:16px 0 8px}
 @media (prefers-color-scheme:dark){nav.tabs button[aria-current]{color:var(--ink)}.tag.go{color:var(--go)}.tag.ask{color:var(--ask)}.tag.wait{color:var(--wait)}}
 .row.brief a,.note a{min-height:24px;display:inline-block}summary{padding:4px 0}
+.bbar{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 52px;gap:10px;align-items:center;margin:8px 0;font-size:14px}.bbar i{height:10px;border-radius:6px;background:var(--track);overflow:hidden}.bbar em{display:block;height:100%;background:var(--me);border-radius:6px}.bbar b{text-align:right;font-variant-numeric:tabular-nums}
+.checkline{display:flex;gap:10px;align-items:flex-start;padding:7px 0;line-height:1.4}.checkline input{flex:none;margin-top:1px}
+.card select{width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}

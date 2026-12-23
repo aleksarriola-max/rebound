@@ -20,11 +20,14 @@ import TesterBar from './components/Tester.jsx';
 import { activeTest, startTest, logEvent } from './tester.js';
 import { dropGhost } from './ghost.js';
 import Room from './views/Room.jsx';
+import Expect from './views/Expect.jsx';
+import Report from './views/Report.jsx';
+import Brand from './views/Brand.jsx';
 import Companion from './views/Companion.jsx';
 import { cleanPersona, cleanMem } from './companion.js';
 
 const STORE = 'rebound.demo.v2';
-const TABS = ['today', 'whatif', 'shelf', 'checkin', 'more', 'timeline', 'passport', 'clinic', 'learn', 'understood', 'proof', 'rules', 'room', 'brief', 'talk'];
+const TABS = ['today', 'whatif', 'shelf', 'checkin', 'more', 'timeline', 'passport', 'clinic', 'learn', 'understood', 'proof', 'rules', 'room', 'brief', 'talk', 'expect', 'report', 'brand'];
 const SCREENS = ['start', 'onboard', 'app', 'pharm', 'paper', 'break'];
 const INIT = {
   screen: 'start', tab: 'today', pid: 'maya', day: 14, metric: 'red', wi: 'ret', over: {}, ex: null, flags: [], questions: [], done: {},
@@ -135,7 +138,7 @@ class Boundary extends React.Component {
       <button className="cta" onClick={this.props.onReset}>Reset demo</button></section>);
   }
 }
-export const TITLES = { app: 'Today', onboard: 'Set up my recovery', pharm: 'Pharmacist counter', paper: 'From paper to plan', break: 'Try to break it', today: 'Today', whatif: 'What if', shelf: 'My shelf', checkin: 'Check-in', more: 'More', timeline: 'Timeline and reminders', passport: 'Passport', clinic: 'Clinic triage', learn: 'Learn', understood: 'Did I understand?', proof: 'Proof', rules: 'Rules', room: 'Ask the Room', brief: 'Built for Brandstorm 2027', talk: 'Talk with my companion' };
+export const TITLES = { app: 'Today', onboard: 'Set up my recovery', pharm: 'Pharmacist counter', paper: 'From paper to plan', break: 'Try to break it', today: 'Today', whatif: 'What if', shelf: 'My shelf', checkin: 'Check-in', more: 'More', timeline: 'Timeline and reminders', passport: 'Passport', clinic: 'Clinic triage', learn: 'Learn', understood: 'Did I understand?', proof: 'Proof', rules: 'Rules', room: 'Ask the Room', brief: 'Built for Brandstorm 2027', talk: 'Talk with my companion', expect: 'What guides describe', report: 'A problem with a product', brand: 'What the brand sees' };
 export default function App() {
   const [R, setS] = useState(() => {
     /* ?test starts a silent test with a real person: fresh start screen, nothing from earlier demos. */
@@ -196,7 +199,7 @@ export default function App() {
     up({ custom: { start: startFor(14), base, over, fields: { id: 'custom', name: o.name.trim().slice(0, 30) || 'You', fitz: o.fitz, proc: o.proc, goal: 'your recovery', event: { day: 14 + o.evd, label: o.evl || 'Event' }, clinic } }, over: (({ custom, ...rest }) => rest)(S.over) });
     loadPersona('custom'); up({ tab: 'understood', teach: {} }); toast('Your Twin is ready. Four quick questions first.');
   };
-  const nav = ['timeline', 'passport', 'clinic', 'learn', 'understood', 'proof', 'rules', 'room', 'brief', 'talk'].includes(S.tab) ? 'more' : S.tab;
+  const nav = ['timeline', 'passport', 'clinic', 'learn', 'understood', 'proof', 'rules', 'room', 'brief', 'talk', 'expect', 'report', 'brand'].includes(S.tab) ? 'more' : S.tab;
   const inApp = S.screen === 'app', day = S.day, { P, PHASES, fmt } = c;
   const props = { c, S, up, go, copy, copyText, toast };
   let body;
@@ -208,6 +211,7 @@ export default function App() {
   else body = ({
     today: <Today {...props} />, whatif: <WhatIf {...props} />, shelf: <Shelf {...props} />, checkin: <Checkin key={day + S.pid} {...props} />,
     more: <More {...props} openPharm={openPharm} loadPersona={loadPersona} restart={restart} resetDemo={resetDemo} />, timeline: <Timeline {...props} />,
+    expect: <Expect {...props} />, report: <Report {...props} />, brand: <Brand {...props} viewOf={viewOf} INIT={INIT} />,
     passport: <Passport {...props} copyLink={copyLink} />, clinic: <Clinic {...props} />, learn: <Learn {...props} />, understood: <Understood {...props} />, proof: <Proof {...props} viewOf={viewOf} INIT={INIT} />, rules: <Rules {...props} />, room: <Room {...props} />, talk: <Companion key={S.pid + S.day} {...props} />, brief: <Brief {...props} />
   })[S.tab];
   const demo = (pid, patch) => setS(s => applyPatch(s, { started: true, pid, day: 14, ex: null, screen: 'app', tab: 'today', metric: 'red', wi: 'ret', counter: 'aha', ...patch }));

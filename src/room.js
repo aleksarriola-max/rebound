@@ -5,6 +5,7 @@ import { repair } from './listen.js';
 import { checkText, guarded, ctxFor } from './guards.js';
 import { ruleOf } from './rules.js';
 import { BASE } from './data.js';
+import { expectLine } from './expect.js';
 import { urgentOf, URGENT_SAY } from './safety.js';
 
 /* How REBOUND talks: short, warm, second person. Lead with the answer, then the date, then what to do meanwhile.
@@ -93,7 +94,7 @@ const TOPICS = [
   ['aze', W('az[eé]la[iï]que|azelaic|azelaico|effaclar a\\.?z\\.?')],
   ['nia', W('niacinamide|niacinamida|b3|metacell')],
   ['scr', W('gommages?|exfolier|scrub|scrubs|exfoliat\\p{L}*|exfoli\\p{L}*')],
-  ['clay', W('argile|masques?|clay|masque|mask|mascarilla|arcilla')],
+  ['clay', W('argile|clay|arcilla|masques?(?! (?:en tissu|hydratants?))|(?<!sheet )(?<!hydrating )masks?|mascarillas?(?! (?:de tela|hidratantes?))')],
   ['sauna', W('hammam|yoga chaud|sauna|hot yoga|steam(?: room)?|vapor|ba[nñ]o turco')],
   ['gym', W('salle de sport|sport|courir|footing|jogging|gym|gimnasio|workouts?|exercis(?:e|ing)|ejercicio|run|runs|jog(?:ging)?|correr|spin(?: class)?')],
   ['beach', W('plage|mer|nager|bronzer|soleil|beach|playa|pool|piscina|alberca|sea|ocean|swim(?:ming)?|mar|nadar|sunbathe|sunbathing|asolear(?:me)?|tomar el sol')],
@@ -109,6 +110,12 @@ const SPECIAL = [
   ['preg', W('pregnant|pregnancy|breast ?feeding|nursing my|embarazad[ao]|embarazo|amamant\\p{L}*|lactancia|enceinte|grossesse|allait\\p{L}*')],
   ['slip', W("(?:used|applied|put on|took)[\\p{L}' ]{0,40}(?:by accident|by mistake|accidentally)|(?:accidentally|by mistake|by accident)[\\p{L}' ]{0,20}(?:used|applied|put|took)|(?:use|usé|apliqu[eé]|me puse)[\\p{L} ]{0,40}(?:sin querer|por error|por accidente)|(?:sin querer|por error|por accidente)[\\p{L} ]{0,20}(?:use|usé|apliqu[eé]|me puse)|(?:utilisé|mis|appliqué)[\\p{L}' ]{0,40}(?:par erreur|sans faire exprès)")],
 ];
+SPECIAL.push(['normal', W("(?:is|are|was) (?:this|it|that|these|my skin|my face)[\\p{L}' ]{0,30}normal|normal (?:that|to (?:have|see|feel|look))|should (?:it|my (?:skin|face)) (?:look|feel|be) like this|(?:es|está) normal|normal que|es esto normal|c.est normal|est-ce normal|normal que")]);
+const NORMAL_SAY = {
+  en: (p, d, x) => ['Only the clinic can look at skin and answer that.', `I can't judge your skin; your clinic can.${x ? ` For your procedure, published guides give these ranges: ${x}.` : ''} Today is day ${d}. If it is getting worse instead of better, contact your clinic today.`],
+  es: (p, d, x) => ['Solo la clínica puede ver la piel y contestar eso.', `Yo no puedo juzgar tu piel; tu clínica sí.${x ? ` Para tu procedimiento, las guías publicadas dan estos rangos: ${x}.` : ''} Hoy es el día ${d}. Si está empeorando en vez de mejorar, contacta a tu clínica hoy.`],
+  fr: (p, d, x) => ['Seule la clinique peut regarder la peau et répondre.', `Je ne peux pas juger ta peau : c'est à ta clinique de le faire.${x ? ` Pour ton acte, les guides publiés donnent ces durées : ${x}.` : ''} Aujourd'hui, c'est le jour ${d}. Si ça empire au lieu de s'améliorer, contacte ta clinique aujourd'hui.`],
+};
 const SPECIAL_SAY = {
   preg: { en: ["Pregnancy or breastfeeding: only the clinic can answer.", "Your plan here doesn't include pregnancy or breastfeeding, so its dates are not enough. Ask your clinic before using any product: I can add it to your questions."],
     es: ['Embarazo o lactancia: solo la clínica puede contestar.', 'Tu plan aquí no contempla embarazo ni lactancia, así que sus fechas no bastan. Pregúntale a tu clínica antes de usar cualquier producto: puedo agregarlo a tus preguntas.'],
@@ -145,8 +152,8 @@ export function routeQuestion(text, c, day) {
     return done('call', 'flags', T.callA, { next: 'summary' });
   }
   const special = SPECIAL.find(([, re]) => re.test(q));
-  if (special) {
-    const [line, a] = SPECIAL_SAY[special[0]][lang];
+  if (special && !(special[0] === 'normal' && found.length)) {
+    const [line, a] = special[0] === 'normal' ? NORMAL_SAY[lang](c.P.proc, day, expectLine(c.P.proc, lang)) : SPECIAL_SAY[special[0]][lang];
     steps.push({ station: 'rules', tone: 'ask', line });
     return done('ask', null, a, { next: 'question', special: special[0] });
   }
