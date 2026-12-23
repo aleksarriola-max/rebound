@@ -16,18 +16,25 @@ export function More({ c, S, up, go, openPharm, loadPersona, restart, resetDemo 
   return (
     <>
       <section className="card"><p className="eyebrow">More</p><h2>{P.name} · {P.proc}</h2><p className="sub">{P.age ? `${P.age} · ${P.gender} · ` : ''}Fitzpatrick {P.fitz || 'not shared'} · {P.goal}</p></section>
+      <h2 className="menu-h">For me</h2>
       <div className="menu">
- <Item t="Built for Brandstorm 2027" s="The brief, Responsible AI and NVIDIA, point by point" tab="brief" i={<Icon n="book" />} />
         <Item t={`Talk with ${S.persona ? S.persona.name : 'your companion'}`} s="A voice you name, hands-free; the crew speaks, the rules decide" tab="talk" i={<Icon n="learn" />} />
         <Item t="Ask the Room" s="Talk to REBOUND's crew in 3D" tab="room" i={<Icon n="shield" />} />
         <Item t="Did I understand?" s="Four questions from my clinic dates, by voice or tap" tab="understood" i={<Icon n="check" />} />
         <Item t="Timeline and reminders" s="My dates, my calendar, and someone who helps" tab="timeline" i={<Icon n="timeline" />} />
-        <Item t="Rules" s="Where every decision comes from" tab="rules" i={<Icon n="book" />} />
-        <Item t="Proof" s="Safety checks and the live exam" tab="proof" i={<Icon n="shield" />} />
         <Item t="Passport" s="Share a summary with my clinic or pharmacist" tab="passport" i={<Icon n="passport" />} />
         <Item t="Learn" s="Short education cards by phase" tab="learn" i={<Icon n="learn" />} />
+      </div>
+      <h2 className="menu-h">For the clinic and the pharmacy</h2>
+      <div className="menu">
         <Item t="Clinic triage (demo)" s="What the clinic sees each morning" tab="clinic" i={<Icon n="clinic" />} />
         <Item t="Pharmacist counter (demo)" s="Scan a passport, check what is on the counter" i={<Icon n="pharmacy" />} onClick={openPharm} />
+      </div>
+      <h2 className="menu-h">About this project</h2>
+      <div className="menu">
+        <Item t="Built for Brandstorm 2027" s="The brief, Responsible AI and NVIDIA, point by point" tab="brief" i={<Icon n="book" />} />
+        <Item t="Proof" s="Safety checks and the live exam" tab="proof" i={<Icon n="shield" />} />
+        <Item t="Rules" s="Where every decision comes from" tab="rules" i={<Icon n="book" />} />
       </div>
       <TesterResults />
       <section className="card"><h2>Switch demo persona</h2>
@@ -51,7 +58,7 @@ export function Timeline({ c, S, up, go, copyText, toast }) {
       <section className="card"><p className="eyebrow">Timeline</p><h2>{R} days vs {EVENT.label.toLowerCase()}</h2><p className="sub">Phases, when paused products return and your event date.</p>
         <div className="tabs2">{[14, 30, 90].map(r => <button key={r} aria-pressed={R === r} onClick={() => up({ tl: r })}>{r} days</button>)}</div>
         <div className="track">
-          {PHASES.filter(p => p.from < R).map(p => { const w = (Math.min(p.to + 1, R) - p.from) / R * 100; return <span key={p.k} style={{ width: w + '%', background: p.c, opacity: day >= p.from && day <= p.to ? 1 : 0.45 }}>{w > 14 ? p.k : ''}</span>; })}
+          {PHASES.filter(p => p.from < R).map(p => { const w = (Math.min(p.to + 1, R) - p.from) / R * 100; return <span key={p.k} style={{ width: w + '%', color: day >= p.from && day <= p.to ? 'var(--on-phase, #fff)' : 'var(--ink)', background: day >= p.from && day <= p.to ? p.c : `color-mix(in srgb, ${p.c} 22%, var(--card))` }}>{w > 14 ? p.k : ''}</span>; })}
           {day <= R && <div className="mk" style={{ left: day / R * 100 + '%', color: '#0E1B2B' }}>Today D{day}</div>}
           {EVENT.day <= R && <div className="mk" style={{ left: EVENT.day / R * 100 + '%', color: '#C9455E' }}>Event D{EVENT.day}</div>}
         </div></section>
