@@ -18,6 +18,8 @@ Live prototype: https://rebound-8xg.pages.dev · Built for L'Oréal Brandstorm 2
 | 4 | [Proof](https://rebound-8xg.pages.dev/#/maya/14/proof) | Measured on questions it never saw: the Room 30/40 and 38/40 on first tries against 17/40 for a keyword match, with 0 unsafe "go". The AI reads check-ins 141/144 fields right against 121/144 for rules. Then try to break the guards. |
 | 5 | [Built for Brandstorm 2027](https://rebound-8xg.pages.dev/#/samuel/10/brief) | The five Brandstorm criteria, Responsible AI point by point, NVIDIA built vs designed, KPIs and the business model with every estimate marked. |
 
+For the brand: [What the brand sees](https://rebound-8xg.pages.dev/#/maya/9/brand), the questions people ask before they open a product. Simulated with 600 invented recoveries; real counts need each person's yes.
+
 More to try: [From paper to plan](https://rebound-8xg.pages.dev/#/clinic-setup) (a clinic photographs its aftercare sheet and gets a patient QR and a printable card), [Try to break it](https://rebound-8xg.pages.dev/#/break) (a live challenge for the room), and the federated-learning illustration in the brief. Silent tests with real people: open `/?test` (see docs/TESTING.md).
 
 Three demo people: Maya (24, Fitzpatrick V, microneedling), Jordan (34, II, fractional laser) and Samuel (61, VI, chemical peel). Every product shown is from L'Oréal Dermatological Beauty: La Roche-Posay, CeraVe, Vichy, SkinCeuticals and Skinbetter Science.

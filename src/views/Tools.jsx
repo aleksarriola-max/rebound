@@ -39,6 +39,7 @@ export function More({ c, S, up, go, openPharm, loadPersona, restart, resetDemo 
         <Item t="Proof" s="Safety checks and the live exam" tab="proof" i={<Icon n="shield" />} />
         <Item t="Rules" s="Where every decision comes from" tab="rules" i={<Icon n="book" />} />
       </div>
+      {S.pid === 'custom' && <section className="card"><h2>Help answer better</h2><label className="checkline"><input type="checkbox" checked={!!S.share} onChange={e => up({ share: e.target.checked })} /> Count my questions, without my words or name</label><p className="note">Off unless you turn it on. Each question adds one to a total, such as "retinoids, asked too early, microneedling". Your words, name, photos, warning signs and pregnancy questions are never part of it. It cannot be traced back, so it cannot be removed later either.</p></section>}
       <TesterResults />
       <section className="card"><h2>Switch demo persona</h2>
         <div className="btns"><button className={'cta ' + (S.pid === 'maya' ? 'dark' : 'sec')} onClick={() => loadPersona('maya')}>Maya</button><button className={'cta ' + (S.pid === 'jordan' ? 'dark' : 'sec')} onClick={() => loadPersona('jordan')}>Jordan</button><button className={'cta ' + (S.pid === 'samuel' ? 'dark' : 'sec')} onClick={() => loadPersona('samuel')}>Samuel</button></div>

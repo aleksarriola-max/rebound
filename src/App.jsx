@@ -98,6 +98,7 @@ export function sanitize(s) {
   if (!SCREENS.includes(o.screen)) o.screen = 'start';
   for (const k of ['doneBy', 'flagsBy', 'qBy', 'adjBy', 'teachBy', 'over', 'open', 'contacted']) if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = {};
   if (o.persona != null) o.persona = cleanPersona(o.persona);
+  o.share = o.share === true;
   if (o.mem != null) o.mem = cleanMem(o.mem);
   return o;
 }
@@ -203,7 +204,7 @@ export default function App() {
   const inApp = S.screen === 'app', day = S.day, { P, PHASES, fmt } = c;
   const props = { c, S, up, go, copy, copyText, toast };
   let body;
-  if (S.screen === 'start') body = <Start loadPersona={loadPersona} startOnboard={startOnboard} openPharm={openPharm} openPaper={() => up({ screen: 'paper' })} sceneCtx={sceneCtx} onAsk={() => demo('maya', { day: 9, tab: 'room' })} onOpen={() => demo('maya', { day: 9 })} />;
+  if (S.screen === 'start') body = <Start openBrand={() => demo('maya', { day: 9, tab: 'brand' })} loadPersona={loadPersona} startOnboard={startOnboard} openPharm={openPharm} openPaper={() => up({ screen: 'paper' })} sceneCtx={sceneCtx} onAsk={() => demo('maya', { day: 9, tab: 'room' })} onOpen={() => demo('maya', { day: 9 })} />;
   else if (S.screen === 'onboard') body = <Onboard S={S} up={up} restart={restart} finish={finish} />;
   else if (S.screen === 'pharm') body = <Pharm c={c} S={S} up={up} exit={exitPharm} />;
   else if (S.screen === 'break') body = <Break c={sceneBreak} exit={() => up({ screen: S.started ? 'app' : 'start' })} />;

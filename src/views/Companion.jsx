@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { replyTo, urgentReply, phrase, greeting, cleanPersona, cleanMem, remember, TONES, HUES, DEFAULT_PERSONA } from '../companion.js';
 import { URGENT_PILL, URGENT_CALL, secondEar, within } from '../safety.js';
 import { speechLang } from '../useSpeech.js';
+import { shareCount } from '../share.js';
 import { logEvent } from '../tester.js';
 
 /* Talk with your own companion. You name it and pick its tone; it listens hands-free and answers out loud.
@@ -156,6 +157,7 @@ export default function Companion({ c, S, up, go, copyText }) {
     else if (ear) ear.then(l => { if (l && alive.current) { synth() && synth().cancel(); setHands(false); const u = urgentReply(l, t); setLog(x => x.some(m => m.r && m.r.late === t) ? x : [...x, { who: 'ren', text: u.answer, r: { ...u, late: t }, by: 'rules' }]); } });
     if (!alive.current) return;
     if (memRef.current.on) up({ mem: remember(memRef.current, S.pid, S.day, r, t) });
+    shareCount(S, c, r);
     const ph = useAI && r.kind === 'route' ? await phrase(r, p, hist, c, S.day) : { text: r.answer, by: 'rules' };
     if (!alive.current) return;
     const entry = { who: 'ren', text: ph.text, r, by: ph.by, why: ph.why };
@@ -227,6 +229,7 @@ export default function Companion({ c, S, up, go, copyText }) {
           <label><input type="checkbox" checked={voice} onChange={e => setVoice(e.target.checked)} /> Speak out loud</label>
           <label><input type="checkbox" checked={crewVoice} disabled={!voice} onChange={e => setCrewVoice(e.target.checked)} /> Let the crew speak first</label>
           <label><input type="checkbox" checked={useAI} onChange={e => setUseAI(e.target.checked)} /> Use AI: {p.name}'s tone and a second listener for danger</label>
+          {S.pid === 'custom' && <label><input type="checkbox" checked={!!S.share} onChange={e => up({ share: e.target.checked })} /> Count my questions, without my words or name</label>}
           <label><input type="checkbox" checked={mem.on} onChange={e => up({ mem: { ...mem, on: e.target.checked } })} /> Remember what I tell you, on this phone only</label>
           {(mem.on || Object.keys(mem.by).length > 0) && <button className="linkbtn" style={{ margin: 0 }} onClick={() => up({ mem: { on: false, by: {} } })}>Forget everything</button>}
         </div>

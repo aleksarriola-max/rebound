@@ -3,7 +3,7 @@ import Icon from '../components/Icon.jsx';
 import HealSequence from '../components/HealSequence.jsx';
 import TheCall from '../components/TheCall.jsx';
 
-export default function Start({ loadPersona, startOnboard, openPharm, openPaper, sceneCtx, onAsk, onOpen }) {
+export default function Start({ openBrand, loadPersona, startOnboard, openPharm, openPaper, sceneCtx, onAsk, onOpen }) {
   const Entry = ({ i, t, s, onClick }) => <button className="entry" onClick={onClick}><i>{i}</i><div><b>{t}</b><span>{s}</span></div></button>;
   return (
     <>
@@ -19,6 +19,7 @@ export default function Start({ loadPersona, startOnboard, openPharm, openPaper,
         <div className="menu">
           <Entry i={<Icon n="clinic" />} t="I run a clinic" s="Turn your aftercare sheet into a patient plan and QR" onClick={openPaper} />
           <Entry i={<Icon n="pharmacy" />} t="I am a pharmacist" s="Scan a passport at the counter (demo)" onClick={openPharm} />
+          <Entry i={<Icon n="timeline" />} t="I work at the brand" s="What people ask before they open the product (simulation)" onClick={openBrand} />
         </div></section>
       <section className="card"><p className="sub" style={{ margin: 0 }}>Judges: no sign-up needed. Use the Demo day slider inside the app to move through days 1 to 14.</p></section>
     </>
