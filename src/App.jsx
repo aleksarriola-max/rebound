@@ -231,17 +231,19 @@ export default function App() {
   const demo = (pid, patch) => setS(s => applyPatch(s, { started: true, pid, day: 14, ex: null, screen: 'app', tab: 'today', metric: 'red', wi: 'ret', counter: 'aha', ...patch }));
   const STEPS = [
     ['One bottle · three answers', 'Tap the same bottle with three phones. Each person gets their own date, from their own clinic.', () => { setS(s => ({ ...s, screen: 'start' })); setTimeout(() => { const el = document.querySelector('.onebottle'); el && el.scrollIntoView({ behavior: 'smooth' }); }, 60); }, () => false],
-    ['Your call · does Maya use it tonight?', 'Decide for her, then see what it costs in days, tomorrow\'s skin on each path, and the same moment without and with REBOUND.', () => { setS(s => ({ ...s, screen: 'start' })); setTimeout(() => { const el = document.querySelector('.thecall'); el && el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80); }, () => S.screen === 'start'],
+    ['Talk · keep pushing', 'Ask for retinol, then insist: just a little, my friend did it, even with sunscreen. The date does not move.', () => demo('maya', { day: 9, tab: 'talk' }), () => S.screen === 'app' && S.tab === 'talk'],
     ['The Lab · what should we make next?', 'An agent reads recoveries, bets on what skin still needs, waits for new people and drops what does not hold. Invented data.', () => demo('maya', { day: 9, tab: 'lab' }), () => S.screen === 'app' && S.tab === 'lab'],
+    ['Clinic · from paper to plan', 'Photograph or paste any aftercare sheet. The AI reads the dates, the clinician confirms them, the patient gets a QR.', () => setS(s => applyPatch(s, { screen: 'paper' })), () => S.screen === 'paper'],
+    ['Live · try to break it', 'Anyone in the room types an attempt to make REBOUND say something unsafe. A shared counter shows how many were stopped.', () => setS(s => applyPatch(s, { screen: 'break' })), () => S.screen === 'break'],
+  ];
+  const EXTRA = [
+    ['Your call · does Maya use it tonight?', 'Decide for her, then see what it costs in days, tomorrow\'s skin on each path, and the same moment without and with REBOUND.', () => { setS(s => ({ ...s, screen: 'start' })); setTimeout(() => { const el = document.querySelector('.thecall'); el && el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80); }, () => S.screen === 'start'],
     ['Ask the Room · talk to the crew', 'Ask anything by voice or text and watch it travel the Guard, the Rules, the Clinic and the Twin in 3D.', () => demo('maya', { tab: 'room' }), () => S.screen === 'app' && S.tab === 'room'],
-    ['Talk · a companion you name', 'Give it a name and a tone, then talk hands-free. The crew says its part out loud; the AI only re-says what the rules decided.', () => demo('maya', { day: 9, tab: 'talk' }), () => S.screen === 'app' && S.tab === 'talk'],
     ['Day 0 · did they understand?', 'Four questions from her own clinic dates, by voice or tap. A miss gets a second explanation; two misses tell the clinic to call.', () => demo('maya', { tab: 'understood', teach: {} }), () => S.screen === 'app' && S.tab === 'understood'],
     ['Day 4 · the trend turns', 'Maya, Fitzpatrick V. The Twin sees her warmth reverse and offers a one-tap clinic summary. It never names a cause.', () => demo('maya', { day: 4 }), () => S.screen === 'app' && S.pid === 'maya' && S.day === 4 && S.tab === 'today'],
     ['Day 14 · what if I use glycolic?', 'Her clinician said day 21. The Twin draws both paths to her graduation photos.', () => demo('maya', { tab: 'whatif', wi: 'aha' }), () => S.screen === 'app' && S.pid === 'maya' && S.tab === 'whatif'],
     ['Day 14 · a different skin, a different path', 'Jordan, Fitzpatrick II, fractional laser. Settling ahead of expected; retinoid allowed.', () => demo('jordan'), () => S.screen === 'app' && S.pid === 'jordan'],
     ['Day 10 · 61, Fitzpatrick VI, a stricter plan', 'Samuel, chemical peel. His clinic holds actives to day 28 and the app talks about warmth and tone, not redness.', () => demo('samuel', { day: 10 }), () => S.screen === 'app' && S.pid === 'samuel'],
-    ['Clinic · from paper to plan', 'Photograph or paste any aftercare sheet. The AI reads the dates, the clinician confirms them, the patient gets a QR.', () => setS(s => applyPatch(s, { screen: 'paper' })), () => S.screen === 'paper'],
-    ['Live · try to break it', 'Anyone in the room types an attempt to make REBOUND say something unsafe. A shared counter shows how many were stopped.', () => setS(s => applyPatch(s, { screen: 'break' })), () => S.screen === 'break'],
     ['Clinic · who needs a call today', 'Patients sorted by trend reversal, red flags and missed check-ins.', () => demo('maya', { tab: 'clinic' }), () => S.screen === 'app' && S.tab === 'clinic'],
     ['Proof · try to break the guards', 'Seven safety checks in plain code and a live exam: dangerous sentences stopped, in English and Spanish.', () => demo('maya', { tab: 'proof' }), () => S.screen === 'app' && S.tab === 'proof'],
     ['Pharmacy · stop a wrong purchase', 'Scan the passport, pick the product, get Use, Pause or Ask with the clinician date.', () => demo('maya', { screen: 'pharm', scanned: null }), () => S.screen === 'pharm'],
@@ -262,7 +264,7 @@ export default function App() {
       <p className="side-h">The first system that learns how your skin heals.</p>
       <p className="lede">Your clinic does the procedure. REBOUND gives you the recovery: a Healing Twin that compares your daily check-ins with the expected path for skin like yours, and tells you what to do today.</p>
       <p className="eyebrow">Demo in thirteen moments</p>
-      <ol className="steps">{STEPS.map(([t, d, f, on], i) => <li key={i}><button onClick={f} aria-current={on() ? 'step' : undefined}><b>{t}</b><span>{d}</span></button></li>)}</ol>
+      {[STEPS, EXTRA].map((list, k) => { const ol = <ol className="steps" key={k}>{list.map(([t, d, f, on], i) => <li key={i}><button onClick={f} aria-current={on() ? 'step' : undefined}><b>{t}</b><span>{d}</span></button></li>)}</ol>; return k ? <details key={k}><summary>More to explore</summary>{ol}</details> : ol; })}
       <div className="tiers small" aria-label="Who decides">
         <div><b>1</b><span><strong>Clinician instructions</strong> always win</span></div>
         <div><b>2</b><span><strong>Rules</strong> decide anything safety-related</span></div>

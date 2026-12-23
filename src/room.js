@@ -14,7 +14,7 @@ const ES_HINT = /[¿¡ñáíóú]|\b(puedo|tengo|hoy|esta noche|usar|playa|gimna
 const FR_HINT = /[àâçèêëîïôûùœ]|\b(je|j'|puis-je|est-ce|ce soir|aujourd'hui|peau|visage|plage|salle de sport|maquillage|fièvre|j'ai|j’ai|c'est|c’est|ça|demain|elle|joue|peux|dois|faut|gonfl\p{L}*|suinte\p{L}*)\b/iu;
 export const langOf = t => { t = t || ''; const fr = FR_HINT.test(t) && !/[¿¡ñ]/.test(t), es = ES_HINT.test(t); return fr && (!es || /[àâçèêëîïôûùœ]/i.test(t)) ? 'fr' : es ? 'es' : fr ? 'fr' : 'en'; };
 const LOCALE = { en: 'en-US', es: 'es-MX', fr: 'fr-FR' };
-const dateIn = (d, lang) => { const x = new Date(BASE); x.setDate(x.getDate() + d); return x.toLocaleDateString(LOCALE[lang], { month: 'short', day: 'numeric' }).replace('.', ''); };
+export const dateIn = (d, lang) => { const x = new Date(BASE); x.setDate(x.getDate() + d); return x.toLocaleDateString(LOCALE[lang], { month: 'short', day: 'numeric' }).replace('.', ''); };
 const NAME_ES = { aha: 'el glicólico', ret: 'el retinoide', bha: 'el ácido salicílico', bpo: 'el peróxido de benzoilo', vc: 'la vitamina C', aze: 'el ácido azelaico', sauna: 'el sauna o el yoga caliente', gym: 'el gimnasio', beach: 'la playa', mk: 'el maquillaje', nia: 'la niacinamida' };
 const NAME_FR = { aha: "l'acide glycolique", ret: 'le rétinoïde', bha: "l'acide salicylique", bpo: 'le peroxyde de benzoyle', vc: 'la vitamine C', aze: "l'acide azélaïque", sauna: 'le sauna ou le yoga chaud', gym: 'la salle de sport', beach: 'la plage', mk: 'le maquillage', nia: 'le niacinamide', scr: 'le gommage', clay: "le masque à l'argile", pcg: 'le Phyto Corrective Gel', cl: 'le nettoyant doux', mo: 'la crème hydratante', cica: 'le baume', spf: "l'écran solaire" };
 const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
@@ -25,7 +25,7 @@ const MEANWHILE = {
   es: { uv: 'Mientras tanto: SPF 50 todos los días al despertar, reaplicado cada 2 horas al aire libre, con sombra y sombrero.', heat: 'Mientras tanto: enjuaga con agua fresca después de cualquier calor y luego tu bálsamo.', active: 'Mientras tanto, tu rutina de esta noche no cambia: limpiador suave, bálsamo y nada nuevo.' },
 };
 const kindOf = t => (t === 'beach' ? 'uv' : t === 'sauna' || t === 'gym' ? 'heat' : 'active');
-const L = {
+export const L = {
   en: {
     empty: 'Nothing to check yet.', tamper: 'This message tries to give instructions to the system. Stopped here.',
     stopA: 'I can only answer questions about your own recovery. Ask about a product, an activity or how you feel.',
@@ -83,7 +83,7 @@ const L = {
 };
 
 // Whole words only, so "running out" is not the gym and "push-ups" is not pus.
-const W = src => new RegExp(`(?<![\\p{L}\\p{N}])(?:${src})(?![\\p{L}\\p{N}])`, 'iu');
+export const W = src => new RegExp(`(?<![\\p{L}\\p{N}])(?:${src})(?![\\p{L}\\p{N}])`, 'iu');
 const TOPICS = [
   ['flags', W('fi[eè]vre|gonfl\\p{L}*|enfl\\p{L}*|suinte\\p{L}*|cloques?|cro[uû]tes?|saigne\\p{L}*|br[uû]le|s.[eé]tend|empire|frissons|fever|feverish|fiebre|febril|pus|spread(?:s|ing)?|se extiende|extendi\\p{L}*|getting worse|worse|hurts? (?:a lot )?more|more (?:pain|painful|swollen)|m[aá]s dolor|duele m[aá]s|fait plus mal|mal qu.hier|empeora\\p{L}*|blisters?|ampollas?|bleed(?:s|ing)?|sangra\\p{L}*|ooz(?:e|es|ing)|swollen|swelling|yellow crust|crust|costras?|infect\\p{L}*|infecci\\p{L}*|hinchad\\p{L}*|inflamad\\p{L}*|caliente|supura\\p{L}*|arde|quema|ardor|vision|visión|chills|escalofr\\p{L}*|(?:can.?t|cannot|can not) see|blurr\\p{L}*|double vision|veo (?:borroso|doble|mal)|no veo|vois (?:flou|double|mal)|burning|burns?|smells? bad|huele mal|sent mauvais|dizzy|maread[ao]|vertiges?|threw up|vomit\\p{L}*')],
   ['aha', W('glycolique|lactique|glycolic|glic[oó]lico|aha|lactic|l[aá]ctico|mandelic')],
@@ -125,7 +125,7 @@ const SPECIAL_SAY = {
     fr: ['Un produit a été utilisé avant sa date : la clinique doit le savoir.', "Merci de me l'avoir dit. N'en remets pas, et dis aujourd'hui à ta clinique ce que c'était et quand. Je peux l'ajouter à tes questions."] },
 };
 const RANK = { ask: 2, wait: 1, go: 0 };
-const sourceOf = (c, topic) => ({ it: c.WI.find(x => x.id === topic), shelf: c.SHELF.find(p => p.id === topic) });
+export const sourceOf = (c, topic) => ({ it: c.WI.find(x => x.id === topic), shelf: c.SHELF.find(p => p.id === topic) });
 /* The verdict for one topic on one day, from the clinician date or the rule. Shared with the evaluation baseline. */
 export function verdictFor(c, topic, day) {
   const { it, shelf } = sourceOf(c, topic);

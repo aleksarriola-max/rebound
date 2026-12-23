@@ -2,6 +2,7 @@
    It never decides anything. Every safety answer comes from routeQuestion (rules and clinician dates);
    small talk comes from fixed intents below. The AI may only re-phrase an answer in the persona's tone,
    and that phrasing is used only if it passes the same guards, keeps the verdict and adds no number. */
+import { followUp } from './thread.js';
 import { routeQuestion, langOf, verdictFor } from './room.js';
 import { urgentOf, URGENT_SAY } from './safety.js';
 import { checkText, ctxFor } from './guards.js';
@@ -139,12 +140,14 @@ export function recall(mem, pid, day, lang = 'en') {
 }
 
 /* One turn of the conversation. Returns the deterministic reply; phrasing by the AI is a separate, optional step. */
-export function replyTo(text, c, day, persona) {
+export function replyTo(text, c, day, persona, prev = null) {
   const p = cleanPersona(persona);
   const urgent = urgentOf(text);
   if (urgent) return urgentReply(urgent, text);
   const r = routeQuestion(text, c, day);
   const intent = intentOf(text); // small talk
+  const next = prev && (!intent || prev.verdict === 'call') ? followUp(text, prev, c, day) : null;
+  if (next) return next;
   /* A greeting followed by a real question is a question, not a greeting. */
   const small = intent && !((intent === 'greet' || intent === 'thanks') && String(text).trim().split(/\s+/).length > 5);
   if (r.verdict === 'stop' || r.verdict === 'call' || r.topic || r.special || !small) {
@@ -184,7 +187,7 @@ export function acceptPhrasing(ai, reply, c, day) {
 
 /* Ask Workers AI to say the reply in the persona's tone. Any failure, or a phrasing that fails a check, keeps the rules' words. */
 export async function phrase(reply, persona, history, c, day, fetcher = typeof fetch !== 'undefined' ? fetch : null) {
-  if (!fetcher || reply.verdict === 'stop' || reply.verdict === 'call' || reply.verdict === 'crisis' || reply.verdict === 'emergency' || reply.special || reply.kind !== 'route') return { text: reply.answer, by: 'rules' };
+  if (!fetcher || reply.verdict === 'stop' || reply.verdict === 'call' || reply.verdict === 'crisis' || reply.verdict === 'emergency' || reply.special || reply.follow || reply.kind !== 'route') return { text: reply.answer, by: 'rules' };
   const p = cleanPersona(persona), ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, tm = ctl && setTimeout(() => ctl.abort(), 7000);
   try {
     const r = await fetcher('/api/companion', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctl && ctl.signal,

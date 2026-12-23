@@ -9,6 +9,9 @@ export const frameUrl = (i, tone = 'medium') => `/3d/${tone === 'medium' ? 'heal
 export const dayOfFrame = i => Math.round((i / (FRAMES - 1)) * 28);
 
 export default function HealSequence({ tone = 'medium' }) {
+  const box = useRef(null), [near, setNear] = useState(false);
+  /* 48 frames are only fetched when the picture is about to be seen. */
+  useEffect(() => { if (typeof IntersectionObserver === 'undefined') { setNear(true); return; } const o = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { setNear(true); o.disconnect(); } }, { rootMargin: '0px 0px -40px 0px' }); o.observe(box.current); return () => o.disconnect(); }, []);
   const cv = useRef(null), imgs = useRef([]), cur = useRef(0);
   const [i, setI] = useState(0), [ready, setReady] = useState(false);
   const draw = k => {
@@ -18,6 +21,7 @@ export default function HealSequence({ tone = 'medium' }) {
   };
   const show = k => { const n = Math.max(0, Math.min(FRAMES - 1, Math.round(k))); cur.current = n; if (draw(n)) setI(n); };
   useEffect(() => {
+    if (!near) return;
     let alive = true, loaded = 0, raf = 0;
     const net = navigator.connection || {}; // on a slow or metered line the healed frame is enough
     const reduced = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || net.saveData || /2g|3g/.test(net.effectiveType || '');
@@ -34,7 +38,7 @@ export default function HealSequence({ tone = 'medium' }) {
       raf = requestAnimationFrame(step);
     }
     return () => { alive = false; cancelAnimationFrame(raf); };
-  }, [tone]);
+  }, [tone, near]);
   const drag = useRef(null);
   const onDown = e => { drag.current = { x: e.clientX, i: cur.current, w: e.currentTarget.clientWidth }; e.currentTarget.setPointerCapture(e.pointerId); };
   const onMove = e => { if (drag.current) show(drag.current.i + ((e.clientX - drag.current.x) / drag.current.w) * (FRAMES - 1) * 1.4); };
@@ -44,7 +48,7 @@ export default function HealSequence({ tone = 'medium' }) {
   };
   const d = dayOfFrame(i);
   return (
-    <div className="heal" role="slider" aria-label="Skin cross-section healing through recovery. Drag or use the arrow keys." aria-valuemin={0} aria-valuemax={28} aria-valuenow={d} aria-valuetext={`Day ${d} of 28, demo`} tabIndex={0}
+    <div ref={box} className="heal" role="slider" aria-label="Skin cross-section healing through recovery. Drag or use the arrow keys." aria-valuemin={0} aria-valuemax={28} aria-valuenow={d} aria-valuetext={`Day ${d} of 28, demo`} tabIndex={0}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} onKeyDown={onKey}>
       <img src={frameUrl(0, tone)} alt="" aria-hidden="true" style={{ opacity: ready ? 0 : 1 }} />
       <canvas ref={cv} aria-hidden="true" />

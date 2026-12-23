@@ -5,6 +5,7 @@ import Presenter from '../components/Presenter.jsx';
 import useSpeech from '../useSpeech.js';
 import { URGENT_PILL, URGENT_CALL, secondEar } from '../safety.js';
 import { urgentReply } from '../companion.js';
+import { followUp, keepThread } from '../thread.js';
 import { shareCount } from '../share.js';
 import { logEvent } from '../tester.js';
 
@@ -31,7 +32,7 @@ export default function Room({ c, S, go, up }) {
   const [lang, setLang] = useState('en');
   const [added, setAdded] = useState(false);
   const mic = useSpeech(setQ, q, lang);
-  const timers = useRef([]), turn = useRef(0);
+  const timers = useRef([]), turn = useRef(0), thread = useRef(null);
 
   useEffect(() => {
     let alive = true;
@@ -51,7 +52,8 @@ export default function Room({ c, S, go, up }) {
     const t = (text ?? q).trim(); if (!t) return;
     if (mic.on) mic.stop();
     timers.current.forEach(clearTimeout); timers.current = [];
-    const r = routeQuestion(t, c, S.day);
+    const r = followUp(t, thread.current, c, S.day) || routeQuestion(t, c, S.day);
+    thread.current = keepThread(thread.current, { kind: 'route', ...r });
     logEvent('room', r.verdict);
     const me = ++turn.current;
     if (!URGENT_CALL[r.verdict]) secondEar(t).then(l => { if (!l) shareCount(S, c, r); if (l && me === turn.current) { timers.current.forEach(clearTimeout); setRes(urgentReply(l, t)); } });
