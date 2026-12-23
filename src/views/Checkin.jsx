@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { SAMPLE } from '../data.js';
 import { r1 } from '../engine.js';
 import { readCheckin, SRC_LABEL } from '../ai.js';
 import useSpeech from '../useSpeech.js';
 import { measure, direction } from '../photoCompare.js';
+import GhostCamera from '../components/GhostCamera.jsx';
+import { ghostOf, keepGhost, dropGhost, frameTo } from '../ghost.js';
 import Empty from '../components/Empty.jsx';
 
 const FL = ['Pain that is getting worse', 'Swelling that is spreading', 'Oozing, blisters or yellow crust', 'Fever or feeling unwell', 'Changes near my eyes or to my vision'];
@@ -16,16 +18,19 @@ export default function Checkin({ c, S, up, copy, toast }) {
   const pk = key(), hist = (S.photoRef && S.photoRef[pk]) || [];
   const base = hist[0], prev = hist.filter(h => h.day < day).slice(-1)[0];
   const [cmp, setCmp] = useState(null);
+  const [cam, setCam] = useState(false), [camErr, setCamErr] = useState(false), [ghost, setGhost] = useState(() => ghostOf(pk));
+  const last = useRef(null);
   const onPhoto = file => {
     if (!file) return;
-    const url = URL.createObjectURL(file), img = new Image();
+    const url = typeof file === 'string' ? file : URL.createObjectURL(file), img = new Image();
     img.onload = () => {
       try {
         const m = measure(img), nh = [...hist.filter(h => h.day !== day), { day, ...m }].sort((a, b) => a.day - b.day);
         up({ photoRef: { ...(S.photoRef || {}), [pk]: nh } });
         setCmp({ vsBase: base && base.day !== day ? direction(m, base) : null, vsPrev: prev ? direction(m, prev) : null, first: !base || base.day === day });
+        last.current = { day, url: frameTo(img, img.naturalWidth, img.naturalHeight, 360, 0.6) };
       } catch (e) { setCmp({ err: true }); }
-      setPhoto(old => { if (old) URL.revokeObjectURL(old); return url; });
+      setPhoto(old => { if (old && old.startsWith('blob:')) URL.revokeObjectURL(old); return url; });
     };
     img.src = url;
   };
@@ -76,9 +81,14 @@ export default function Checkin({ c, S, up, copy, toast }) {
       </section>
       <section className="card">
         <h2>Guided photo (optional)</h2>
-        <p className="sub">Same window light, same distance, no filter, no makeup. Centre the area of your procedure in the frame. The photo is compared on this device and never uploaded; only two numbers are kept.</p>
-        <label className="cta sec" style={{ display: 'block', textAlign: 'center', cursor: 'pointer' }}>{photo ? 'Retake photo' : 'Take or choose a photo'}<input type="file" accept="image/*" capture="user" aria-label="Take or choose a photo" style={{ display: 'none' }} onChange={e => onPhoto(e.target.files && e.target.files[0])} /></label>
+        <p className="sub">Same window light, same distance, no filter, no makeup. Centre the area of your procedure in the frame. The photo is compared on this device and never uploaded. Only two numbers are kept, unless you choose to keep one as your guide.</p>
+        {cam && <GhostCamera ghost={ghost} onClose={() => setCam(false)} onBlocked={() => { setCam(false); setCamErr(true); }} onShot={u => { setCam(false); onPhoto(u); }} />}
+        {!cam && <button className="cta" style={{ marginBottom: 8 }} onClick={() => { setCamErr(false); setCam(true); }}>{ghost ? `Line up with my day ${ghost.day} photo` : 'Open the guided camera'}</button>}
+        {camErr && <p className="note" role="alert">The camera is not available here. You can still choose a photo below.</p>}
+        <label className="cta sec" style={{ display: 'block', textAlign: 'center', cursor: 'pointer' }}>{photo ? 'Choose another photo' : 'Choose a photo'}<input type="file" accept="image/*" capture="user" aria-label="Take or choose a photo" style={{ display: 'none' }} onChange={e => onPhoto(e.target.files && e.target.files[0])} /></label>
         {photo && <div className="ph-wrap"><img src={photo} alt="Your check-in photo preview" /><i className="ph-box" aria-hidden="true" /></div>}
+        {photo && cmp && !cmp.err && !ghost && <button className="cta sec" style={{ marginTop: 8 }} onClick={() => { const g = last.current; if (g && keepGhost(pk, g.day, g.url)) { setGhost(g); toast('Kept on this phone as your guide'); } else toast('This phone did not let me keep it'); }}>Keep it on this phone as my guide</button>}
+        {ghost && <button className="linkbtn" onClick={() => { dropGhost(pk); setGhost(null); toast('Guide photo deleted'); }}>Delete my guide photo (day {ghost.day})</button>}
         {cmp && !cmp.err && (<div className="list" style={{ marginTop: 8 }}>
           {cmp.first && <div className="row"><div className="t"><b>Saved as your baseline</b><span>Future photos are compared with this one and with the day before.</span></div></div>}
           {cmp.vsPrev && <div className="row"><div className="t"><b>Vs your last photo</b><span>Compared on this device</span></div><span className={'pill ' + (cmp.vsPrev === 'settling' ? 'go' : cmp.vsPrev === 'changed direction' ? 'warn' : 'neutral')}>{cmp.vsPrev}</span></div>}

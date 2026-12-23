@@ -3,6 +3,7 @@
    read by /api/extract (or the on-device rules) and confirmed by the clinician before anything is made. */
 const MODELS = ['@cf/meta/llama-4-scout-17b-16e-instruct', '@cf/google/gemma-3-12b-it'];
 const PROMPT = 'Transcribe every line of text in this skin aftercare instruction sheet, exactly as written, in reading order. Return only the text. If there is no readable text, return NO_TEXT.';
+const LABEL = 'Transcribe the ingredient list printed on this product label, exactly as written, in order, separated by commas. Include active ingredients if they are listed. Do not add, correct or guess ingredients. Return only the list. If no ingredient list is readable, return NO_TEXT.';
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
 const hits = new Map();
@@ -22,13 +23,14 @@ export async function onRequestPost({ request, env }) {
   try { body = await request.json(); } catch { return json({ error: 'invalid_json' }, 400); }
   const image = body && body.image;
   if (typeof image !== 'string' || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(image) || image.length > 1400000) return json({ error: 'invalid_image' }, 400);
+  const prompt = body.kind === 'label' ? LABEL : PROMPT;
   if (!env.AI) return json({ error: 'ai_unavailable' }, 503);
   const errs = [];
   for (const model of MODELS) {
     try {
       const r = await env.AI.run(model, {
-        messages: [{ role: 'user', content: [{ type: 'text', text: PROMPT }, { type: 'image_url', image_url: { url: image } }] }],
-        max_tokens: 700, temperature: 0,
+        messages: [{ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: image } }] }],
+        max_tokens: 900, temperature: 0,
       });
       const out = r && (r.response !== undefined ? r.response : r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content);
       const text = typeof out === 'string' ? out.trim().slice(0, 4000) : '';

@@ -38,7 +38,7 @@ function Breathe({ name, lang, voice, onDone }) {
 
 /* Talk to my clinic: the summary and saved questions, ready to call or send. The contact here is a made-up example. */
 function Handoff({ c, S, close, copy }) {
-  const text = c.summaryText(S.day) + ((S.questions || []).length ? '\n\nMy questions:\n- ' + S.questions.join('\n- ') : '');
+  const text = c.summaryText(S.day); // already lists the saved questions
   return (
     <section className="card handoff">
       <p className="eyebrow">Talk to my clinic</p>
@@ -108,7 +108,7 @@ function Builder({ p0, onDone }) {
   );
 }
 
-export default function Companion({ c, S, up, go, copy }) {
+export default function Companion({ c, S, up, go, copyText }) {
   const p = cleanPersona(S.persona || DEFAULT_PERSONA);
   const [editing, setEditing] = useState(!S.persona);
   const [log, setLog] = useState([]);
@@ -182,7 +182,7 @@ export default function Companion({ c, S, up, go, copy }) {
         </div>
       </section>
 
-      {handoff && <Handoff c={c} S={S} copy={copy} close={() => setHandoff(false)} />}
+      {handoff && <Handoff c={c} S={S} copy={t => copyText(t, 'Summary copied')} close={() => setHandoff(false)} />}
       <section className="card talk-log" aria-live="polite">
         {log.map((m, i) => m.who === 'me'
           ? <p key={i} className="bub me">{m.text}</p>

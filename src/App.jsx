@@ -18,6 +18,7 @@ import Break from './views/Break.jsx';
 import { planPersona } from './paper.js';
 import TesterBar from './components/Tester.jsx';
 import { activeTest, startTest, logEvent } from './tester.js';
+import { dropGhost } from './ghost.js';
 import Room from './views/Room.jsx';
 import Companion from './views/Companion.jsx';
 import { cleanPersona, cleanMem } from './companion.js';
@@ -59,6 +60,7 @@ function fromLink() {
 /* A new plan replaces the device's own custom person: its ticks, flags, questions and answers go with it. */
 export function clearCustom(s) {
   const o = { ...s };
+  dropGhost('custom');
   for (const k of ['doneBy', 'flagsBy', 'qBy', 'adjBy', 'teachBy']) o[k] = Object.fromEntries(Object.entries(o[k] || {}).filter(([key]) => key !== 'custom' && !key.startsWith('custom|')));
   return o;
 }
@@ -177,7 +179,7 @@ export default function App() {
   const openPharm = () => up({ screen: 'pharm' });
   const exitPharm = () => up({ screen: S.started ? 'app' : 'start', scanned: null });
   const restart = () => up({ screen: 'start' });
-  const resetDemo = () => { try { localStorage.removeItem(STORE); } catch (e) { /* ignore */ } setS({ ...INIT }); history.replaceState(null, '', '#/'); toast('Demo reset'); };
+  const resetDemo = () => { try { localStorage.removeItem(STORE); dropGhost(); } catch (e) { /* ignore */ } setS({ ...INIT }); history.replaceState(null, '', '#/'); toast('Demo reset'); };
   const startOnboard = () => up({ screen: 'onboard', ob: { ...S.ob, step: 0 } });
   const finish = () => {
     const o = S.ob, base = o.proc === 'Fractional laser' ? 'jordan' : o.proc === 'Chemical peel' ? 'samuel' : 'maya', over = {};
@@ -188,7 +190,7 @@ export default function App() {
   };
   const nav = ['timeline', 'passport', 'clinic', 'learn', 'understood', 'proof', 'rules', 'room', 'brief', 'talk'].includes(S.tab) ? 'more' : S.tab;
   const inApp = S.screen === 'app', day = S.day, { P, PHASES, fmt } = c;
-  const props = { c, S, up, go, copy, toast };
+  const props = { c, S, up, go, copy, copyText, toast };
   let body;
   if (S.screen === 'start') body = <Start loadPersona={loadPersona} startOnboard={startOnboard} openPharm={openPharm} openPaper={() => up({ screen: 'paper' })} sceneCtx={sceneCtx} onAsk={() => demo('maya', { day: 9, tab: 'room' })} onOpen={() => demo('maya', { day: 9 })} />;
   else if (S.screen === 'onboard') body = <Onboard S={S} up={up} restart={restart} finish={finish} />;

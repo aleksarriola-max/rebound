@@ -119,7 +119,7 @@ export default function Today({ c, S, up, go, copy }) {
       <section className="card">
         <h2>{EVENT.day - day} days to {EVENT.label.toLowerCase()}</h2>
         <p className="sub">{fmt(EVENT.day)} · day {EVENT.day}. See how the next days line up.</p>
-        <div className="btns"><button className="cta" onClick={() => go('whatif')}>Try a what-if</button><button className="cta sec" onClick={() => go('timeline')}>Timeline</button></div>
+        <div className="btns"><button className="cta" onClick={() => go('whatif')}>Try a what-if</button><button className="cta sec" onClick={() => go('timeline')}>Reminders and timeline</button></div>
       </section>
     </>
   );
