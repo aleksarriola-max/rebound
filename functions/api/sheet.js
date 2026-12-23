@@ -1,0 +1,42 @@
+/* POST /api/sheet  { image: "data:image/jpeg;base64,..." }
+   A vision model transcribes a photographed aftercare sheet into plain text. It only transcribes: the dates are then
+   read by /api/extract (or the on-device rules) and confirmed by the clinician before anything is made. */
+const MODELS = ['@cf/meta/llama-4-scout-17b-16e-instruct', '@cf/google/gemma-3-12b-it'];
+const PROMPT = 'Transcribe every line of text in this skin aftercare instruction sheet, exactly as written, in reading order. Return only the text. If there is no readable text, return NO_TEXT.';
+const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+
+const hits = new Map();
+function limited(ip, now = Date.now()) {
+  const w = (hits.get(ip) || []).filter(t => now - t < 60000);
+  w.push(now); hits.set(ip, w);
+  if (hits.size > 5000) hits.clear();
+  return w.length > 6;
+}
+export async function onRequestPost({ request, env }) {
+  const origin = request.headers.get('origin'), host = new URL(request.url).host;
+  if (origin && new URL(origin).host !== host) return json({ error: 'forbidden' }, 403);
+  if (limited(request.headers.get('cf-connecting-ip') || 'local')) return json({ error: 'rate_limited' }, 429);
+  if ((+request.headers.get('content-length') || 0) > 1500000) return json({ error: 'too_large' }, 413);
+  let body;
+  try { body = await request.json(); } catch { return json({ error: 'invalid_json' }, 400); }
+  const image = body && body.image;
+  if (typeof image !== 'string' || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(image) || image.length > 1400000) return json({ error: 'invalid_image' }, 400);
+  if (!env.AI) return json({ error: 'ai_unavailable' }, 503);
+  const errs = [];
+  for (const model of MODELS) {
+    try {
+      const r = await env.AI.run(model, {
+        messages: [{ role: 'user', content: [{ type: 'text', text: PROMPT }, { type: 'image_url', image_url: { url: image } }] }],
+        max_tokens: 700, temperature: 0,
+      });
+      const out = r && (r.response !== undefined ? r.response : r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content);
+      const text = typeof out === 'string' ? out.trim().slice(0, 4000) : '';
+      if (text && !/^NO_TEXT$/i.test(text)) return json({ text, model });
+      errs.push(model + ': empty');
+    } catch (e) {
+      errs.push(model + ': ' + String(e && e.message || e).slice(0, 120));
+    }
+  }
+  return json({ error: 'ai_failed', detail: errs }, 502);
+}
+export const onRequest = () => json({ error: 'method_not_allowed' }, 405);

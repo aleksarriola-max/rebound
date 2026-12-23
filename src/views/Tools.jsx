@@ -71,7 +71,7 @@ function qrCells(seed) {
   return out;
 }
 
-function QR({ text }) {
+export function QR({ text }) {
   const [svg, setSvg] = React.useState('');
   React.useEffect(() => { let on = true; QRCode.toString(text, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#0E1B2B', light: '#FFFFFF' } }).then(x => on && setSvg(x)); return () => { on = false; }; }, [text]);
   return <div className="qrreal" role="img" aria-label="Scannable passport QR code" dangerouslySetInnerHTML={{ __html: svg }} />;

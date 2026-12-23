@@ -1,0 +1,36 @@
+/* From a clinic's aftercare sheet to a patient's plan. The clinician confirms every date; nothing is invented.
+   The patient link holds only the demo base, day 1, what is shared and the confirmed pause days. */
+import { PERS } from './data.js';
+import { makeCode } from './passcode.js';
+
+const LABS = { ret: 'retinoid', aha: 'AHA', bha: 'BHA', bpo: 'benzoyl peroxide' };
+export const baseOf = proc => (proc === 'Fractional laser' ? 'jordan' : proc === 'Chemical peel' ? 'samuel' : 'maya');
+export function planPersona({ base, over }) {
+  const B = PERS[base], lines = Object.entries(over).map(([k, d]) => `No ${LABS[k]} until day ${d}.`);
+  return { base, over, fields: { id: 'custom', name: 'You', fitz: '', proc: B.proc, goal: 'your recovery', event: { day: 30, label: 'Follow-up visit' }, clinic: (lines.length ? lines : B.clinic.slice(0, 1)).concat(B.clinic.slice(1)) } };
+}
+export function planFrom(proc, items) {
+  const over = {}; (items || []).forEach(x => { if (LABS[x.id] && Number.isFinite(+x.day)) over[x.id] = Math.max(1, Math.min(120, Math.round(+x.day))); });
+  const p = planPersona({ base: baseOf(proc), over });
+  p.fields.proc = proc || p.fields.proc;
+  return p;
+}
+export const planUrl = (plan, origin = typeof location !== 'undefined' ? location.origin : 'https://rebound-8xg.pages.dev') =>
+  `${origin}/?plan=${encodeURIComponent(makeCode('custom', plan, 1, { checkins: true, shelf: true, days: 30 }))}`;
+
+/* Shrinks a photo in the browser before it is sent, so only a small JPEG travels. */
+export function shrink(file, max = 1024) {
+  return new Promise((ok, no) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)), cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url); ok(cv.toDataURL('image/jpeg', 0.72)); };
+    img.onerror = () => { URL.revokeObjectURL(url); no(new Error('not an image')); };
+    img.src = url;
+  });
+}
+export async function readPhoto(dataUrl) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 25000);
+  try {
+    const r = await fetch('/api/sheet', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ image: dataUrl }), signal: ctl.signal });
+    const d = await r.json(); if (!r.ok || !d.text) throw new Error(d.error || 'failed'); return d;
+  } finally { clearTimeout(t); }
+}
