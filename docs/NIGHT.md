@@ -16,3 +16,14 @@
 - The offline claim was not true after a single visit; now it is, tested with the network off.
 - "still within the normal band" sounded like reassurance; it now says "inside the usual band".
 - Found while working: 303 tests passed with the whole app broken by a missing import. `src/screens.test.jsx` now opens every screen for every person.
+
+## Block 3, second attack
+Three faults could have given a date earlier than the clinic's. All fixed, each with a test:
+- A plan link that lost its last character opened with day 2 instead of day 28. Links now carry a check and a cut or changed one is refused.
+- Without AI, "no retinol for 10 days" was read as day 1. The backup reader was rewritten, now also in Spanish and French.
+- Without AI, "no acids until day 21, no retinol until day 28" gave day 21 for both.
+Also fixed:
+- Label reader, hard list: 7 of 28 on the first run, then 13 of 18 on a second new list. It now also reads names with a wrong letter.
+- "It hurts more than yesterday" now goes to the clinic (English, Spanish, French).
+- A patient with their own plan got the demo's December dates in the app and the calendar. They now get real ones, and the app opens on the real day (up to day 14, the end of the prototype's curve).
+- The plan link lost the procedure: an injectable opened as microneedling.

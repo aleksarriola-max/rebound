@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { buildCtx } from './engine.js';
-import { PERS } from './data.js';
+import { PERS, setBase, startFor, daySince } from './data.js';
 import Today from './views/Today.jsx';
 import WhatIf from './views/WhatIf.jsx';
 import Shelf from './views/Shelf.jsx';
@@ -46,7 +46,7 @@ function fromLink() {
     if (plan) {
       history.replaceState(null, '', location.pathname);
       const r = readCode(plan);
-      if (r.ok && r.custom) return { pid: 'custom', custom: planPersona(r.custom), day: 1, screen: 'app', tab: 'understood', started: true, freshCustom: true };
+      if (r.ok && r.custom) return { pid: 'custom', custom: { ...planPersona(r.custom), start: startFor(1) }, day: 1, screen: 'app', tab: 'understood', started: true, freshCustom: true };
       return { screen: 'start', notice: r.why === 'expired' ? 'This recovery link has expired. Ask your clinic for a new one.' : 'This recovery link did not work. Ask your clinic to share it again.' };
     }
     const q = qs.get('scan');
@@ -64,10 +64,15 @@ export function clearCustom(s) {
   for (const k of ['doneBy', 'flagsBy', 'qBy', 'adjBy', 'teachBy']) o[k] = Object.fromEntries(Object.entries(o[k] || {}).filter(([key]) => key !== 'custom' && !key.startsWith('custom|')));
   return o;
 }
+/* A person with their own plan opens the app on today's real day; the prototype's curve covers days 1 to 14. */
+export function liveDay(s, now = new Date()) {
+  const d = s.pid === 'custom' && s.custom ? daySince(s.custom.start, now) : null;
+  return d === null ? s : { ...s, day: Math.min(14, Math.max(1, d)) };
+}
 function load() {
   const saved = loadSaved() || INIT, link = fromLink(), h = fromHash();
   if (link) { const { freshCustom, ...l } = link; return sanitize(freshCustom ? clearCustom({ ...saved, ...l }) : { ...saved, ...l }); }
-  if (h) return sanitize({ ...saved, ...h });
+  if (h) return sanitize(liveDay({ ...saved, ...h }));
   if (location.hash === '#/clinic-setup') return { ...saved, screen: 'paper' };
   if (location.hash === '#/break' || new URLSearchParams(location.search).has('break')) return { ...saved, screen: 'break' };
   if (location.hash === '#/') return { ...saved, screen: 'start' };
@@ -77,7 +82,7 @@ function loadSaved() {
   try {
     const s = JSON.parse(localStorage.getItem(STORE) || 'null');
     if (!s || typeof s !== 'object') return null;
-    return sanitize({ ...INIT, ...s });
+    return sanitize(liveDay({ ...INIT, ...s }));
   } catch (e) { return null; }
 }
 /* Never trust stored or linked state: unknown values fall back to safe defaults. */
@@ -85,6 +90,7 @@ export function sanitize(s) {
   const o = { ...s };
   if (!['maya', 'jordan', 'samuel', 'custom'].includes(o.pid) || (o.pid === 'custom' && !o.custom)) o.pid = 'maya';
   o.day = Number.isFinite(+o.day) && o.day !== null && o.day !== '' ? Math.min(14, Math.max(1, Math.round(+o.day))) : 14;
+  if (o.custom && o.custom.start != null && daySince(o.custom.start) === null) o.custom = { ...o.custom, start: undefined };
   if (!TABS.includes(o.tab)) o.tab = 'today';
   if (!SCREENS.includes(o.screen)) o.screen = 'start';
   for (const k of ['doneBy', 'flagsBy', 'qBy', 'adjBy', 'teachBy', 'over', 'open', 'contacted']) if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = {};
@@ -154,6 +160,7 @@ export default function App() {
   const pharmView = S.screen === 'pharm' && S.scanned && S.scanned.custom;
   const sceneBreak = useMemo(() => buildCtx(viewOf({ ...INIT, screen: 'app', pid: 'maya', day: 14 })), []);
   const sceneCtx = useMemo(() => buildCtx(viewOf({ ...INIT, screen: 'app', pid: 'maya', day: 9 })), []);
+  setBase(pharmView ? startFor(S.scanned.day) : S.pid === 'custom' && S.custom && !['start', 'break'].includes(S.screen) ? S.custom.start : null);
   const c = useMemo(() => buildCtx(pharmView ? { ...S, pid: 'custom', custom: S.scanned.custom, day: S.scanned.day, ob: { ...S.ob, owned: null }, over: {} } : S), [S, pharmView]);
   useEffect(() => { try { localStorage.setItem(STORE, JSON.stringify(R)); } catch (e) { /* storage may be blocked */ } }, [R]);
   /* Keep the URL in step: tab and screen changes add a history entry, day changes replace it. */
@@ -186,7 +193,7 @@ export default function App() {
     const o = S.ob, base = o.proc === 'Fractional laser' ? 'jordan' : o.proc === 'Chemical peel' ? 'samuel' : 'maya', over = {};
     (o.parsed || []).forEach(x => { over[x.id] = x.day; });
     const clinic = (o.parsed && o.parsed.length ? o.parsed.map(x => `No ${x.lab} until day ${x.day}.`) : PERS[base].clinic.slice(0, 1)).concat(PERS[base].clinic.slice(1));
-    up({ custom: { base, over, fields: { id: 'custom', name: o.name.trim().slice(0, 30) || 'You', fitz: o.fitz, proc: o.proc, goal: 'your recovery', event: { day: 14 + o.evd, label: o.evl || 'Event' }, clinic } }, over: (({ custom, ...rest }) => rest)(S.over) });
+    up({ custom: { start: startFor(14), base, over, fields: { id: 'custom', name: o.name.trim().slice(0, 30) || 'You', fitz: o.fitz, proc: o.proc, goal: 'your recovery', event: { day: 14 + o.evd, label: o.evl || 'Event' }, clinic } }, over: (({ custom, ...rest }) => rest)(S.over) });
     loadPersona('custom'); up({ tab: 'understood', teach: {} }); toast('Your Twin is ready. Four quick questions first.');
   };
   const nav = ['timeline', 'passport', 'clinic', 'learn', 'understood', 'proof', 'rules', 'room', 'brief', 'talk'].includes(S.tab) ? 'more' : S.tab;
@@ -197,7 +204,7 @@ export default function App() {
   else if (S.screen === 'onboard') body = <Onboard S={S} up={up} restart={restart} finish={finish} />;
   else if (S.screen === 'pharm') body = <Pharm c={c} S={S} up={up} exit={exitPharm} />;
   else if (S.screen === 'break') body = <Break c={sceneBreak} exit={() => up({ screen: S.started ? 'app' : 'start' })} />;
-  else if (S.screen === 'paper') body = <Paper exit={() => up({ screen: S.started ? 'app' : 'start' })} openPlan={plan => { setS(s => applyPatch(clearCustom(s), { custom: plan, pid: 'custom', started: true, screen: 'app', tab: 'understood', day: 1 })); toast('Your patient\'s plan is open. Four quick questions first.'); }} />;
+  else if (S.screen === 'paper') body = <Paper exit={() => up({ screen: S.started ? 'app' : 'start' })} openPlan={plan => { setS(s => applyPatch(clearCustom(s), { custom: { ...plan, start: startFor(1) }, pid: 'custom', started: true, screen: 'app', tab: 'understood', day: 1 })); toast('Your patient\'s plan is open. Four quick questions first.'); }} />;
   else body = ({
     today: <Today {...props} />, whatif: <WhatIf {...props} />, shelf: <Shelf {...props} />, checkin: <Checkin key={day + S.pid} {...props} />,
     more: <More {...props} openPharm={openPharm} loadPersona={loadPersona} restart={restart} resetDemo={resetDemo} />, timeline: <Timeline {...props} />,

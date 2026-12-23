@@ -5,9 +5,9 @@ import { makeCode } from './passcode.js';
 
 const LABS = { ret: 'retinoid', aha: 'AHA', bha: 'BHA', bpo: 'benzoyl peroxide' };
 export const baseOf = proc => (proc === 'Fractional laser' ? 'jordan' : proc === 'Chemical peel' ? 'samuel' : 'maya');
-export function planPersona({ base, over }) {
+export function planPersona({ base, over, proc }) {
   const B = PERS[base], lines = Object.entries(over).map(([k, d]) => `No ${LABS[k]} until day ${d}.`);
-  return { base, over, fields: { id: 'custom', name: 'You', fitz: '', proc: B.proc, goal: 'your recovery', event: { day: 30, label: 'Follow-up visit' }, clinic: (lines.length ? lines : B.clinic.slice(0, 1)).concat(B.clinic.slice(1)) } };
+  return { base, over, fields: { id: 'custom', name: 'You', fitz: '', proc: proc || B.proc, goal: 'your recovery', event: { day: 30, label: 'Follow-up visit' }, clinic: (lines.length ? lines : B.clinic.slice(0, 1)).concat(B.clinic.slice(1)) } };
 }
 /* A date the clinician typed: a whole number from 1 to 120. An empty or zero field is not a date. */
 export const validDay = v => { const d = String(v ?? '').trim() === '' ? NaN : Number(v); return Number.isInteger(d) && d >= 1 && d <= 120; };

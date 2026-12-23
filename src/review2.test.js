@@ -4,7 +4,7 @@ import { buildCtx } from './engine.js';
 import { INIT, viewOf } from './App.jsx';
 import { langOf } from './room.js';
 import { planFrom } from './paper.js';
-import { readCode, makeCode } from './passcode.js';
+import { readCode, makeCode, checkOf } from './passcode.js';
 
 const c = buildCtx(viewOf({ ...INIT, screen: 'app', pid: 'maya', day: 14 })), ctx = ctxFor(c, 14, true);
 const shown = t => checkText(t, ctx).ok;
@@ -30,8 +30,8 @@ it('language detection does not mistake Spanish or English short words for Frenc
 });
 it('a cleared or zero date never becomes "day 1" or "day 0"', () => {
   expect(planFrom('Microneedling', [{ id: 'ret', lab: 'retinoid', day: '' }, { id: 'aha', lab: 'AHA', day: '0' }]).over).toEqual({});
-  const code = makeCode('custom', { base: 'maya', over: {} }, 1, { checkins: true, shelf: true, days: 7 }).replace(/$/, '.r0a21');
-  expect(readCode(code).custom.over).toEqual({ aha: 21 });
+  const code = makeCode('custom', { base: 'maya', over: {} }, 1, { checkins: true, shelf: true, days: 7 }).replace(/(\.q\d)?-\w+$/, '.r0a21').replace(/$/, m => m);
+  expect(readCode(code + '-' + checkOf(code)).custom.over).toEqual({ aha: 21 });
 });
 import { clearCustom } from './App.jsx';
 it('a new plan clears the old custom person\'s ticks, flags and questions, and keeps the demo people\'s', () => {

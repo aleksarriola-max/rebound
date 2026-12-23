@@ -4,14 +4,29 @@ export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const r1=v=>(Math.round(v*10)/10).toFixed(1);
 export const band=e=>1.0+0.25*e;
 export const extract=t=>{t=t.toLowerCase();return {itch:/itch/.test(t),tight:/tight|dry/.test(t),sleep:/slept (badly|poorly)|bad sleep|didn'?t sleep|little sleep/.test(t)?'poor':/slept well|slept fine/.test(t)?'good':null,sun:/\bsun\b|sunny|beach|outside|walk/.test(t),missed:/forgot|skipped|missed/.test(t),gym:/gym|workout/.test(t)}};
+/* Dates in plain text, in days: "day 21", "4 weeks", "3-4 weeks" (the later one), "two weeks", "10 days", "4 semanas", "un mois".
+   Frequencies ("once a week", "2 times a day") are not dates. */
+const NUMW={one:1,two:2,three:3,four:4,five:5,six:6,un:1,una:1,une:1,dos:2,deux:2,tres:3,trois:3,cuatro:4,quatre:4,cinco:5,cinq:5,seis:6,a:1,seven:7,ten:10,fourteen:14,fifteen:15,thirty:30,siete:7,diez:10,quince:15,catorce:14,treinta:30,sept:7,dix:10,quinze:15,quatorze:14,trente:30};
+const NW='one|two|three|four|five|six|una?|une|dos|deux|tres|trois|cuatro|quatre|cinco|cinq|seis|seven|ten|fourteen|fifteen|thirty|siete|diez|quince|catorce|treinta|sept|dix|quinze|quatorze|trente';
+const FREQ=/(?:once|twice|times?|vez|veces|fois|every|cada|chaque|per|toutes les)\s*(?:a|an|per|al?|por|par)?\s*$/;
+export function datesIn(s){
+  const out=[],put=(i,d)=>{if(d>=1&&!FREQ.test(s.slice(Math.max(0,i-16),i)))out.push({i,day:Math.round(d)})};
+  const unit=new RegExp(`(?<![\\p{L}\\d.])(?:(\\d{1,3}|${NW})\\s*(?:-|–|to|or|a|o|ou)\\s*)?(\\d{1,3}|${NW}|a)\\s*(?:full |whole )?(days?|dias?|jours?|weeks?|wks?|semanas?|semaines?|months?|mes|meses|mois|hours?|hrs?|horas?|heures?)(?![\\p{L}])`,'gu');
+  for(const m of s.matchAll(unit)){const u=m[3];if(m[2]==='a'&&!/^(w|m)/.test(u))continue;const n=NUMW[m[2]]||+m[2];
+    put(m.index,/^(w|sem)/.test(u)?n*7:/^m/.test(u)?n*30:/^h/.test(u)?Math.ceil(n/24):n);}
+  for(const m of s.matchAll(/(?<!\p{L})(?:day|dia|jour|d|j)\s*(\d{1,3})(?:\s*(?:-|–|to|or|a|o|ou)\s*(?:day |dia |jour )?(\d{1,3}))?(?!\d)/gu))put(m.index,+(m[2]||m[1]));
+  for(const m of s.matchAll(/(?:until|before|after|till|hasta|jusqu'?a|avant)\s*(?:the\s*|el\s*|le\s*)?(\d{1,3})(?!\s*\p{L}|\d|\s*(?:-|–)|\/)/gu))put(m.index,+m[1]);
+  return out.sort((x,y)=>x.i-y.i);
+}
 export function parseClinic(t){
-  const map=[[/retino|adapalene|tretinoin/i,'ret','retinoid'],[/glycolic|\bahas?\b|acid/i,'aha','AHA'],[/\bbhas?\b|salicylic/i,'bha','BHA'],[/benzoyl/i,'bpo','benzoyl peroxide']],out=[];
-  /* A day number, or a number of weeks or months ("4 weeks" is day 28, "two weeks" is day 14, "1 month" is day 30). */
-  const NUM={one:1,two:2,three:3,four:4,five:5,six:6,a:1};
-  const dayOf=s=>{const w=s.match(/(\d{1,2}|one|two|three|four|five|six|a)\s*(weeks?|months?)/i);if(w){const n=NUM[w[1].toLowerCase()]||+w[1];return /month/i.test(w[2])?n*30:n*7;}
-    const d=s.match(/(?:until|before|for|after|till|on)\s*(?:day\s*)?(\d{1,3})(?!\s*(?:weeks?|months?|days?))/i)||s.match(/day\s*(\d{1,3})/i);return d?+d[1]:null;};
-  t.split(/[.\n;]/).forEach(s=>{const day=dayOf(s);if(!day)return;
-    map.forEach(([re,id,lab])=>{if(re.test(s)&&!out.some(o=>o.id===id))out.push({id,lab,day})})});
+  const map=[[/retin(?!al\b)|adapalen|tretino/g,'ret','retinoid'],[/glycoli|glicoli|\bahas?\b|acid/g,'aha','AHA'],[/\bbhas?\b|salicyli|salicili/g,'bha','BHA'],[/benzo(?:yl|il)/g,'bpo','benzoyl peroxide']],out=[];
+  const low=String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’`]/g,"'");
+  low.split(/\.(?!\d)|[\n;]/).forEach(s=>{const ds=datesIn(s);if(!ds.length)return;
+    const names=[];map.forEach(([re,id])=>{for(const m of s.matchAll(re))names.push({i:m.index,id})});names.sort((x,y)=>x.i-y.i);
+    map.forEach(([,id,lab])=>{const at=names.filter(n=>n.id===id).map(n=>n.i);if(!at.length)return;
+      /* Each product takes the dates that follow it, up to the next product named after a date; else the date before it. The latest wins. */
+      const day=Math.max(...at.map(i=>{const after=ds.filter(d=>d.i>i);if(!after.length)return Math.max(...ds.map(d=>d.day));const next=names.find(n=>n.i>after[0].i);return Math.max(...after.filter(d=>!next||d.i<next.i).map(d=>d.day))}));
+      const old=out.find(o=>o.id===id);if(old)old.day=Math.max(old.day,day);else out.push({id,lab,day})})});
   return out;
 }
 /* Build the rule engine for one app state S. Clinician > rules > explanation text. */
