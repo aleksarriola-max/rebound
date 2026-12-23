@@ -102,3 +102,10 @@ describe('phrasings the live model actually produced', () => {
   });
   it('but "tonight" with a future date is still reversed', () => expect(acceptPhrasing('Use glycolic tonight, and day 21 is your clinician date.', wait, maya, 9).ok).toBe(false));
 });
+
+describe('the persona cannot pose as a professional', () => {
+  it('a name that claims a medical role falls back to the default', () => {
+    for (const n of ['Dr. Lopez', 'Doctor Ren', 'Doctora Ana', 'Nurse Joy', 'Enfermera Sol', 'Dermatologist', 'Médecin Paul', 'Infirmière Léa']) expect(cleanPersona({ name: n }).name, n).toBe('Ren');
+    expect(cleanPersona({ name: 'Drew' }).name).toBe('Drew');
+  });
+});

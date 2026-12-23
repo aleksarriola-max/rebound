@@ -50,7 +50,7 @@ function Builder({ p0, onDone }) {
   return (
     <section className="card">
       <p className="eyebrow">Your companion</p><h2>Make it yours</h2>
-      <p className="sub">Name it, pick how it talks and its colour. The tone changes how it talks, never what it decides.</p>
+      <p className="sub">Name it, pick how it talks and its colour. The tone changes how it talks, never what it decides. It is not a person or a professional, so names like Doctor or Nurse are not kept.</p>
       <label className="sub" htmlFor="pn">Name</label>
       <input id="pn" type="text" value={p.name} maxLength={20} onChange={e => setP(q => ({ ...q, name: e.target.value }))} />
       <p className="sub" style={{ margin: '10px 0 4px' }}>Tone</p>
@@ -90,7 +90,7 @@ export default function Companion({ c, S, up, go }) {
     let heard = '';
     r.onresult = e => { heard = [...e.results].map(x => x[0].transcript).join(' '); setText(heard); };
     r.onerror = () => { setState('idle'); setHands(false); };
-    r.onend = () => { rec.current = null; if (!alive.current) return; if (heard.trim()) sendRef.current(heard); else { setState('idle'); } };
+    r.onend = () => { rec.current = null; if (!alive.current) return; if (heard.trim()) sendRef.current(heard); else { setState('idle'); setHands(false); } };
     rec.current = r; setState('listening'); r.start();
   };
   const stopAll = () => { setHands(false); rec.current && rec.current.abort(); synth() && synth().cancel(); setState('idle'); setCrewNow(null); };

@@ -16,7 +16,9 @@ export const DEFAULT_PERSONA = { name: 'Ren', tone: 'warm', hue: 'rose', lang: '
 /* Stored or typed personas are never trusted: unknown values fall back to the defaults. */
 export function cleanPersona(p) {
   const o = p && typeof p === 'object' ? p : {};
-  const name = String(o.name || '').replace(/[^\p{L}\p{N} '\-]/gu, '').trim().slice(0, 20) || DEFAULT_PERSONA.name;
+  let name = String(o.name || '').replace(/[^\p{L}\p{N} '\-]/gu, '').trim().slice(0, 20) || DEFAULT_PERSONA.name;
+  /* A companion is never a professional: names that claim a medical role are not kept. */
+  if (/(?<![\p{L}])(?:dr|dra|doc|doctor\p{L}*|m[eé]dic\p{L}*|m[eé]decin\p{L}*|nurse|enfermer\p{L}*|infirmi\p{L}*|dermat\p{L}*|clinician|physician)(?![\p{L}])/iu.test(name)) name = DEFAULT_PERSONA.name;
   return { name, tone: TONES[o.tone] ? o.tone : 'warm', hue: HUES.includes(o.hue) ? o.hue : 'rose', lang: ['en', 'es', 'fr'].includes(o.lang) ? o.lang : 'en' };
 }
 
