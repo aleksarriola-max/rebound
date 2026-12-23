@@ -43,3 +43,6 @@ Looked at the product as each client would, with sources, and built what was mis
 - Safety team at the brand: a clear message when a product causes trouble, with the FDA list of serious outcomes and the legal clocks.
 - Analyst at the brand: counts by question, too-early product and missing rule, with small groups hidden. Simulation with 600 invented recoveries; no real data source exists.
 - Found while building the simulation: a sheet mask was answered as a clay mask. Fixed.
+- Real counts for the brand view: built, off by default, only for a person's own plan, small numbers hidden. Uses the same KV store as the challenge (`BREAKS`), which is still not connected.
+- The clinic's sheet is checked for nine everyday questions it leaves out.
+- The brand idea now has its own entry on Start and opens the audience part of the Brandstorm screen.

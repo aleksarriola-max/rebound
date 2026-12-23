@@ -3,6 +3,7 @@ import { readClinic, SRC_LABEL } from '../ai.js';
 import { PROCS, OSAMPLE } from '../data.js';
 import { planFrom, planUrl, shrink, readPhoto, validDay, missingDates } from '../paper.js';
 import { startFor, daySince } from '../data.js';
+import { gapsIn } from '../coverage.js';
 import { QR } from './Tools.jsx';
 import { printCard } from '../card.js';
 
@@ -57,6 +58,11 @@ export default function Paper({ exit, openPlan }) {
           {!okStart && <p className="note" role="alert">Check the date of the procedure.</p>}
           {!items.every(x => validDay(x.day)) && <p className="note" role="alert">Each date must be a whole day from 1 to 120.</p>}
         </section>)}
+      {items && text.trim().length > 20 && (() => { const g = gapsIn(text); return (
+        <section className="card"><h2>What your sheet leaves out</h2>
+          {g.length ? <><p className="sub">I did not find these in the text. Patients are likely to ask, so a line each may save a call.</p>
+            <ul style={{ margin: '6px 0', paddingLeft: 20 }}>{g.map(x => <li key={x.k} style={{ marginBottom: 6 }}><b>{x.t}.</b> {x.q}</li>)}</ul></> : <p className="sub">It touches all nine everyday questions I look for.</p>}
+          <p className="note">A plain word search in English, Spanish and French. It finds topics, not whether the advice is right. You write the answers.</p></section>); })()}
       {plan && (
         <section className="card">
           <h2>3 · Hand it over</h2>

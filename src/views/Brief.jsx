@@ -119,6 +119,13 @@ export default function Brief({ go, up }) {
             <ul>{c.points.map((pt, i) => <li key={i}><span className={'tag ' + S_TONE[pt.s]}>{S_LABEL[pt.s]}</span> {pt.t}</li>)}</ul></div>))}
       </section>
       <section className="card">
+        <p className="eyebrow">Why it matters to L'Oréal</p>
+        <h2>Know what confuses people before they open the product</h2>
+        <p>A review comes after someone has bought and used a product. REBOUND hears the question before: "can I use it tonight?" Counted without names, those questions show what people reach for too early and what nobody has explained.</p>
+        <button className="cta" onClick={() => up({ pid: 'maya', day: 9, tab: 'brand' })}>See what the brand sees</button>
+        <p className="note">Shown with 600 invented recoveries. Real counts are built and need each person's yes.</p>
+      </section>
+      <section className="card">
         <h2>Who it is for</h2>
         <p className="sub">What published sources say, and what we did about it.</p>
         <div className="list">{AUDIENCE.map(a => (<div className="row brief" key={a.k}><div className="t"><b>{a.k}</b><span>{a.v} <a href={a.src} target="_blank" rel="noreferrer">Source</a></span><span style={{ color: 'var(--ink)' }}>{a.do}</span></div></div>))}</div>
