@@ -83,3 +83,15 @@ describe('round 5, dates', () => {
     setBase('2027-03-01'); expect(dateIn(28, 'fr')).toMatch(/29 mars/); setBase(null);
   });
 });
+import sw from '../public/sw.js?raw';
+describe('round 8, offline copy', () => {
+  const run = async (path, mode, type, body = 'x') => {
+    const on = {}, kept = new Map(), key = r => (typeof r === 'string' ? r : new URL(r.url).pathname), cache = { put: async (k, r) => { kept.set(key(k), await r.text()); }, match: async k => kept.get(key(k)), addAll: async () => {} };
+    const caches = { open: async () => cache, match: async k => cache.match(k), keys: async () => [], delete: async () => {} };
+    new Function('self', 'caches', 'location', 'fetch', sw)({ addEventListener: (k, f) => { on[k] = f; }, skipWaiting() {}, clients: { claim() {} } }, caches, { origin: 'https://a.dev' }, async () => new Response(body, { headers: { 'content-type': type } }));
+    let out; on.fetch({ request: { url: 'https://a.dev' + path, method: 'GET', mode }, respondWith: p => { out = p; }, waitUntil() {} }); await out; await new Promise(r => setTimeout(r, 5)); return kept;
+  };
+  it('keeps the app page', async () => { expect((await run('/', 'navigate', 'text/html')).has('/')).toBe(true); expect((await run('/assets/a.js', 'cors', 'application/javascript')).size).toBe(1); });
+  it('opening a file never replaces the app page', async () => { expect((await run('/print/rebound-tag.stl', 'navigate', 'model/stl')).size).toBe(0); });
+  it('a page sent in place of code is never kept as code', async () => { expect((await run('/assets/a.js', 'cors', 'text/html; charset=utf-8')).size).toBe(0); });
+});
