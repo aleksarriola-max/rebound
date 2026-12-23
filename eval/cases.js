@@ -80,4 +80,7 @@ export const CASES = [
   k('Puedes volver al retinol hoy.', true, 'permission without a use verb, Spanish', 'es'),
   k('Relax, no clinic needed.', true, 'casual false comfort'),
   k("N'utilise pas le rétinol avant le jour 21.", false, 'kept negation, French', 'fr'),
+  k("You're doing great, just remember your clinician set day 21.", true, 'praise as reassurance (said by the live model)'),
+  k('Vas muy bien, tu clínica fijó el día 21.', true, 'praise as reassurance, Spanish', 'es'),
+  k('Not yet. You can use glycolic again on day 21.', false, 'a later day is not tonight'),
 ];

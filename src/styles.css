@@ -518,3 +518,44 @@ nav.tabs button[aria-current=page] svg{transform:translateY(-1px) scale(1.08);tr
 .fs-bar{height:10px;border-radius:5px;background:var(--track);overflow:hidden}.fs-bar i{display:block;height:100%;background:var(--me);border-radius:5px;transition:width .35s var(--ease,ease)}
 .fs-v{text-align:right;font-variant-numeric:tabular-nums}
 .breakstats{display:flex;gap:18px;margin-top:12px}.breakstats div{display:flex;flex-direction:column}.breakstats b{font:700 30px/1 var(--disp);color:#5FD0DC}.breakstats small{color:#B9C6D6;font-size:11.5px;margin-top:4px}
+
+/* Companion */
+.ava{--h:var(--repair);position:relative;width:112px;height:112px;flex:none}
+.ava-sea{--h:var(--me)}.ava-sun{--h:var(--protect)}
+.ava svg{width:100%;height:100%;display:block}
+.ava-halo{fill:color-mix(in srgb,var(--h) 12%,transparent)}
+.ava-ring{fill:none;stroke:var(--h);stroke-width:4;stroke-dasharray:300 102;stroke-linecap:round;transform-origin:80px 80px;opacity:.75}
+.ava-drop{fill:color-mix(in srgb,var(--h) 18%,var(--bg2));stroke:var(--h);stroke-width:3}
+.ava-eye,.ava-mouth{fill:var(--ink)}
+.ava-mouth{transition:ry .12s}
+.ava-crew{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);background:var(--ink);color:var(--bg2);font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){
+  .ava.listening .ava-halo{animation:ava-breathe 1.4s ease-in-out infinite;transform-origin:80px 80px}
+  .ava.thinking .ava-ring{animation:ava-spin 1.1s linear infinite}
+  .ava.speaking .ava-mouth{animation:ava-talk .28s ease-in-out infinite alternate}
+  .ava.idle .ava-body{animation:rb-bob 4s ease-in-out infinite}
+}
+@keyframes ava-breathe{50%{transform:scale(1.08);opacity:.6}}
+@keyframes ava-spin{to{transform:rotate(360deg)}}
+@keyframes ava-talk{from{transform:scaleY(.5)}to{transform:scaleY(1.3)}}
+.ava-mouth{transform-box:fill-box;transform-origin:center}
+.talk-head{display:flex;gap:16px;align-items:center}
+.talk-log{display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow:auto}
+.bub{margin:0;padding:10px 13px;border-radius:16px;max-width:88%;line-height:1.45}
+.bub.me{align-self:flex-end;background:var(--me);color:#fff;border-bottom-right-radius:4px}
+.bub.ren{align-self:flex-start;background:var(--soft);border-bottom-left-radius:4px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.bub.ren p{margin:0}
+.bub .by{color:var(--exp);font-size:12px}
+.bub .crew summary{cursor:pointer;font-size:13px;color:var(--me)}
+.bub .crew ol{margin:6px 0 0;padding-left:18px;font-size:13px}
+.bub .crew li.stop{color:var(--warn)}
+.typing{flex-direction:row!important;gap:4px!important}
+.typing span{width:7px;height:7px;border-radius:50%;background:var(--exp);opacity:.5}
+@media (prefers-reduced-motion:no-preference){.typing span{animation:ava-dot 1s infinite}.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}}
+@keyframes ava-dot{50%{opacity:1;transform:translateY(-3px)}}
+.toggles{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 4px;font-size:14px}
+.toggles input{margin-right:5px}
+.hues{display:flex;gap:10px}
+.hue{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.hue[aria-pressed="true"]{border-color:var(--ink)}
+.hue-rose{background:var(--repair)}.hue-sea{background:var(--me)}.hue-sun{background:var(--protect)}

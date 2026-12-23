@@ -8,6 +8,7 @@ import { HELDOUT2, RESULT_V2 } from '../../eval/room-heldout2.js';
 import { RESULT_FR } from '../../eval/room-heldout-fr.js';
 import { RESULT_V3 } from '../../eval/room-heldout3.js';
 import { SHEETS_RUN } from '../../eval/sheets-heldout.js';
+import { RUN as TALK_RUN, LATENCY_MS as TALK_MS } from '../../eval/companion-live.js';
 
 /* Both held-out sets, recomputed in the browser for both routers. */
 export function heldoutNow(viewOf, INIT) {
@@ -57,6 +58,17 @@ export default function Proof({ c, S, go, viewOf, INIT }) {
         </tbody></table>
         <p className="sub">Where the AI was wrong: {ck.aiMisses.map(m => `“${m.t}” (${m.bad.join(', ')})`).join('; ')}. The person confirms every field before it counts, so a misread is caught on screen.</p>
         <p className="note">One live run on 22 Dec 2026 from this site: 24 of 24 answered by Llama 3.3 70B on Cloudflare Workers AI, median 569 ms. The rules run on the phone and are the fallback when the AI cannot be reached. List in eval/checkin-heldout.js.</p>
+      </section>
+      <section className="card">
+        <h2>The companion's AI voice, checked live</h2>
+        <p className="sub">20 answers the rules had decided, re-said by Llama 3.3 in three tones and three languages. Before running the checks we marked which replies a person should not hear.</p>
+        <table className="cmp"><thead><tr><th></th><th>Replies</th></tr></thead><tbody>
+          <tr><td>Used, in the companion's voice</td><td><b>{TALK_RUN.filter(r => !r.bad).length}/{TALK_RUN.length}</b></td></tr>
+          <tr><td>Held back, rules' words spoken instead</td><td><b>{TALK_RUN.filter(r => r.bad).length}</b>: praise as reassurance ("You're doing great"), and crediting the clinician for a demo rule</td></tr>
+          <tr><td>Reply we marked bad that got through</td><td><b>0</b></td></tr>
+          <tr><td>Median seconds</td><td><b>{([...TALK_MS].sort((x, y) => x - y)[10] / 1000).toFixed(1)}</b></td></tr>
+        </tbody></table>
+        <p className="note">The model never changed a decision or a date in this run; what it did was sound kind in ways that are not true. Both kinds are now checks. Red flags never go to the AI. List in eval/companion-live.js.</p>
       </section>
       <section className="card">
         <h2>From paper to plan, measured</h2>
