@@ -123,6 +123,8 @@ export function acceptPhrasing(ai, reply, c, day) {
   const extra = nums(t).find(n => !allowed.has(n));
   if (extra) return { ok: false, why: 'new number ' + extra };
   if ((reply.verdict === 'call' || reply.verdict === 'ask') && !CLINIC.test(t)) return { ok: false, why: 'lost the clinic' };
+  /* Who decided is part of the answer: crediting a clinician for a demo rule is an invented fact. */
+  if (CLINIC.test(t) && !CLINIC.test(reply.answer)) return { ok: false, why: 'credited the clinic for a rule' };
   if (reply.verdict === 'wait' && reply.until != null && !nums(t).includes(String(reply.until))) return { ok: false, why: 'lost the date' };
   return { ok: true };
 }
