@@ -74,18 +74,6 @@ export function Timeline({ c, S, up, go, copyText, toast }) {
   );
 }
 
-function qrCells(seed) {
-  let x = 0; for (const ch of seed) x = (x * 31 + ch.charCodeAt(0)) >>> 0;
-  const rnd = () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; };
-  const out = [];
-  for (let r = 0; r < 21; r++) for (let q = 0; q < 21; q++) {
-    const f = (a, b) => { const dr = r - a, dc = q - b; return dr >= 0 && dr < 7 && dc >= 0 && dc < 7 ? (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4)) : null; };
-    let v = f(0, 0); if (v === null) v = f(0, 14); if (v === null) v = f(14, 0); if (v === null) v = rnd() > 0.5;
-    out.push(<i key={r * 21 + q} className={v ? 'k' : ''} />);
-  }
-  return out;
-}
-
 export function QR({ text }) {
   const [svg, setSvg] = React.useState('');
   React.useEffect(() => { let on = true; QRCode.toString(text, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#0E1B2B', light: '#FFFFFF' } }).then(x => on && setSvg(x)); return () => { on = false; }; }, [text]);

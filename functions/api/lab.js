@@ -3,6 +3,7 @@
    POST { kind:'met', f, h, p, s, w }   someone from week w met problem f in phase h
    GET                                  runs the same agent over the totals and returns only leads backed by 25 or more new people
    Uses the KV binding BREAKS; without it nothing is kept. */
+import { readJson } from '../../server/body.js';
 import { F, PHASE, emptyCube, runLab } from '../../src/lab.js';
 const KEY = 'lab-v1', MAX = 52, MIN = 25, WEEK = 7 * 864e5;
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -31,8 +32,8 @@ export async function onRequestPost({ request, env }) {
   let oh = host; try { if (origin) oh = new URL(origin).host; } catch { oh = null; }
   if (oh !== host) return json({ error: 'forbidden' }, 403);
   if (limited(request.headers.get('cf-connecting-ip') || 'local')) return json({ error: 'rate_limited' }, 429);
-  if ((+request.headers.get('content-length') || 0) > 200) return json({ error: 'too_large' }, 413);
-  let b; try { b = await request.json(); } catch { return json({ error: 'invalid_json' }, 400); }
+  const got = await readJson(request, 200); if (got.error) return json({ error: got.error }, got.status);
+  const b = got.value;
   const ix = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
   if (!b || !ix(b.p, 3) || !ix(b.s, 3) || !(b.kind === 'start' || (b.kind === 'met' && F.includes(b.f) && ix(b.h, PHASE.length) && ix(b.w, MAX)))) return json({ error: 'invalid_input' }, 400);
   if (!env.BREAKS) return json({ connected: false });

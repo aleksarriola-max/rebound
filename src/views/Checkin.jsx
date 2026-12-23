@@ -31,7 +31,7 @@ export default function Checkin({ c, S, up, go, copy, toast }) {
     img.onload = () => {
       try {
         const m = measure(img), nh = [...hist.filter(h => h.day !== day), { day, ...m }].sort((a, b) => a.day - b.day);
-        up({ photoRef: { ...(S.photoRef || {}), [pk]: nh } });
+        up(s => ({ photoRef: { ...(s.photoRef || {}), [pk]: nh } }));
         setCmp({ vsBase: base && base.day !== day ? direction(m, base) : null, vsPrev: prev ? direction(m, prev) : null, first: !base || base.day === day });
         last.current = { day, url: frameTo(img, img.naturalWidth, img.naturalHeight, 360, 0.6) };
       } catch (e) { setCmp({ err: true }); }
@@ -51,7 +51,7 @@ export default function Checkin({ c, S, up, go, copy, toast }) {
     const k = key(), o = S.over[k] || { red: {}, com: {} };
     up({ over: { ...S.over, [k]: { red: { ...o.red, [day]: rv }, com: { ...o.com, [day]: cv } } }, ex: null });
     toast('Saved. Your curve is updated');
-    setTimeout(() => up({ tab: 'today', justSaved: Date.now() }), 450);
+    setTimeout(() => up(s => (s.tab === 'checkin' && s.day === day ? { tab: 'today', justSaved: Date.now() } : {})), 450);
   };
   return (
     <>

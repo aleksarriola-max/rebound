@@ -4,7 +4,7 @@ import PhaseRing from '../components/PhaseRing.jsx';
 import Empty from '../components/Empty.jsx';
 import TwinTile, { tintOf } from '../components/TwinTile.jsx';
 import Simple from './Simple.jsx';
-import { r1, clamp } from '../engine.js';
+import { clamp } from '../engine.js';
 
 export default function Today({ c, S, up, go, copy }) {
   const { P, M, SHELF, EVENT, UV, fmt, A, dir, phaseOf, gapText, changes, routine, DEEP } = c;

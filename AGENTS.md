@@ -22,3 +22,10 @@ REBOUND is our entry for L'Oréal Brandstorm 2027. README.md explains the produc
 
 ## Known gaps, on purpose
 Tests written by us, not by patients. No dermatologist has reviewed the rules. The seal proves a plan was not changed, not who the clinic is; pharmacist passport links are not sealed.
+
+## Lessons from the eight audits (Dec 23, 2026)
+- A date nobody could read is stored as `null` and always means "ask your clinic". Never `''`, never the default date.
+- What comes out of storage goes through `src/state.js` first. What comes into the server goes through `server/body.js`.
+- An answer that sends the person to a human (`call`, `emergency`, `crisis`) is never dropped, even if they already wrote something else.
+- Anything read with `await` must check that the text, day or person it was asked for is still the one on screen.
+- `src/audit.test.jsx` keeps one test per fault found. Check the branch preview, endpoints included, before merging: they can start a minute after the page.

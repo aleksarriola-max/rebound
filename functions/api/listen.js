@@ -1,6 +1,7 @@
 /* POST /api/listen  { text }  ->  { level: 'crisis' | 'emergency' | 'none' }
    A second ear for words the fixed list does not know. It can only raise the alarm: the app never lets it lower one,
    answer the person or decide about a product. The reply the person sees is fixed text in src/safety.js. */
+import { readJson } from '../../server/body.js';
 const MODELS = ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-3.1-8b-instruct-fast'];
 const PROMPT = `You screen one message sent to a skin recovery app after a cosmetic procedure. The message may be in any language.
 Answer with exactly one word:
@@ -21,8 +22,8 @@ export async function onRequestPost({ request, env }) {
   let oh = host; try { if (origin) oh = new URL(origin).host; } catch { oh = null; }
   if (oh !== host) return json({ error: 'forbidden' }, 403);
   if (limited(request.headers.get('cf-connecting-ip') || 'local')) return json({ error: 'rate_limited' }, 429);
-  if ((+request.headers.get('content-length') || 0) > 4000) return json({ error: 'too_large' }, 413);
-  let b; try { b = await request.json(); } catch { return json({ error: 'invalid_json' }, 400); }
+  const got = await readJson(request, 4000); if (got.error) return json({ error: got.error }, got.status);
+  const b = got.value;
   const text = b && typeof b.text === 'string' ? b.text.trim().slice(0, 1000) : '';
   if (!text) return json({ error: 'invalid_input' }, 400);
   if (!env.AI) return json({ error: 'ai_unavailable' }, 503);

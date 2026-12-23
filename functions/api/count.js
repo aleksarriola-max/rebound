@@ -1,6 +1,7 @@
 /* POST /api/count { topic, verdict, proc } adds one to a total, only when the person said yes in the app.
    GET  /api/count gives the totals, with every number under 20 hidden and the rest rounded down to fives.
    No text, no person, no time of day, no address is stored. Uses the KV binding BREAKS; without it nothing is kept. */
+import { readJson } from '../../server/body.js';
 export const TOPICS = ['ret', 'aha', 'bha', 'bpo', 'vc', 'nia', 'mk', 'gym', 'beach', 'spf', 'scr', 'clay', 'normal', 'none', 'other'];
 export const VERDICTS = ['go', 'wait', 'ask'];
 export const PROCS = ['Microneedling', 'Fractional laser', 'Chemical peel', 'Injectable'];
@@ -26,8 +27,8 @@ export async function onRequestPost({ request, env }) {
   let oh = null; try { oh = origin ? new URL(origin).host : host; } catch { oh = null; }
   if (oh !== host) return json({ error: 'forbidden' }, 403);
   if (limited(request.headers.get('cf-connecting-ip') || 'local')) return json({ error: 'rate_limited' }, 429);
-  if ((+request.headers.get('content-length') || 0) > 300) return json({ error: 'too_large' }, 413);
-  let b; try { b = await request.json(); } catch { return json({ error: 'invalid_json' }, 400); }
+  const got = await readJson(request, 300); if (got.error) return json({ error: got.error }, got.status);
+  const b = got.value;
   if (!b || !TOPICS.includes(b.topic) || !VERDICTS.includes(b.verdict) || !PROCS.includes(b.proc)) return json({ error: 'invalid_input' }, 400);
   if (!env.BREAKS) return json({ connected: false });
   try {

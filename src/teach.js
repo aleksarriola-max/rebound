@@ -12,7 +12,7 @@ const LABEL = {
 
 function makeQ(c, id, ruleId, sceneDay, prompt, why, again, title) {
   const r = ruleOf(c, ruleId) || { day: 0, decides: 'allow' };
-  const correct = r.decides === 'call' ? { kind: 'call' } : sceneDay < r.day ? { kind: 'wait', day: r.day } : { kind: 'use' };
+  const correct = r.decides === 'call' || r.decides === 'ask' ? { kind: 'call' } : sceneDay < r.day ? { kind: 'wait', day: r.day } : { kind: 'use' };
   const decoy = correct.kind === 'wait' ? (correct.day > 7 ? correct.day - 7 : correct.day + 7) : Math.max(sceneDay + 7, 21);
   const wantDay = correct.kind === 'wait' ? correct.day : decoy;
   const opts = [
@@ -28,12 +28,12 @@ function makeQ(c, id, ruleId, sceneDay, prompt, why, again, title) {
 
 /* Exactly four questions: ret, flags, beach, gym. */
 export function questionsFor(c) {
-  const ret = ruleOf(c, 'ret') || { day: 14 }, beach = ruleOf(c, 'beach') || { day: 28 };
+  const ret = ruleOf(c, 'ret') || { day: 14 }, open = ret.decides === 'ask', beach = ruleOf(c, 'beach') || { day: 28 };
   const retDay = Math.max(2, (ret.day || 14) - 5), beachDay = Math.max(2, (beach.day || 28) - 7);
   return [
-    makeQ(c, 'q-ret', 'ret', retDay, `It is day ${retDay}. Your skin feels calm and your retinoid is on the shelf. Can you use it tonight?`,
-      w => (w ? `Your clinic set ${w} for retinoids. Until then the outer layer is still rebuilding, so it stays paused even when the skin feels calm.` : 'Your clinic allows your retinoid from today. Start one night in three.'),
-      w => (w ? `Feeling calm is not the signal. The date is. Think of fresh plaster: it looks dry before it is ready. Your retinoid comes back on ${w}.` : 'The date your clinic set has passed, so it can come back slowly, one night in three.'), 'Restarting your retinoid'),
+    makeQ(c, 'q-ret', 'ret', retDay, open ? `It is day ${retDay}. Your instructions name your retinoid, but the date was not clear. You feel ready to use it. What do you do?` : `It is day ${retDay}. Your skin feels calm and your retinoid is on the shelf. Can you use it tonight?`,
+      w => (open ? 'Nobody has given you a date yet, and REBOUND will not guess one. Ask your clinic first.' : w ? `Your clinic set ${w} for retinoids. Until then the outer layer is still rebuilding, so it stays paused even when the skin feels calm.` : 'Your clinic allows your retinoid from today. Start one night in three.'),
+      w => (open ? 'No date means not yet. One message to your clinic settles it.' : w ? `Feeling calm is not the signal. The date is. Think of fresh plaster: it looks dry before it is ready. Your retinoid comes back on ${w}.` : 'The date your clinic set has passed, so it can come back slowly, one night in three.'), 'Restarting your retinoid'),
     makeQ(c, 'q-flags', 'flags', 5, 'It is day 5. The area feels hotter than yesterday, the warmth is spreading and you have a fever. What do you do?',
       () => 'Spreading warmth with a fever is on your clinic\'s list of reasons to call. REBOUND does not interpret it: contact your clinic today.',
       () => 'This is not a wait-and-see moment. When your body feels unwell and the area changes, a person at your clinic should hear about it today.', 'Fever and spreading warmth'),
@@ -53,8 +53,8 @@ const SAID = {
   wait: w(`no not nope i i'd i'll it it's its that that's is would will should must have has need to wait waiting until till day days the d yet tonight today my retinoid retinol differin clinic doctor said says told because so ok okay hold off keep
     paused pause stays stay on from then after starting when for skin date can can't cannot won't don't use using put start starting restart again back only
     y el la lo dia día hasta hoy todavia todavía aun aún espero esperar esperare esperaré tengo que debo me pongo uso usar usarlo usarla puedo despues después desde partir a mi clinica clínica dijo porque beach go gym playa voy ir gimnasio al con entonces mejor`),
-  call: w(`i i'd i'll would will call calling phone contact my the clinic doctor nurse them today now right away immediately straight same day tell ask and let know about it fever this that to should must have need first
-    llamo llamar llamaria llamaría llamare llamaré aviso avisar contacto contactar a la mi clinica clínica hoy mismo ya ahora doctora les de inmediato por fiebre eso tengo que debo y`),
+  call: w(`i i'd i'll would will call calling phone contact my the clinic doctor nurse them today now right away immediately straight same day tell ask date and let know about it fever this that to should must have need first
+    pregunto preguntar preguntaria preguntaría preguntare preguntaré le les llamo llamar llamaria llamaría llamare llamaré aviso avisar contacto contactar a la mi clinica clínica hoy mismo ya ahora doctora les de inmediato por fiebre eso tengo que debo y`),
   use: w(`yes yeah sure ok okay i i'd can could would use using it tonight today go going slowly one night in three with spf sunscreen now my the retinoid retinol a at first and rinse after cool shade breaks for beach gym fine is it's
     si sí claro puedo uso usar usarlo lo la hoy ya con una noche de cada tres poco despacio voy ir a playa gimnasio al y protector solar`),
 };

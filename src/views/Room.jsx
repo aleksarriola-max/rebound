@@ -47,6 +47,8 @@ export default function Room({ c, S, go, up }) {
     return () => { alive = false; timers.current.forEach(clearTimeout); scene.current && scene.current.dispose(); scene.current = null; };
   }, []);
 
+  /* An answer is about one day. When the day moves, a yes from another day must not stay on screen; an alarm does. */
+  useEffect(() => { if (res && !URGENT_CALL[res.verdict]) { turn.current++; timers.current.forEach(clearTimeout); setRes(null); setStep(-1); thread.current = null; } }, [S.day]);
   const urg = res && URGENT_CALL[res.verdict];
   const ask = text => {
     const t = (text ?? q).trim(); if (!t) return;
@@ -56,7 +58,7 @@ export default function Room({ c, S, go, up }) {
     thread.current = keepThread(thread.current, { kind: 'route', ...r });
     logEvent('room', r.verdict);
     const me = ++turn.current;
-    if (!URGENT_CALL[r.verdict]) secondEar(t).then(l => { if (!l) shareCount(S, c, r); if (l && me === turn.current) { timers.current.forEach(clearTimeout); setRes(urgentReply(l, t)); } });
+    if (!URGENT_CALL[r.verdict]) secondEar(t).then(l => { if (!l) shareCount(S, c, r); if (l) { if (me !== turn.current) setQ(t); turn.current++; thread.current = null; timers.current.forEach(clearTimeout); setRes(urgentReply(l, t)); } });
     setQ(t); setRes(r); setStep(-1); setAdded(false);
     r.steps.forEach((s, i) => timers.current.push(setTimeout(() => { setStep(i); scene.current && scene.current.focus(s.station); }, 300 + i * 1300)));
     timers.current.push(setTimeout(() => { setStep(r.steps.length); scene.current && scene.current.focus(null); }, 300 + r.steps.length * 1300));

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { buildCtx } from './engine.js';
-import { PERS, setBase, startFor, daySince } from './data.js';
+import { PERS, setBase, startFor, daySince, isoOf } from './data.js';
 import Today from './views/Today.jsx';
 import WhatIf from './views/WhatIf.jsx';
 import Shelf from './views/Shelf.jsx';
@@ -15,7 +15,7 @@ import Rules from './views/Rules.jsx';
 import Brief from './views/Brief.jsx';
 import Paper from './views/Paper.jsx';
 import Break from './views/Break.jsx';
-import { planPersona } from './paper.js';
+import { planPersona, noUntil, validDay } from './paper.js';
 import TesterBar from './components/Tester.jsx';
 import { activeTest, startTest, logEvent } from './tester.js';
 import { dropGhost } from './ghost.js';
@@ -28,9 +28,11 @@ import Lab from './views/Lab.jsx';
 import Brand from './views/Brand.jsx';
 import Companion from './views/Companion.jsx';
 import { cleanPersona, cleanMem } from './companion.js';
+import { repair } from './state.js';
 
 const STORE = 'rebound.demo.v2';
 const TABS = ['today', 'whatif', 'shelf', 'checkin', 'more', 'timeline', 'passport', 'clinic', 'learn', 'understood', 'proof', 'rules', 'room', 'brief', 'talk', 'expect', 'report', 'brand', 'lab'];
+const SHARED = ['custom', 'doneBy', 'flagsBy', 'qBy', 'adjBy', 'teachBy', 'over', 'contacted', 'persona', 'mem', 'photoRef', 'labVotes', 'share', 'labWeek'];
 const SCREENS = ['start', 'onboard', 'app', 'pharm', 'paper', 'break', 'tap'];
 const INIT = {
   screen: 'start', tab: 'today', pid: 'maya', day: 14, metric: 'red', wi: 'ret', over: {}, ex: null, flags: [], questions: [], done: {},
@@ -46,7 +48,7 @@ import { readCode } from './passcode.js';
 /* A scanned personal passport becomes a read-only persona for the pharmacist view only; it never replaces this device's own data. */
 const LABS = { ret: 'retinoid', aha: 'AHA', bha: 'BHA', bpo: 'benzoyl peroxide' };
 export function scannedPersona({ base, over }) {
-  const B = PERS[base], lines = Object.entries(over).map(([k, d]) => `No ${LABS[k]} until day ${d}.`);
+  const B = PERS[base], lines = Object.entries(over).map(([k, d]) => noUntil(LABS[k], d));
   return { base, over, fields: { id: 'custom', name: 'Passport holder', fitz: '', proc: B.proc, goal: 'their recovery', event: B.event, clinic: (lines.length ? lines : B.clinic.slice(0, 1)).concat(B.clinic.slice(1)) } };
 }
 /* A plan link is opened only if the clinic's seal is whole. Without a seal, or with a broken one, nothing changes on this phone. */
@@ -90,8 +92,7 @@ function load() {
   const saved = loadSaved() || INIT, link = fromLink(), h = fromHash();
   if (link) { const { freshCustom, ...l } = link; return sanitize(freshCustom ? clearCustom(liveDay({ ...saved, ...l })) : { ...saved, ...l }); }
   if (h) return sanitize(liveDay({ ...saved, ...h }));
-  if (location.hash === '#/clinic-setup') return { ...saved, screen: 'paper' };
-  if (location.hash === '#/break' || new URLSearchParams(location.search).has('break')) return { ...saved, screen: 'break' };
+  if (new URLSearchParams(location.search).has('break')) return { ...saved, screen: 'break' };
   if (location.hash === '#/') return { ...saved, screen: 'start' };
   return saved;
 }
@@ -99,7 +100,7 @@ function loadSaved() {
   try {
     const s = JSON.parse(localStorage.getItem(STORE) || 'null');
     if (!s || typeof s !== 'object') return null;
-    return sanitize(liveDay({ ...INIT, ...s }));
+    return sanitize(liveDay(repair(s, INIT)));
   } catch (e) { return null; }
 }
 /* Never trust stored or linked state: unknown values fall back to safe defaults. */
@@ -119,16 +120,18 @@ export function sanitize(s) {
   if (o.mem != null) o.mem = cleanMem(o.mem);
   return o;
 }
+const WAYS = { pharm: '#/pharmacy', onboard: '#/setup', paper: '#/clinic-setup', break: '#/break' };
 /* URL hash mirrors where you are, so Back works and every view has a link: #/maya/14/whatif */
 function fromHash() {
   if (location.hash === '#/judge') return { screen: 'start', judge: true };
+  const w = Object.keys(WAYS).find(k => WAYS[k] === location.hash); if (w) return { screen: w };
   const b = /^#\/bottle\/([a-z]+)$/.exec(location.hash || '');
   if (b) return { screen: 'tap', tapId: b[1] };
   const m = /^#\/(maya|jordan|samuel|custom)\/(\d{1,2})\/([a-z]+)$/.exec(location.hash || '');
   if (!m) return null;
   return { pid: m[1], day: +m[2], tab: m[3], screen: 'app', started: true };
 }
-const hashOf = s => s.screen === 'app' ? `#/${s.pid}/${s.day}/${s.tab}` : s.screen === 'pharm' ? '#/pharmacy' : s.screen === 'onboard' ? '#/setup' : s.screen === 'paper' ? '#/clinic-setup' : s.screen === 'break' ? '#/break' : s.screen === 'tap' ? `#/bottle/${s.tapId}` : '#/';
+const hashOf = s => s.screen === 'app' ? `#/${s.pid}/${s.day}/${s.tab}` : WAYS[s.screen] ? WAYS[s.screen] : s.screen === 'tap' ? `#/bottle/${s.tapId}` : '#/';
 
 /* Routine ticks, red flags and check-in adjustments belong to one person on one day; questions to one person.
    Views read and write plain done / flags / questions / adj; these map them to the scoped stores. */
@@ -149,7 +152,7 @@ export function applyPatch(s, patch) {
 }
 export { INIT };
 /* If one screen fails, show a way back instead of a blank page. */
-class Boundary extends React.Component {
+export class Boundary extends React.Component {
   constructor(p) { super(p); this.state = { err: null }; }
   static getDerivedStateFromError(err) { return { err }; }
   componentDidCatch(err) { console.error('REBOUND view error', err); }
@@ -199,6 +202,19 @@ export default function App() {
     const prev = fromHash(), sameView = prev && prev.pid === R.pid && prev.tab === R.tab && R.screen === 'app';
     history[sameView ? 'replaceState' : 'pushState'](null, '', h);
   }, [R.screen, R.pid, R.day, R.tab]);
+  /* Left open overnight, a personal plan moves to the new day when the person comes back to it. */
+  const seen = useRef(isoOf());
+  useEffect(() => {
+    const on = () => { if (document.hidden || seen.current === isoOf()) return; seen.current = isoOf(); setS(s => liveDay(s)); };
+    document.addEventListener('visibilitychange', on); window.addEventListener('focus', on);
+    return () => { document.removeEventListener('visibilitychange', on); window.removeEventListener('focus', on); };
+  }, []);
+  /* Two tabs share one phone. What the person entered in the other tab is taken over here, so an old tab never writes back an old plan. */
+  useEffect(() => {
+    const on = e => { if (e.key !== STORE || !e.newValue) return; const o = loadSaved(); if (o) setS(s => sanitize({ ...s, ...Object.fromEntries(SHARED.map(k => [k, o[k]])) })); };
+    window.addEventListener('storage', on);
+    return () => window.removeEventListener('storage', on);
+  }, []);
   useEffect(() => {
     const on = () => { const h = fromHash(); if (h) setS(s => sanitize({ ...s, ...h })); else if (location.hash === '#/' || !location.hash) setS(s => ({ ...s, screen: 'start' })); else setS(s => { history.replaceState(null, '', hashOf(s)); return s; }); };
     window.addEventListener('popstate', on);
@@ -223,8 +239,8 @@ export default function App() {
   const startOnboard = () => up({ screen: 'onboard', ob: { ...S.ob, step: 0 } });
   const finish = () => {
     const o = S.ob, base = o.proc === 'Fractional laser' ? 'jordan' : o.proc === 'Chemical peel' ? 'samuel' : 'maya', over = {};
-    (o.parsed || []).forEach(x => { over[x.id] = x.day; });
-    const clinic = (o.parsed && o.parsed.length ? o.parsed.map(x => `No ${x.lab} until day ${x.day}.`) : PERS[base].clinic.slice(0, 1)).concat(PERS[base].clinic.slice(1));
+    (o.parsed || []).forEach(x => { over[x.id] = validDay(x.day) ? +x.day : null; });
+    const clinic = (o.parsed && o.parsed.length ? o.parsed.map(x => noUntil(x.lab, over[x.id])) : PERS[base].clinic.slice(0, 1)).concat(PERS[base].clinic.slice(1));
     up({ custom: { start: startFor(14), base, over, fields: { id: 'custom', name: o.name.trim().slice(0, 30) || 'You', fitz: o.fitz, proc: o.proc, goal: 'your recovery', event: { day: 14 + o.evd, label: o.evl || 'Event' }, clinic } }, over: (({ custom, ...rest }) => rest)(S.over) });
     loadPersona('custom'); up({ tab: 'understood', teach: {} }); toast('Your Twin is ready. Four quick questions first.');
   };

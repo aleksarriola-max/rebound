@@ -1,5 +1,5 @@
 import { guarded, checkText, ctxFor } from './guards.js';
-import {BASE,fmt,DEEP,PHASES,phaseOf,SHELF_T,WI_T,SW_UV,PERS,PIDX} from './data.js';
+import {fmt,DEEP,PHASES,phaseOf,SHELF_T,WI_T,SW_UV,PERS,PIDX} from './data.js';
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const r1=v=>(Math.round(v*10)/10).toFixed(1);
 export const band=e=>1.0+0.25*e;
@@ -67,6 +67,7 @@ export function parseClinic(t){
   return out;
 }
 /* Build the rule engine for one app state S. Clinician > rules > explanation text. */
+const realDay=o=>Number.isInteger(o)&&o>=0,NO_DATE='Your instructions name this, but the date was not clear. Ask your clinic for it.';
 export function buildCtx(S){
 let P,M,SHELF,WI,EVENT,UV,XMAX=44;
 function buildPersona(){
@@ -78,12 +79,13 @@ function buildPersona(){
   const baseId=S.pid==='custom'?S.custom.base:P.id,pi=PIDX[baseId]||0;
   const ov=(S.pid==='custom'&&S.custom.over)||{};
   SHELF=SHELF_T.filter(t=>!S.ob.owned||S.pid!=='custom'||S.ob.owned.includes(t.id)).map(t=>{
-    const o=ov[t.id];const from=o!==undefined?o:t.f[pi];const src=o!==undefined?'c':t.s[pi];
+    const o=ov[t.id],known=realDay(o);const from=known?o:t.f[pi];const src=o!==undefined?'c':t.s[pi];
     const p=Object.assign({},t,{from,src});
+    if(o!==undefined&&!known){p.ask=true;p.why=NO_DATE;return p;} // the sheet named it, but its date was not clear
     p.why=t.ask?t.r:src==='b'?t.r:src==='c'?(from===0?'Clinician: '+t.r:`Clinician: no ${t.cls.split(' (')[0].toLowerCase()} until day ${from}.`):(from===0?t.r:`Rule: ${t.r} From day ${from}.`);
     return p;});
   WI=WI_T.map(t=>{const w=P.wi[t.id];const o=S.pid==='custom'&&S.custom.over&&S.custom.over[t.id]!==undefined?S.custom.over[t.id]:undefined;
-    return Object.assign({},t,{min:o!==undefined?o:w&&w[0],src:o!==undefined?'clinician':w?(w[1]==='c'?'clinician':'rule'):null})});
+    return Object.assign({},t,{min:o!==undefined?(realDay(o)?o:null):w&&w[0],src:o!==undefined?'clinician':w?(w[1]==='c'?'clinician':'rule'):null})});
   EVENT={...P.event,day:Number.isFinite(+P.event.day)?Math.min(120,Math.max(17,Math.round(+P.event.day))):35,label:String(P.event.label||'').trim().slice(0,40)||'Event'};UV=SW_UV[baseId]||SW_UV.maya;
   XMAX=Math.max(36,EVENT.day+2);
 }

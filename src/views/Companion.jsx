@@ -117,6 +117,7 @@ function Builder({ p0, onDone }) {
   );
 }
 
+const URGENT = ['call', 'crisis', 'emergency'];
 export default function Companion({ c, S, up, go, copyText }) {
   const p = cleanPersona(S.persona || DEFAULT_PERSONA);
   const [editing, setEditing] = useState(!S.persona);
@@ -152,6 +153,7 @@ export default function Companion({ c, S, up, go, copyText }) {
   const interrupt = () => { hush(); if (Rec()) { setHands(true); listen(); } };
   const stopAll = () => { turn.current++; busy.current = false; setHands(false); rec.current && rec.current.abort(); synth() && synth().cancel(); setState('idle'); setCrewNow(null); };
 
+  const alarm = (u, t) => { hush(); setHands(false); thread.current = keepThread(null, u); setLog(x => (x.some(m => m.r && m.r.late === t) ? x : [...x, { who: 'ren', text: u.answer, r: { ...u, late: t }, by: 'rules' }])); };
   async function send(t0) {
     const t = String(t0 ?? text).trim(); if (!t) return;
     if (busy.current) hush();
@@ -168,8 +170,9 @@ export default function Companion({ c, S, up, go, copyText }) {
     const t0ai = performance.now();
     const [heard, said] = await Promise.all([ear ? within(ear, r.verdict === 'go' ? 2500 : 1500) : null, useAI && r.kind === 'route' && !r.follow ? within(phrase(r, p, hist, c, S.day), 1200) : own]);
     if (heard) r = urgentReply(heard, t);
-    else if (ear) ear.then(l => { if (l && alive.current) { hush(); setHands(false); const u = urgentReply(l, t); thread.current = keepThread(null, u); setLog(x => x.some(m => m.r && m.r.late === t) ? x : [...x, { who: 'ren', text: u.answer, r: { ...u, late: t }, by: 'rules' }]); } });
-    if (!on()) return;
+    else if (ear) ear.then(l => { if (l && alive.current) alarm(urgentReply(l, t), t); });
+    /* The person already wrote something else. An ordinary answer can be dropped; one that sends them to a human never is. */
+    if (!on()) { if (alive.current && URGENT.includes(r.verdict)) alarm(r, t); return; }
     thread.current = keepThread(thread.current, r);
     if (r.follow && r.verdict === 'wait') note('push', r.follow);
     if (said && (said.by === 'ai' || (said.why && said.why !== 'AI not reachable'))) note('ai', said.by === 'rules' ? 'thrown' : 'used', performance.now() - t0ai);
@@ -185,7 +188,7 @@ export default function Companion({ c, S, up, go, copyText }) {
     busy.current = false;
     if (!on()) return;
     setState('idle');
-    if (handsRef.current && !['call', 'crisis', 'emergency'].includes(r.verdict)) listen(); else setHands(false);
+    if (handsRef.current && !URGENT.includes(r.verdict)) listen(); else setHands(false);
   }
 
   sendRef.current = send;

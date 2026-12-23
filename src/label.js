@@ -24,7 +24,7 @@ function near(a, b) {
   return p[b.length] <= 2;
 }
 export function readLabel(text, c, day) {
-  const t = strip(text).replace(/[’`]/g, "'").replace(/([a-z])[-\u00ad]\s*\n\s*([a-z])/g, '$1$2').replace(/(?<=[a-z])0(?=[a-z])/g, 'o').replace(/(?<=[a-z])1(?=[a-z])/g, 'l').replace(/\s+/g, ' ').slice(0, 6000);
+  const t = strip(text).replace(/[’`]/g, "'").replace(/([a-z])[-\u00ad]\s*\n\s*([a-z])/g, '$1$2').replace(/(?<=[a-z])0(?=[a-z])/g, 'o').replace(/(?<=[a-z])1(?=[a-z])/g, 'l').replace(/\s+/g, ' ').slice(0, 20000);
   const parts = t.split(/[,;•·\n]/).filter(x => /[a-z]{3}/.test(x)).length;
   const found = [], close = {};
   for (const x of t.split(/[,;•·:/()\n]|\d+(?:\.\d+)? ?%/)) { const w = x.replace(/[^a-z0-9]/g, ''); if (w.length > 6) for (const [id, n] of NEAR) if (near(w, n)) (close[id] = close[id] || []).push(x.trim()); }
