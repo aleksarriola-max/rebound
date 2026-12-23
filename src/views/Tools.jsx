@@ -4,6 +4,8 @@ import React from 'react';
 import Icon from '../components/Icon.jsx';
 import { questionsFor } from '../teach.js';
 import { PATIENTS, LEARN } from '../data.js';
+import Support from '../components/Support.jsx';
+import { clinicMessage } from '../buddy.js';
 import { TesterResults } from '../components/Tester.jsx';
 
 const Back = ({ go }) => <button className="back" onClick={() => go('more')}>‹ More</button>;
@@ -19,7 +21,7 @@ export function More({ c, S, up, go, openPharm, loadPersona, restart, resetDemo 
         <Item t={`Talk with ${S.persona ? S.persona.name : 'your companion'}`} s="A voice you name, hands-free; the crew speaks, the rules decide" tab="talk" i={<Icon n="learn" />} />
         <Item t="Ask the Room" s="Talk to REBOUND's crew in 3D" tab="room" i={<Icon n="shield" />} />
         <Item t="Did I understand?" s="Four questions from my clinic dates, by voice or tap" tab="understood" i={<Icon n="check" />} />
-        <Item t="Timeline" s="14, 30 and 90 days against my event date" tab="timeline" i={<Icon n="timeline" />} />
+        <Item t="Timeline and reminders" s="My dates, my calendar, and someone who helps" tab="timeline" i={<Icon n="timeline" />} />
         <Item t="Rules" s="Where every decision comes from" tab="rules" i={<Icon n="book" />} />
         <Item t="Proof" s="Safety checks and the live exam" tab="proof" i={<Icon n="shield" />} />
         <Item t="Passport" s="Share a summary with my clinic or pharmacist" tab="passport" i={<Icon n="passport" />} />
@@ -36,7 +38,7 @@ export function More({ c, S, up, go, openPharm, loadPersona, restart, resetDemo 
   );
 }
 
-export function Timeline({ c, S, up, go }) {
+export function Timeline({ c, S, up, go, copyText, toast }) {
   const { PHASES, SHELF, P, EVENT, fmt } = c, day = S.day, R = S.tl;
   const groups = {};
   SHELF.filter(p => !p.ask && p.from > 0).forEach(p => { (groups[p.from] = groups[p.from] || []).push(p); });
@@ -56,6 +58,7 @@ export function Timeline({ c, S, up, go }) {
       <section className="card"><h2>Milestones</h2>
         {ms.filter(m => m.d <= R).sort((a, b) => a.d - b.d).map((m, i) => (<div className={'ms ' + (m.d < day ? 'past' : '')} key={i}><div className="d">D{m.d}<small>{fmt(m.d)}</small></div><div><b>{m.t}</b><div className="sub" style={{ margin: 0 }}>{m.s}</div></div></div>))}
         <p className="note">Dates marked clinician-confirmed come from the instructions you confirmed. Everything else is a demo rule.</p></section>
+      <Support c={c} S={S} copyText={copyText} toast={toast} />
     </>
   );
 }
@@ -107,7 +110,7 @@ Photos: ${S.priv.photos ? 'shared by choice' : 'not shared'}`}</pre></section>
   );
 }
 
-export function Clinic({ c, S, up, go }) {
+export function Clinic({ c, S, up, go, copyText }) {
   /* The demo person appears live, built from what they actually did in this session. */
   const { P, dir, A, fmt } = c, d0 = S.day, rv = dir('red', d0) === 'reversing', q = S.questions || [];
   const checked = !!S.adj || !!(S.over[c.key()] && S.over[c.key()].red && S.over[c.key()].red[d0] !== undefined);
@@ -138,7 +141,8 @@ export function Clinic({ c, S, up, go }) {
                 <span className="sub" style={{ margin: 0, display: 'block' }}>{p.why}</span>
               </button>
               {op && (<><span style={{ display: 'block', marginTop: 6, fontSize: 13, background: 'var(--soft)', borderRadius: 10, padding: 8 }}><b>30-second summary</b><br />{p.sum}</span>
-                <button className={'pill ' + (S.contacted[p.n] ? 'go' : 'neutral') + ' chipx'} style={{ marginTop: 6 }} aria-pressed={!!S.contacted[p.n]} onClick={() => up({ contacted: { ...S.contacted, [p.n]: !S.contacted[p.n] } })}>{S.contacted[p.n] ? 'Contacted' : 'Mark contacted'}</button></>)}
+                <button className={'pill ' + (S.contacted[p.n] ? 'go' : 'neutral') + ' chipx'} style={{ marginTop: 6 }} aria-pressed={!!S.contacted[p.n]} onClick={() => up({ contacted: { ...S.contacted, [p.n]: !S.contacted[p.n] } })}>{S.contacted[p.n] ? 'Contacted' : 'Mark contacted'}</button>
+                {clinicMessage(p) && <span className="cmsg"><b>Message ready to send</b>{clinicMessage(p)}<button className="linkbtn" style={{ margin: '4px 0 0' }} onClick={() => copyText(clinicMessage(p), 'Message copied')}>Copy message</button></span>}</>)}
             </span></div>);
         })}</div></section>
       <section className="card"><h2>Why clinics keep it</h2>

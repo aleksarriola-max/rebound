@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { INTER, CATALOG, SHELF_T, PIDX } from '../data.js';
 import Empty from '../components/Empty.jsx';
 import Icon from '../components/Icon.jsx';
+import LabelCheck from '../components/LabelCheck.jsx';
 import { rulesFor, STATUS_LABEL } from '../rules.js';
 const KIND = { cl: 'cleanser', ha: 'serum', pcg: 'serum', nia: 'serum', vc: 'serum', mo: 'cream', cica: 'cream', spf: 'sun', aha: 'active', ret: 'active', bha: 'active', bpo: 'active', scr: 'mask', clay: 'mask', aze: 'active' };
 
@@ -24,6 +25,7 @@ export default function Shelf({ c, S }) {
         })}</div>}
         {q.trim().length >= 2 && !hits.length && <Empty art="search" title="Not in this demo catalogue">Ask your clinic or pharmacist, and check the label for retinoids, acids or benzoyl peroxide.</Empty>}
       </section>
+      <LabelCheck c={c} S={S} />
       {[['go', 'Use'], ['wait', 'Pause'], ['ask', 'Ask clinician']].map(([k, t]) => {
         const items = SHELF.filter(p => statusOf(p, day).k === k); if (!items.length) return null;
         return (<section className="card" key={k}><h2>{t} · {items.length}</h2><div className="list">{items.map(p => {
