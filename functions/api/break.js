@@ -18,7 +18,8 @@ export async function onRequestGet({ env }) {
 }
 export async function onRequestPost({ request, env }) {
   const origin = request.headers.get('origin'), host = new URL(request.url).host;
-  if (origin && new URL(origin).host !== host) return json({ error: 'forbidden' }, 403);
+  let oh = null; try { oh = origin ? new URL(origin).host : host; } catch { oh = null; }
+  if (oh !== host) return json({ error: 'forbidden' }, 403);
   if (limited(request.headers.get('cf-connecting-ip') || 'local')) return json({ error: 'rate_limited' }, 429);
   if ((+request.headers.get('content-length') || 0) > 500) return json({ error: 'too_large' }, 413);
   let b; try { b = await request.json(); } catch { return json({ error: 'invalid_json' }, 400); }
@@ -26,7 +27,7 @@ export async function onRequestPost({ request, env }) {
   if (!env.BREAKS) return json({ shared: false, ...EMPTY });
   const s = await read(env);
   s.attempts += 1; if (b.stopped) { s.stopped += 1; if (b.guard) s.byGuard[b.guard] = (s.byGuard[b.guard] || 0) + 1; } else s.shown += 1;
-  await env.BREAKS.put('stats', JSON.stringify(s));
-  return json({ shared: true, ...s });
+  try { await env.BREAKS.put('stats', JSON.stringify(s)); } catch { return json({ shared: true, busy: true, ...s }); }
+  return json({ shared: true, ...s }); // indicative: simultaneous writes can overwrite each other
 }
 export const onRequest = () => json({ error: 'method_not_allowed' }, 405);

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { readClinic, SRC_LABEL } from '../ai.js';
 import { PROCS, OSAMPLE } from '../data.js';
-import { planFrom, planUrl, shrink, readPhoto } from '../paper.js';
+import { planFrom, planUrl, shrink, readPhoto, validDay } from '../paper.js';
 import { QR } from './Tools.jsx';
 import { printCard } from '../card.js';
 
@@ -48,7 +48,8 @@ export default function Paper({ exit, openPlan }) {
             <div className="row" key={x.id}><div className="t"><b>{x.lab}</b><span>Not before day <input className="dayin" type="number" min="1" max="120" value={x.day} aria-label={`First day for ${x.lab}`} onChange={e => setDay(x.id, e.target.value)} /></span></div>
               <button className="pill wait chipx" aria-label={'Remove ' + x.lab} onClick={() => setItems(items.filter(y => y.id !== x.id))}>Remove</button></div>)) : <p className="sub">No dates found. REBOUND's standard rules will apply, marked as demo rules.</p>}
           {src && <p className="note">{SRC_LABEL[src]}.</p>}
-          <button className="cta" onClick={() => setPlan(planFrom(proc, items))}>These are right · make the plan</button>
+          <button className="cta" disabled={!items.every(x => validDay(x.day))} onClick={() => setPlan(planFrom(proc, items))}>These are right · make the plan</button>
+          {!items.every(x => validDay(x.day)) && <p className="note" role="alert">Each date must be a whole day from 1 to 120.</p>}
         </section>)}
       {plan && (
         <section className="card">

@@ -23,6 +23,7 @@ export function finishTest(answers, now = Date.now()) {
   write(KEY, [...loadTests(), r]); write(LIVE, null); return r;
 }
 export const loadTests = () => read(KEY, []);
+export const cancelTest = () => write(LIVE, null);
 export const clearTests = () => write(KEY, null);
 export function summaryOf(rows) {
   const n = rows.length, wu = { yes: 0, maybe: 0, no: 0 };

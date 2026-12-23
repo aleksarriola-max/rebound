@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { activeTest, finishTest, loadTests, clearTests, summaryOf, asText } from '../tester.js';
+import { activeTest, finishTest, loadTests, clearTests, summaryOf, asText, cancelTest } from '../tester.js';
 
 /* Shown only while a test runs (open the site with ?test). The tester uses the app in silence for about 60 seconds,
    then answers three questions. The team reads results in More, on the same device. */
@@ -11,7 +11,8 @@ export default function TesterBar({ onDone }) {
   const sec = Math.max(0, Math.round((now - t.t0) / 1000));
   if (!ask) return (
     <div className="testerbar" role="status"><span>Test · {sec}s · please don’t ask the team anything, just use it.</span>
-      <button className="cta sec" onClick={() => setAsk(true)}>{sec >= 60 ? 'Time’s up · 3 questions' : 'I’m done'}</button></div>);
+      <button className="cta sec" onClick={() => setAsk(true)}>{sec >= 60 ? 'Time’s up · 3 questions' : 'I’m done'}</button>
+      <button className="linkbtn" style={{ color: '#9FB0C3' }} onClick={() => { cancelTest(); setT(null); onDone && onDone(true); }}>Cancel</button></div>);
   return (
     <div className="testerform" role="dialog" aria-label="Three questions">
       <h2>Three quick questions</h2>

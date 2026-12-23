@@ -22,7 +22,7 @@ export function readCode(code, now = Date.now()) {
   const out = { ok: true, pid: BACK[m[2]], day, priv: { checkins: !!(f & 1), shelf: !!(f & 2) }, exp };
   if (m[1]) {
     const over = {};
-    for (const [, k, v] of (m[6] || '').matchAll(/([rabp])(\d{1,3})/g)) over[VO[k]] = Math.min(120, +v);
+    for (const [, k, v] of (m[6] || '').matchAll(/([rabp])(\d{1,3})/g)) if (+v >= 1) over[VO[k]] = Math.min(120, +v);
     out.custom = { base: out.pid, over };
   }
   return out;

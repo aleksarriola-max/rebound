@@ -43,7 +43,8 @@ function fromLink() {
     if (plan) {
       history.replaceState(null, '', location.pathname);
       const r = readCode(plan);
-      if (r.ok && r.custom) return { pid: 'custom', custom: planPersona(r.custom), day: 1, screen: 'app', tab: 'understood', started: true, teachBy: {} };
+      if (r.ok && r.custom) return { pid: 'custom', custom: planPersona(r.custom), day: 1, screen: 'app', tab: 'understood', started: true, freshCustom: true };
+      return { screen: 'start', notice: r.why === 'expired' ? 'This recovery link has expired. Ask your clinic for a new one.' : 'This recovery link did not work. Ask your clinic to share it again.' };
     }
     const q = qs.get('scan');
     if (!q) return null;
@@ -53,9 +54,15 @@ function fromLink() {
     return r.custom ? { screen: 'pharm', scanned: { priv: r.priv, exp: r.exp, day: r.day, custom: scannedPersona(r.custom) } } : { pid: r.pid, day: r.day, screen: 'pharm', scanned: { priv: r.priv, exp: r.exp } };
   } catch (e) { return null; }
 }
+/* A new plan replaces the device's own custom person: its ticks, flags, questions and answers go with it. */
+export function clearCustom(s) {
+  const o = { ...s };
+  for (const k of ['doneBy', 'flagsBy', 'qBy', 'adjBy', 'teachBy']) o[k] = Object.fromEntries(Object.entries(o[k] || {}).filter(([key]) => key !== 'custom' && !key.startsWith('custom|')));
+  return o;
+}
 function load() {
   const saved = loadSaved() || INIT, link = fromLink(), h = fromHash();
-  if (link) return sanitize({ ...saved, ...link });
+  if (link) { const { freshCustom, ...l } = link; return sanitize(freshCustom ? clearCustom({ ...saved, ...l }) : { ...saved, ...l }); }
   if (h) return sanitize({ ...saved, ...h });
   if (location.hash === '#/clinic-setup') return { ...saved, screen: 'paper' };
   if (location.hash === '#/break' || new URLSearchParams(location.search).has('break')) return { ...saved, screen: 'break' };
@@ -157,6 +164,7 @@ export default function App() {
   useEffect(() => { if (testing) logEvent('screen', R.screen === 'app' ? R.tab : R.screen); }, [R.screen, R.tab, testing]);
   useEffect(() => { window.scrollTo(0, 0); const a = document.querySelector('.device .app'); if (a) a.scrollTop = 0; }, [S.tab, S.screen]);
   const toast = t => { setMsg(t); clearTimeout(toast.t); toast.t = setTimeout(() => setMsg(''), 2400); };
+  useEffect(() => { if (R.notice) { const n = R.notice; setS(s => { const { notice, ...rest } = s; return rest; }); setTimeout(() => { setMsg(n); setTimeout(() => setMsg(''), 5000); }, 300); } }, []);
   const go = tab => up({ tab });
   const loadPersona = p => up({ started: true, pid: p, day: 14, ex: null, screen: 'app', tab: 'today', metric: 'red', wi: 'ret', counter: 'aha' });
   const copyText = async (t, ok) => { try { await navigator.clipboard.writeText(t); toast(ok); } catch (e) { toast('Copy is blocked here. Select the text instead.'); } };
@@ -182,7 +190,7 @@ export default function App() {
   else if (S.screen === 'onboard') body = <Onboard S={S} up={up} restart={restart} finish={finish} />;
   else if (S.screen === 'pharm') body = <Pharm c={c} S={S} up={up} exit={exitPharm} />;
   else if (S.screen === 'break') body = <Break c={sceneBreak} exit={() => up({ screen: S.started ? 'app' : 'start' })} />;
-  else if (S.screen === 'paper') body = <Paper exit={() => up({ screen: S.started ? 'app' : 'start' })} openPlan={plan => { up({ custom: plan, pid: 'custom', started: true, screen: 'app', tab: 'understood', day: 1, teach: {} }); toast('Your patient\'s plan is open. Four quick questions first.'); }} />;
+  else if (S.screen === 'paper') body = <Paper exit={() => up({ screen: S.started ? 'app' : 'start' })} openPlan={plan => { setS(s => applyPatch(clearCustom(s), { custom: plan, pid: 'custom', started: true, screen: 'app', tab: 'understood', day: 1 })); toast('Your patient\'s plan is open. Four quick questions first.'); }} />;
   else body = ({
     today: <Today {...props} />, whatif: <WhatIf {...props} />, shelf: <Shelf {...props} />, checkin: <Checkin key={day + S.pid} {...props} />,
     more: <More {...props} openPharm={openPharm} loadPersona={loadPersona} restart={restart} resetDemo={resetDemo} />, timeline: <Timeline {...props} />,
@@ -243,7 +251,7 @@ export default function App() {
           </div>
           <label className="scrub" htmlFor="scrub">Demo day <input type="range" id="scrub" min="1" max="14" step="1" value={day} onChange={e => up({ day: +e.target.value, ex: null })} /><output htmlFor="scrub">D{day} · {fmt(day)}</output></label>
         </header>)}
-      <main><Boundary key={S.screen + S.tab} onReset={resetDemo}><div className="view" key={S.screen + S.tab + S.pid}>{body}</div></Boundary>{testing && <TesterBar onDone={() => { setTesting(false); toast('Saved on this device. Thank you!'); }} />}</main>
+      <main><Boundary key={S.screen + S.tab} onReset={resetDemo}><div className="view" key={S.screen + S.tab + S.pid}>{body}</div></Boundary>{testing && <TesterBar onDone={cancelled => { setTesting(false); toast(cancelled ? 'Test cancelled. Nothing was saved.' : 'Saved on this device. Thank you!'); }} />}</main>
       {inApp && (
         <nav className="tabs" aria-label="Sections" style={{ '--i': Math.max(0, NAV.findIndex(n => n[0] === nav)) }}><span className="navpill" aria-hidden="true" />
           {NAV.map(([k, t, d]) => (<button key={k} aria-current={nav === k ? 'page' : undefined} onClick={() => go(k)}><svg viewBox="0 0 24 24"><path d={d} /></svg>{t}</button>))}

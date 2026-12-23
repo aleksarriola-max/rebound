@@ -8,9 +8,9 @@ import { BASE } from './data.js';
 
 /* How REBOUND talks: short, warm, second person. Lead with the answer, then the date, then what to do meanwhile.
    Never guess: no rule means "ask your clinic". The person's language is answered in kind (English or Spanish). */
-const ES_HINT = /[¿¡ñáéíóú]|\b(puedo|tengo|hoy|esta noche|usar|playa|gimnasio|maquillaje|fiebre|me arde|hinchad|pelo)\b/iu;
-const FR_HINT = /[àâçèêëîïôûùœ]|\b(je|j'|puis-je|est-ce|ce soir|aujourd'hui|peau|visage|plage|salle de sport|maquillage|fièvre|j'ai|j’ai|c'est|c’est|ça|demain|mon|ma|mes)\b/iu;
-export const langOf = t => (FR_HINT.test(t || '') && !/[¿¡ñ]/.test(t || '') ? 'fr' : ES_HINT.test(t || '') ? 'es' : 'en');
+const ES_HINT = /[¿¡ñáíóú]|\b(puedo|tengo|hoy|esta noche|usar|playa|gimnasio|maquillaje|fiebre|me arde|hinchad|pelo)\b/iu;
+const FR_HINT = /[àâçèêëîïôûùœ]|\b(je|j'|puis-je|est-ce|ce soir|aujourd'hui|peau|visage|plage|salle de sport|maquillage|fièvre|j'ai|j’ai|c'est|c’est|ça|demain|elle|joue|peux|dois|faut|gonfl\p{L}*|suinte\p{L}*)\b/iu;
+export const langOf = t => { t = t || ''; const fr = FR_HINT.test(t) && !/[¿¡ñ]/.test(t), es = ES_HINT.test(t); return fr && (!es || /[àâçèêëîïôûùœ]/i.test(t)) ? 'fr' : es ? 'es' : fr ? 'fr' : 'en'; };
 const LOCALE = { en: 'en-US', es: 'es-MX', fr: 'fr-FR' };
 const dateIn = (d, lang) => { const x = new Date(BASE); x.setDate(x.getDate() + d); return x.toLocaleDateString(LOCALE[lang], { month: 'short', day: 'numeric' }).replace('.', ''); };
 const NAME_ES = { aha: 'el glicólico', ret: 'el retinoide', bha: 'el ácido salicílico', bpo: 'el peróxido de benzoilo', vc: 'la vitamina C', aze: 'el ácido azelaico', sauna: 'el sauna o el yoga caliente', gym: 'el gimnasio', beach: 'la playa', mk: 'el maquillaje', nia: 'la niacinamida' };

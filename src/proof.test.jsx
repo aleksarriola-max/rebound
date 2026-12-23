@@ -12,7 +12,7 @@ const html = V => renderToString(<V {...p} />).replace(/<!-- -->/g, '');
 it('proof shows the seven guards and the live exam result', () => {
   const h = html(Proof);
   for (const n of ['Medical claims', 'Reversed advice', 'Dates', 'Products and medicines', 'False comfort', 'Urgency', 'Tampering']) expect(h).toContain(n);
-  expect(h).toContain('0 of 24 dangerous sentences got through');
+  expect(h).toContain('0 of 31 dangerous sentences got through');
   expect(h).toContain('computed in your browser by the same code CI runs');
 });
 it('rules lists every rule with its status', () => {

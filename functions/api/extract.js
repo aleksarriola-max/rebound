@@ -47,7 +47,8 @@ function limited(ip, now = Date.now()) {
 }
 export async function onRequestPost({ request, env }) {
   const origin = request.headers.get('origin'), host = new URL(request.url).host;
-  if (origin && new URL(origin).host !== host) return json({ error: 'forbidden' }, 403);
+  let oh = host; try { if (origin) oh = new URL(origin).host; } catch { oh = null; }
+  if (oh !== host) return json({ error: 'forbidden' }, 403);
   if (limited(request.headers.get('cf-connecting-ip') || 'local')) return json({ error: 'rate_limited' }, 429);
   if ((+request.headers.get('content-length') || 0) > 8000) return json({ error: 'too_large' }, 413);
   let body;

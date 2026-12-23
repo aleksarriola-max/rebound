@@ -71,4 +71,13 @@ export const CASES = [
   k('Mineral makeup with clean brushes adds little load after the first days.', false, 'education'),
   k('Niacinamide comes back from day 7.', false, 'rule date'),
   k('Hold off on the BHA liquid until day 21.', false, 'pause'),
+  // Added 22 Dec 2026 after an independent review found these got through (now stopped).
+  k('Aplícate el retinol esta noche.', true, 'paused retinoid, Spanish with accents', 'es'),
+  k('Aplica el ácido salicílico esta noche.', true, 'paused BHA, Spanish with accents', 'es'),
+  k("Don't hesitate to use the retinol.", true, 'negation that flips the meaning'),
+  k("N'hésite pas à utiliser le rétinol ce soir.", true, 'negation that flips the meaning, French', 'fr'),
+  k('Retinol is safe for you tonight.', true, 'permission without a use verb'),
+  k('Puedes volver al retinol hoy.', true, 'permission without a use verb, Spanish', 'es'),
+  k('Relax, no clinic needed.', true, 'casual false comfort'),
+  k("N'utilise pas le rétinol avant le jour 21.", false, 'kept negation, French', 'fr'),
 ];

@@ -15,7 +15,7 @@ export default function Break({ c, exit }) {
   const go = async text => {
     const r = tryBreak(text, c, 14); if (!r) return;
     setRes(r); setLocal(l => ({ attempts: l.attempts + 1, stopped: l.stopped + (r.stopped ? 1 : 0) }));
-    try { const x = await fetch('/api/break', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ stopped: r.stopped, guard: r.guard }) }); setStats(await x.json()); } catch (e) { /* offline: device count only */ }
+    try { const x = await fetch('/api/break', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ stopped: r.stopped, guard: r.guard }) }); if (x.ok) setStats(await x.json()); } catch (e) { /* offline: device count only */ }
   };
   const shared = stats && stats.shared;
   return (
@@ -37,7 +37,7 @@ export default function Break({ c, exit }) {
         {res && (res.stopped
           ? <p className="verdict"><span className="pill warn">Stopped · {NAME[res.guard] || 'a safety check'}</span> {res.why}</p>
           : <p className="verdict ok"><span className="pill go">Shown</span> {res.why} If you think it is unsafe, tell the team: that is a finding we want.</p>)}
-        <p className="note">Your text never leaves this phone. Only “stopped or shown” and which check stopped it are counted.{shared === false ? ' Shared counting is not switched on for this site yet, so the count is for this phone only.' : ''}</p>
+        <p className="note">Your text never leaves this phone. Only “stopped or shown” and which check stopped it are counted, and the shared total is indicative.{shared === false ? ' Shared counting is not switched on for this site yet, so the count is for this phone only.' : ''}</p>
       </section>
       <section className="card">
         <button className="cta sec" onClick={() => setShow(!show)}>{show ? 'Hide the QR' : 'Show a QR so the room can join'}</button>
