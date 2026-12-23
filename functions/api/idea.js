@@ -1,6 +1,7 @@
 /* POST /api/idea { f, h, p, s }  A need the Lab kept, as four small codes. No free text comes in, so nobody can steer the prompt.
    Workers AI suggests product or packaging directions. Skin is fragile here, so nothing scented, sticky, hot or abrasive is allowed.
    The app filters them again before showing any. */
+import { readJson } from '../../server/body.js';
 import { FRICTIONS, PHASE, PROC, SKINS } from '../../src/lab.js';
 const MODELS = ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-3.1-8b-instruct-fast'];
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -20,10 +21,10 @@ export async function onRequestPost({ request, env }) {
   let oh = host; try { if (origin) oh = new URL(origin).host; } catch { oh = null; }
   if (oh !== host) return json({ error: 'forbidden' }, 403);
   if (limited(request.headers.get('cf-connecting-ip') || 'local')) return json({ error: 'rate_limited' }, 429);
-  if ((+request.headers.get('content-length') || 0) > 200) return json({ error: 'too_large' }, 413);
-  let b; try { b = await request.json(); } catch { return json({ error: 'invalid_json' }, 400); }
+  const got = await readJson(request, 200); if (got.error) return json({ error: got.error }, got.status);
+  const b = got.value;
   const idx = (v, n) => Number.isInteger(v) && v >= -1 && v < n;
-  if (!b || typeof b.f !== 'string' || !Object.hasOwn(FRICTIONS, b.f) || !PHASE[b.h] || !idx(b.p, 3) || !idx(b.s, 3)) return json({ error: 'invalid_input' }, 400);
+  if (!b || typeof b.f !== 'string' || !Object.hasOwn(FRICTIONS, b.f) || !Number.isInteger(b.h) || !PHASE[b.h] || !idx(b.p, 3) || !idx(b.s, 3)) return json({ error: 'invalid_input' }, 400);
   if (!env.AI) return json({ error: 'ai_unavailable' }, 503);
   const need = `Need: "${FRICTIONS[b.f]}". When: ${PHASE[b.h]} after the procedure. Who: ${[b.p >= 0 ? `people after ${PROC[b.p].toLowerCase()}` : 'people after any procedure', b.s >= 0 ? `with Fitzpatrick skin type ${SKINS[b.s]}` : ''].filter(Boolean).join(', ')}.`;
   const errs = [];

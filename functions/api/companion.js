@@ -1,6 +1,7 @@
 /* POST /api/companion  { name, tone, lang, answer, history }
    Workers AI re-says an answer that the rules already decided, in the persona's tone. It gets no question to answer,
    only the answer to re-phrase. The client checks the result with the same guards and keeps the rules' words if it fails. */
+import { readJson } from '../../server/body.js';
 const MODELS = ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-3.1-8b-instruct-fast'];
 const TONE = { warm: 'warm, gentle and patient', straight: 'brief and direct, no extras', coach: 'upbeat and encouraging, like a friendly coach' };
 const LANG = { en: 'English', es: 'Spanish (Latin American, informal "tú")', fr: 'French (informal "tu")' };
@@ -32,11 +33,11 @@ export async function onRequestPost({ request, env }) {
   let oh = host; try { if (origin) oh = new URL(origin).host; } catch { oh = null; }
   if (oh !== host) return json({ error: 'forbidden' }, 403);
   if (limited(request.headers.get('cf-connecting-ip') || 'local')) return json({ error: 'rate_limited' }, 429);
-  if ((+request.headers.get('content-length') || 0) > 6000) return json({ error: 'too_large' }, 413);
-  let b;
-  try { b = await request.json(); } catch { return json({ error: 'invalid_json' }, 400); }
+  const got = await readJson(request, 6000); if (got.error) return json({ error: got.error }, got.status);
+  const b = got.value;
   const name = str(b && b.name, 20).replace(/[^\p{L}\p{N} '\-]/gu, '').trim() || 'Ren';
-  const tone = TONE[b && b.tone] ? b.tone : 'warm', lang = LANG[b && b.lang] ? b.lang : 'en';
+  const has = (o, k) => typeof k === 'string' && Object.hasOwn(o, k);
+  const tone = has(TONE, b && b.tone) ? b.tone : 'warm', lang = has(LANG, b && b.lang) ? b.lang : 'en';
   const answer = str(b && b.answer, 700).trim();
   if (!answer) return json({ error: 'invalid_input' }, 400);
   const hist = (Array.isArray(b.history) ? b.history : []).slice(-4).map(h => `${h && h.who === 'me' ? 'Person' : name}: ${str(h && h.text, 300)}`).join('\n');
@@ -53,6 +54,7 @@ export async function onRequestPost({ request, env }) {
       errs.push(model + ': unusable');
     } catch (e) { errs.push(model + ': ' + String(e && e.message || e).slice(0, 120)); }
   }
-  return json({ error: 'ai_failed', detail: errs }, 502);
+  console.error('ai_failed', errs.join(' | '));
+  return json({ error: 'ai_failed' }, 502);
 }
 export const onRequest = () => json({ error: 'method_not_allowed' }, 405);

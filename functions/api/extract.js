@@ -2,6 +2,7 @@
    Workers AI reads free text into a fixed set of fields. It never decides anything:
    the client shows every field for the person to confirm, and rules decide what follows.
    Output is validated here, so only known fields and values ever reach the app. */
+import { readJson } from '../../server/body.js';
 const MODELS = ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-3.1-8b-instruct-fast', '@cf/mistralai/mistral-small-3.1-24b-instruct', '@cf/qwen/qwen3-30b-a3b-fp8', '@cf/meta/llama-3.1-8b-instruct'];
 const LAB = { ret: 'retinoid', aha: 'AHA', bha: 'BHA', bpo: 'benzoyl peroxide' };
 
@@ -50,9 +51,8 @@ export async function onRequestPost({ request, env }) {
   let oh = host; try { if (origin) oh = new URL(origin).host; } catch { oh = null; }
   if (oh !== host) return json({ error: 'forbidden' }, 403);
   if (limited(request.headers.get('cf-connecting-ip') || 'local')) return json({ error: 'rate_limited' }, 429);
-  if ((+request.headers.get('content-length') || 0) > 8000) return json({ error: 'too_large' }, 413);
-  let body;
-  try { body = await request.json(); } catch { return json({ error: 'invalid_json' }, 400); }
+  const got = await readJson(request, 8000); if (got.error) return json({ error: got.error }, got.status);
+  const body = got.value;
   const { mode, text } = body || {};
   if (!PROMPTS[mode] || typeof text !== 'string' || !text.trim() || text.length > 2000) return json({ error: 'invalid_input' }, 400);
   if (!env.AI) return json({ error: 'ai_unavailable' }, 503);
@@ -72,7 +72,8 @@ export async function onRequestPost({ request, env }) {
       errs.push(model + ': ' + String(e && e.message || e).slice(0, 120));
     }
   }
-  return json({ error: 'ai_failed', detail: errs }, 502);
+  console.error('ai_failed', errs.join(' | '));
+  return json({ error: 'ai_failed' }, 502);
 }
 
 export const onRequest = () => json({ error: 'method_not_allowed' }, 405);
