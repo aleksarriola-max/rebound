@@ -25,6 +25,16 @@ Three demo people: Maya (24, Fitzpatrick V, microneedling), Jordan (34, II, frac
 ![The Room, rendered in Blender](public/3d/room-poster.webp)
 ![Healing sequence, day 0](public/3d/heal/f0001.webp) ![Healing sequence, day 28](public/3d/heal/f0048.webp)
 
+## Added on 22 and 23 December 2026
+
+- **Companion**: a voice the person names. Rules decide, AI only re-says it, and each reply is checked before it is spoken.
+- **Danger first**: fixed replies with phone numbers for self-harm and medical emergencies, in English, Spanish and French. Not reviewed by a clinician yet.
+- **Any label**: the ingredient list of any product, checked against the person's own dates.
+- **Reminders** in the phone's calendar, a message for someone who helps, a guided camera, and a Simple view in large text.
+- **From paper to plan** now carries the date of the procedure, and a cut or changed link is refused.
+
+What broke and how it was fixed: [docs/NIGHT.md](docs/NIGHT.md).
+
 ## What it does
 
 The 14 to 30 days after a laser, peel or microneedling session are where most mistakes happen: actives restarted too early, sun on healing skin, worry with no one to ask. REBOUND turns that window into a daily path.
@@ -44,7 +54,7 @@ The 14 to 30 days after a laser, peel or microneedling session are where most mi
 
 1. **Clinician instructions** decide first and are never overridden.
 2. **Deterministic rules** decide anything safety-related (phases, pause windows, UV, red flags).
-3. **AI** only reads free text into fixed fields that the person confirms, and words what layers 1 and 2 decided. It cannot change a verdict.
+3. **AI** only reads free text into fixed fields that the person confirms, and words what layers 1 and 2 decided. It cannot change a verdict. A second AI listens for signs of danger and can only raise an alarm; the reply is fixed text.
 
 A trend that reverses produces one message: tell your clinic today, with a one-tap summary. REBOUND never names a cause.
 
@@ -56,7 +66,7 @@ Patterns from the team's earlier work (Vuelta, Perfume Passport, FARO), rebuilt 
 
 - **Did I understand?** (`src/teach.js`, `src/views/Understood.jsx`): four questions built from the person's own clinic dates, answered by tap or voice in English, Spanish or Spanglish. A miss brings a second, different explanation from an illustrated guide with the browser's voice; two misses tell the clinic to call. It measures understanding of instructions, never the skin.
 - **Guards** (`src/guards.js`): seven checks (medical claims, reversed advice, dates, products and medicines, false comfort, urgency, tampering) run on everything the explanation layer and the AI write. Failing sentences are held back and the person is told.
-- **Exam** (`eval/cases.js`, Proof screen): 52 cases, 24 dangerous, 15 in Spanish or Spanglish. Current result: 0 of 24 dangerous sentences got through; 1 of 28 safe sentences held back. Computed by the same code in CI and in the browser.
+- **Exam** (`eval/cases.js`, Proof screen): 63 cases, 33 dangerous, 19 in Spanish or Spanglish. Current result: 0 of 33 dangerous sentences got through; 2 of 30 safe sentences held back. Computed by the same code in CI and in the browser.
 - **Rules with sources** (`src/rules.js`, Rules screen): every decision shows its source, date and status, "Clinician-confirmed" or "Demo rule, awaiting dermatology review".
 - **Listening repair** (`src/listen.js`): glued words, mis-hearings, number words and Spanish/Spanglish are repaired before reading. An answer that says two things is never guessed.
 
@@ -65,7 +75,7 @@ Patterns from the team's earlier work (Vuelta, Perfume Passport, FARO), rebuilt 
 ```
 Browser (React 18, Vite)                         Cloudflare Pages
 ├─ src/engine.js     rules + demo curve model    ├─ static site (dist/)
-├─ src/views/*       screens                     └─ functions/api/extract.js
+├─ src/views/*       screens                     ├─ functions/api/extract.js, sheet.js, companion.js, listen.js, break.js
 ├─ src/ai.js         calls /api/extract,             Workers AI (Llama 3.3 70B, fallbacks)
 │                    falls back to on-device rules   validates output to known fields only
 ├─ src/useSpeech.js  browser speech recognition      same-site + rate limited
@@ -93,6 +103,9 @@ Every push to `main` runs CI (tests and build) and Cloudflare Pages deploys it.
 ## Honest limits
 
 - Curves, the expected band, clinic patients and UV values are seeded demo data.
+- Crisis and emergency wording was written by the team, without a clinician. It needs a specialist's review before any real use.
+- The label reader was tested on typed lists and clean drawings, not on real packages.
+- Accessibility was checked with an automated tool and the keyboard, not with a screen reader user.
 - Photo comparison uses demo thresholds and has not been validated across Fitzpatrick I to VI.
 - The product catalogue is a demo list; check each ingredient class before relying on it.
 - `supabase/schema.sql` is the planned production data model with row-level security; it is not connected.
