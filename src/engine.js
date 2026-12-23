@@ -5,9 +5,13 @@ export const r1=v=>(Math.round(v*10)/10).toFixed(1);
 export const band=e=>1.0+0.25*e;
 export const extract=t=>{t=t.toLowerCase();return {itch:/itch/.test(t),tight:/tight|dry/.test(t),sleep:/slept (badly|poorly)|bad sleep|didn'?t sleep|little sleep/.test(t)?'poor':/slept well|slept fine/.test(t)?'good':null,sun:/\bsun\b|sunny|beach|outside|walk/.test(t),missed:/forgot|skipped|missed/.test(t),gym:/gym|workout/.test(t)}};
 export function parseClinic(t){
-  const map=[[/retino|adapalene|tretinoin/i,'ret','retinoid'],[/glycolic|\baha\b|acid/i,'aha','AHA'],[/\bbha\b|salicylic/i,'bha','BHA'],[/benzoyl/i,'bpo','benzoyl peroxide']],out=[];
-  t.split(/[.\n;]/).forEach(s=>{const m=s.match(/(?:until|before|for|after|till)\s*(?:day\s*)?(\d{1,2})/i);if(!m)return;
-    map.forEach(([re,id,lab])=>{if(re.test(s)&&!out.some(o=>o.id===id))out.push({id,lab,day:+m[1]})})});
+  const map=[[/retino|adapalene|tretinoin/i,'ret','retinoid'],[/glycolic|\bahas?\b|acid/i,'aha','AHA'],[/\bbhas?\b|salicylic/i,'bha','BHA'],[/benzoyl/i,'bpo','benzoyl peroxide']],out=[];
+  /* A day number, or a number of weeks or months ("4 weeks" is day 28, "two weeks" is day 14, "1 month" is day 30). */
+  const NUM={one:1,two:2,three:3,four:4,five:5,six:6,a:1};
+  const dayOf=s=>{const w=s.match(/(\d{1,2}|one|two|three|four|five|six|a)\s*(weeks?|months?)/i);if(w){const n=NUM[w[1].toLowerCase()]||+w[1];return /month/i.test(w[2])?n*30:n*7;}
+    const d=s.match(/(?:until|before|for|after|till|on)\s*(?:day\s*)?(\d{1,3})(?!\s*(?:weeks?|months?|days?))/i)||s.match(/day\s*(\d{1,3})/i);return d?+d[1]:null;};
+  t.split(/[.\n;]/).forEach(s=>{const day=dayOf(s);if(!day)return;
+    map.forEach(([re,id,lab])=>{if(re.test(s)&&!out.some(o=>o.id===id))out.push({id,lab,day})})});
   return out;
 }
 /* Build the rule engine for one app state S. Clinician > rules > explanation text. */

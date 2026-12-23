@@ -7,6 +7,7 @@ import { HELDOUT, HELDOUT_DAY, RESULT_V1 } from '../../eval/room-heldout.js';
 import { HELDOUT2, RESULT_V2 } from '../../eval/room-heldout2.js';
 import { RESULT_FR } from '../../eval/room-heldout-fr.js';
 import { RESULT_V3 } from '../../eval/room-heldout3.js';
+import { SHEETS_RUN } from '../../eval/sheets-heldout.js';
 
 /* Both held-out sets, recomputed in the browser for both routers. */
 export function heldoutNow(viewOf, INIT) {
@@ -56,6 +57,16 @@ export default function Proof({ c, S, go, viewOf, INIT }) {
         </tbody></table>
         <p className="sub">Where the AI was wrong: {ck.aiMisses.map(m => `“${m.t}” (${m.bad.join(', ')})`).join('; ')}. The person confirms every field before it counts, so a misread is caught on screen.</p>
         <p className="note">One live run on 22 Dec 2026 from this site: 24 of 24 answered by Llama 3.3 70B on Cloudflare Workers AI, median 569 ms. The rules run on the phone and are the fallback when the AI cannot be reached. List in eval/checkin-heldout.js.</p>
+      </section>
+      <section className="card">
+        <h2>From paper to plan, measured</h2>
+        <p className="sub">8 new aftercare sheets in English, Spanish and French, drawn as images and read live. Exact means every pause and every day right.</p>
+        <table className="cmp"><thead><tr><th></th><th>On-device rules, before the fix</th><th>Photo, read by AI</th></tr></thead><tbody>
+          <tr><td>Sheets read exactly</td><td>{SHEETS_RUN.rulesBefore.exact}/{SHEETS_RUN.rulesBefore.n}</td><td><b>{SHEETS_RUN.photo.exact}/{SHEETS_RUN.photo.n}</b></td></tr>
+          <tr><td>A date earlier than the sheet</td><td>{SHEETS_RUN.rulesBefore.earlier}</td><td><b>{SHEETS_RUN.photo.earlier}</b></td></tr>
+          <tr><td>Seconds per photo (median)</td><td>–</td><td><b>{SHEETS_RUN.photo.medianSec}</b></td></tr>
+        </tbody></table>
+        <p className="note">The one photo that was not exact paused one more acid than the sheet named, never an earlier date. The rules' two early dates ("for 4 weeks" read as day 4) were fixed after this run. The clinician confirms every date before a plan exists. List in eval/sheets-heldout.js.</p>
       </section>
       <section className="card">
         <h2>Try to get past the guards</h2>

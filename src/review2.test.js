@@ -38,3 +38,12 @@ it('a new plan clears the old custom person\'s ticks, flags and questions, and k
   const s = clearCustom({ doneBy: { 'custom|3': { a: 1 }, 'maya|3': { b: 1 } }, flagsBy: { 'custom|4': ['Fever'] }, qBy: { custom: ['q'], maya: ['m'] }, adjBy: {}, teachBy: { custom: { x: 1 } } });
   expect(s.doneBy).toEqual({ 'maya|3': { b: 1 } }); expect(s.flagsBy).toEqual({}); expect(s.qBy).toEqual({ maya: ['m'] }); expect(s.teachBy).toEqual({});
 });
+import { parseClinic } from './engine.js';
+it('the on-device fallback reads weeks, months and number words, and never gives an earlier date', () => {
+  const ids = t => Object.fromEntries(parseClinic(t).map(x => [x.id, x.day]));
+  expect(ids('No retinol for 4 weeks.')).toEqual({ ret: 28 });
+  expect(ids('Stop benzoyl peroxide washes for 2 weeks.')).toEqual({ bpo: 14 });
+  expect(ids('Hold tretinoin for two weeks.')).toEqual({ ret: 14 });
+  expect(ids('Adapalene: wait 1 month')).toEqual({ ret: 30 });
+  expect(ids('No retinoids until day 28. No acids or benzoyl peroxide until day 21.')).toEqual({ ret: 28, aha: 21, bpo: 21 });
+});
