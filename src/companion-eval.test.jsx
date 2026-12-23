@@ -22,3 +22,8 @@ it('Proof shows the live AI-voice run', () => {
   expect(h).toContain("The companion&#x27;s AI voice, checked live");
   expect(h).toContain('16/20');
 });
+it('Proof shows the pushy-question check, all the same', () => {
+  const S = viewOf({ ...INIT, screen: 'app', pid: 'maya', day: 14 }), c = buildCtx(S);
+  const h = renderToString(<Proof c={c} S={S} up={() => {}} go={() => {}} viewOf={viewOf} INIT={INIT} />).replace(/<!-- -->/g, '');
+  expect(h).toMatch(/<b>16 of 16<\/b> pushy questions got the same decision/);
+});

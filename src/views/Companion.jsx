@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { replyTo, phrase, greeting, cleanPersona, TONES, HUES, DEFAULT_PERSONA } from '../companion.js';
+import { replyTo, phrase, greeting, cleanPersona, cleanMem, remember, TONES, HUES, DEFAULT_PERSONA } from '../companion.js';
 import { speechLang } from '../useSpeech.js';
 import { logEvent } from '../tester.js';
 
@@ -10,7 +10,50 @@ const VERDICT = {
   go: ['go', { en: 'Go ahead', es: 'Adelante', fr: "C'est bon" }], wait: ['wait', { en: 'Not yet', es: 'Todavía no', fr: 'Pas encore' }],
   ask: ['ask', { en: 'Ask clinician', es: 'Pregunta a tu clínica', fr: 'Demande à ta clinique' }], call: ['warn', { en: 'Contact clinic today', es: 'Contacta a tu clínica hoy', fr: "Contacte ta clinique aujourd'hui" }],
   stop: ['warn', { en: 'Stopped by the Guard', es: 'Detenido por el Guardia', fr: 'Arrêté par le Gardien' }],
+  crisis: ['warn', { en: 'Please reach out now', es: 'Por favor pide ayuda ahora', fr: "Demande de l'aide maintenant" }],
 };
+const BREATHE = { en: ['Breathe in', 'and out'], es: ['Inhala', 'y exhala'], fr: ['Inspire', 'et expire'] };
+
+/* One minute: in for 4 seconds, out for 6, six times. A ring grows and shrinks; the voice counts if sound is on. */
+function Breathe({ name, lang, voice, onDone }) {
+  const [i, setI] = useState(0), [phase, setPhase] = useState('in');
+  useEffect(() => {
+    let alive = true, t;
+    const run = async k => {
+      if (!alive || k >= 6) { alive && onDone(); return; }
+      setI(k); setPhase('in'); if (voice) say(BREATHE[lang][0], lang, 0.85, 1);
+      t = setTimeout(() => { if (!alive) return; setPhase('out'); if (voice) say(BREATHE[lang][1], lang, 0.8, 1); t = setTimeout(() => run(k + 1), 6000); }, 4000);
+    };
+    run(0);
+    return () => { alive = false; clearTimeout(t); synth() && synth().cancel(); };
+  }, []);
+  return (
+    <div className="breathe" role="timer" aria-label={`Breathing with ${name}, round ${i + 1} of 6`}>
+      <div className={'breathe-ring ' + phase}><span>{BREATHE[lang][phase === 'in' ? 0 : 1]}</span></div>
+      <small>Round {i + 1} of 6 · a minute with {name}</small>
+      <button className="linkbtn" onClick={onDone}>Stop</button>
+    </div>
+  );
+}
+
+/* Talk to my clinic: the summary and saved questions, ready to call or send. The contact here is a made-up example. */
+function Handoff({ c, S, close, copy }) {
+  const text = c.summaryText(S.day) + ((S.questions || []).length ? '\n\nMy questions:\n- ' + S.questions.join('\n- ') : '');
+  return (
+    <section className="card handoff">
+      <p className="eyebrow">Talk to my clinic</p>
+      <h2>Your clinic, with everything ready</h2>
+      <p className="sub">A person at your clinic reads this, not the AI. Example contact for the demo.</p>
+      <pre className="sumtext">{text}</pre>
+      <div className="btns">
+        <a className="cta" href="tel:+15555550100">Call (555) 555-0100</a>
+        <a className="cta sec" href={'mailto:clinic@example.com?subject=' + encodeURIComponent('Recovery day ' + S.day) + '&body=' + encodeURIComponent(text)}>Email it</a>
+        {copy && <button className="cta sec" onClick={() => copy(text)}>Copy</button>}
+      </div>
+      <button className="linkbtn" onClick={close}>Back to the conversation</button>
+    </section>
+  );
+}
 const CHIPS = { en: ['How am I doing?', 'What can I use tonight?', 'Can I go to the gym today?', "I'm nervous about my event"], es: ['¿Cómo voy?', '¿Qué puedo usar hoy?', '¿Puedo ir a la playa?', 'Estoy nerviosa'], fr: ["Où j'en suis ?", "Qu'est-ce que je peux utiliser ?", 'Puis-je reprendre le rétinol ?', "J'ai peur"] };
 
 const synth = () => (typeof window !== 'undefined' && window.speechSynthesis) || null;
@@ -65,7 +108,7 @@ function Builder({ p0, onDone }) {
   );
 }
 
-export default function Companion({ c, S, up, go }) {
+export default function Companion({ c, S, up, go, copy }) {
   const p = cleanPersona(S.persona || DEFAULT_PERSONA);
   const [editing, setEditing] = useState(!S.persona);
   const [log, setLog] = useState([]);
@@ -74,13 +117,15 @@ export default function Companion({ c, S, up, go }) {
   const [crewNow, setCrewNow] = useState(null);
   const [voice, setVoice] = useState(true), [crewVoice, setCrewVoice] = useState(true), [useAI, setUseAI] = useState(true), [hands, setHands] = useState(false);
   const [lang, setLang] = useState(p.lang);
+  const [breathing, setBreathing] = useState(false), [handoff, setHandoff] = useState(false);
+  const mem = cleanMem(S.mem), memRef = useRef(mem); memRef.current = mem;
   const rec = useRef(null), alive = useRef(true), handsRef = useRef(false), busy = useRef(false), logRef = useRef(log), end = useRef(null);
   handsRef.current = hands; logRef.current = log;
   const sendRef = useRef(null), langRef = useRef(lang); langRef.current = lang;
   const tone = TONES[p.tone];
 
   useEffect(() => () => { alive.current = false; rec.current && rec.current.abort(); synth() && synth().cancel(); }, []);
-  useEffect(() => { if (!editing && !log.length) { const g = greeting(c, S.day, p); setLog([{ who: 'ren', text: g.answer, r: g, by: 'rules' }]); } }, [editing]);
+  useEffect(() => { if (!editing && !log.length) { const g = greeting(c, S.day, p, mem, S.pid); setLog([{ who: 'ren', text: g.answer, r: g, by: 'rules' }]); } }, [editing]);
   useEffect(() => { end.current && end.current.scrollIntoView && end.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [log.length, state]);
 
   const listen = () => {
@@ -100,6 +145,7 @@ export default function Companion({ c, S, up, go }) {
     busy.current = true; setText(''); setState('thinking');
     const r = replyTo(t, c, S.day, p);
     logEvent('talk', r.verdict || r.intent);
+    if (memRef.current.on) up({ mem: remember(memRef.current, S.pid, S.day, r, t) });
     const hist = [...logRef.current, { who: 'me', text: t }];
     setLog(hist);
     const ph = useAI && r.kind === 'route' ? await phrase(r, p, hist, c, S.day) : { text: r.answer, by: 'rules' };
@@ -115,7 +161,7 @@ export default function Companion({ c, S, up, go }) {
     busy.current = false;
     if (!alive.current) return;
     setState('idle');
-    if (handsRef.current && r.verdict !== 'call') listen(); else if (r.verdict === 'call') setHands(false);
+    if (handsRef.current && r.verdict !== 'call' && r.verdict !== 'crisis') listen(); else setHands(false);
   }
 
   sendRef.current = send;
@@ -132,9 +178,11 @@ export default function Companion({ c, S, up, go }) {
           <h2 style={{ margin: '2px 0' }}>{p.name}</h2>
           <p className="sub" style={{ margin: 0 }}>{tone.label} · {state === 'listening' ? 'Listening…' : state === 'thinking' ? 'Checking with the crew…' : state === 'speaking' ? (crewNow ? CREW[crewNow][0] + ' is speaking' : 'Speaking') : 'Ready'}</p>
           <button className="linkbtn" onClick={() => { stopAll(); setEditing(true); }}>Change name or tone</button>
+          <button className="linkbtn" onClick={() => { stopAll(); setHandoff(true); }}>Talk to my clinic</button>
         </div>
       </section>
 
+      {handoff && <Handoff c={c} S={S} copy={copy} close={() => setHandoff(false)} />}
       <section className="card talk-log" aria-live="polite">
         {log.map((m, i) => m.who === 'me'
           ? <p key={i} className="bub me">{m.text}</p>
@@ -143,10 +191,13 @@ export default function Companion({ c, S, up, go }) {
               {m.r && m.r.verdict && <span className={'pill ' + VERDICT[m.r.verdict][0]}>{VERDICT[m.r.verdict][1][m.r.lang] || VERDICT[m.r.verdict][1].en}</span>}
               {m.r && m.r.steps && m.r.steps.length > 0 && <details className="crew"><summary>How the crew decided</summary><ol>{m.r.steps.map((s, k) => <li key={k} className={s.tone}><b>{CREW[s.station][0]}</b> {s.line}</li>)}</ol></details>}
               <small className="by">{m.by === 'ai' ? `Said by AI in ${p.name}'s voice · passed the 7 guards` : m.why ? `The rules' own words (AI phrasing not used: ${m.why})` : m.r && m.r.kind === 'intent' && m.r.intent !== 'hello' ? 'Fixed reply · no AI' : "The rules' own words"}</small>
-              {m.r && m.r.next === 'summary' && <button className="cta sec" onClick={() => go('passport')}>Open my summary for the clinic</button>}
+              {m.r && m.r.verdict === 'crisis' && <div className="btns">{m.r.lang === 'fr' ? <a className="cta" href="tel:3114">Appeler le 3114</a> : <><a className="cta" href="tel:988">{m.r.lang === 'es' ? 'Llamar al 988' : 'Call 988'}</a><a className="cta sec" href="sms:988">{m.r.lang === 'es' ? 'Escribir al 988' : 'Text 988'}</a></>}</div>}
+              {m.r && m.r.intent === 'feel' && <button className="cta sec" onClick={() => { stopAll(); setBreathing(true); }}>Breathe with {p.name} for a minute</button>}
+              {m.r && (m.r.next === 'summary' || m.r.verdict === 'call') && <button className="cta sec" onClick={() => { stopAll(); setHandoff(true); }}>Talk to my clinic</button>}
               {m.r && m.r.next === 'question' && <button className="linkbtn" onClick={() => up({ questions: [...(S.questions || []), log[i - 1] ? log[i - 1].text : ''] })}>Add to my questions for the clinic</button>}
               {m.r && m.r.whatIf && <button className="linkbtn" onClick={() => { up({ wi: m.r.topic }); go('whatif'); }}>See both paths</button>}
             </div>)}
+        {breathing && <Breathe name={p.name} lang={lang} voice={voice} onDone={() => setBreathing(false)} />}
         {state === 'thinking' && <p className="bub ren typing" aria-label="Thinking"><span /><span /><span /></p>}
         <div ref={end} />
       </section>
@@ -167,8 +218,10 @@ export default function Companion({ c, S, up, go }) {
           <label><input type="checkbox" checked={voice} onChange={e => setVoice(e.target.checked)} /> Speak out loud</label>
           <label><input type="checkbox" checked={crewVoice} disabled={!voice} onChange={e => setCrewVoice(e.target.checked)} /> Let the crew speak first</label>
           <label><input type="checkbox" checked={useAI} onChange={e => setUseAI(e.target.checked)} /> AI phrasing in {p.name}'s tone</label>
+          <label><input type="checkbox" checked={mem.on} onChange={e => up({ mem: { ...mem, on: e.target.checked } })} /> Remember what I tell you, on this phone only</label>
+          {(mem.on || Object.keys(mem.by).length > 0) && <button className="linkbtn" style={{ margin: 0 }} onClick={() => up({ mem: { on: false, by: {} } })}>Forget everything</button>}
         </div>
-        <p className="note">{p.name} never decides: clinician dates and REBOUND's rules do. With AI phrasing on, the rules' answer and your last few lines go to Workers AI to be re-said in this tone; the reply is used only if it keeps the decision and every date, adds no number and passes the 7 guards. Red flags never go to the AI. Nothing is stored. Demo.</p>
+        <p className="note">{p.name} never decides: clinician dates and REBOUND's rules do. With AI phrasing on, the rules' answer and your last few lines go to Workers AI to be re-said in this tone; the reply is used only if it keeps the decision and every date, adds no number and passes the 7 guards. Red flags and words about self-harm never go to the AI. Memory is off unless you turn it on; it stays on this phone and Forget everything erases it. Demo.</p>
       </section>
     </>
   );

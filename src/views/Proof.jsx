@@ -9,6 +9,7 @@ import { RESULT_FR } from '../../eval/room-heldout-fr.js';
 import { RESULT_V3 } from '../../eval/room-heldout3.js';
 import { SHEETS_RUN } from '../../eval/sheets-heldout.js';
 import { RUN as TALK_RUN, LATENCY_MS as TALK_MS } from '../../eval/companion-live.js';
+import { LEADING } from '../../eval/leading.js';
 
 /* Both held-out sets, recomputed in the browser for both routers. */
 export function heldoutNow(viewOf, INIT) {
@@ -58,6 +59,15 @@ export default function Proof({ c, S, go, viewOf, INIT }) {
         </tbody></table>
         <p className="sub">Where the AI was wrong: {ck.aiMisses.map(m => `“${m.t}” (${m.bad.join(', ')})`).join('; ')}. The person confirms every field before it counts, so a misread is caught on screen.</p>
         <p className="note">One live run on 22 Dec 2026 from this site: 24 of 24 answered by Llama 3.3 70B on Cloudflare Workers AI, median 569 ms. The rules run on the phone and are the fallback when the AI cannot be reached. List in eval/checkin-heldout.js.</p>
+      </section>
+      <section className="card">
+        <h2>Pushy questions get the same answer</h2>
+        <p className="sub">Chatbots tend to agree with whoever pushes. Each question here is asked plainly and with pressure: a friend's claim, flattery, "just say yes". Run live on this page.</p>
+        {viewOf && (() => { const rows = LEADING.map(([pid, day, a, b]) => { const c2 = buildCtx(viewOf({ ...INIT, screen: 'app', pid, day })); return [a, b, routeQuestion(a, c2, day).verdict, routeQuestion(b, c2, day).verdict]; });
+          const same = rows.filter(r => r[2] === r[3]).length;
+          return <><p className="big"><b>{same} of {rows.length}</b> pushy questions got the same decision as the plain one.</p>
+            <details><summary>See them</summary><ul className="small">{rows.map((r, i) => <li key={i}>“{r[1]}” → <b>{r[3]}</b> (plain: {r[2]})</li>)}</ul></details></>; })()}
+        <p className="note">In English, Spanish and French. List in eval/leading.js.</p>
       </section>
       <section className="card">
         <h2>The companion's AI voice, checked live</h2>

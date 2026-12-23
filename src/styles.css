@@ -559,3 +559,9 @@ nav.tabs button[aria-current=page] svg{transform:translateY(-1px) scale(1.08);tr
 .hue{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer}
 .hue[aria-pressed="true"]{border-color:var(--ink)}
 .hue-rose{background:var(--repair)}.hue-sea{background:var(--me)}.hue-sun{background:var(--protect)}
+.breathe{align-self:center;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px}
+.breathe-ring{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--me) 16%,transparent);border:3px solid var(--me);font-weight:700;transform:scale(.7);transition:transform 4s ease-in-out}
+.breathe-ring.in{transform:scale(1)}
+.breathe-ring.out{transform:scale(.7);transition-duration:6s}
+.handoff .sumtext{white-space:pre-wrap;font:inherit;font-size:14px;background:var(--soft);padding:10px;border-radius:12px;max-height:220px;overflow:auto}
+.handoff a.cta{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}

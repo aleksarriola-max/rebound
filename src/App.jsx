@@ -20,7 +20,7 @@ import TesterBar from './components/Tester.jsx';
 import { activeTest, startTest, logEvent } from './tester.js';
 import Room from './views/Room.jsx';
 import Companion from './views/Companion.jsx';
-import { cleanPersona } from './companion.js';
+import { cleanPersona, cleanMem } from './companion.js';
 
 const STORE = 'rebound.demo.v2';
 const TABS = ['today', 'whatif', 'shelf', 'checkin', 'more', 'timeline', 'passport', 'clinic', 'learn', 'understood', 'proof', 'rules', 'room', 'brief', 'talk'];
@@ -87,6 +87,7 @@ export function sanitize(s) {
   if (!SCREENS.includes(o.screen)) o.screen = 'start';
   for (const k of ['doneBy', 'flagsBy', 'qBy', 'adjBy', 'teachBy', 'over', 'open', 'contacted']) if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = {};
   if (o.persona != null) o.persona = cleanPersona(o.persona);
+  if (o.mem != null) o.mem = cleanMem(o.mem);
   return o;
 }
 /* URL hash mirrors where you are, so Back works and every view has a link: #/maya/14/whatif */
