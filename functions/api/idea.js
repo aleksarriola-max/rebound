@@ -2,8 +2,8 @@
    Workers AI suggests product or packaging directions. Skin is fragile here, so nothing scented, sticky, hot or abrasive is allowed.
    The app filters them again before showing any. */
 import { readJson } from '../../server/body.js';
+import { TEXT, room } from '../../server/models.js';
 import { FRICTIONS, PHASE, PROC, SKINS } from '../../src/lab.js';
-const MODELS = ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-3.1-8b-instruct-fast'];
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const hits = new Map();
 function limited(ip, now = Date.now()) { const w = (hits.get(ip) || []).filter(t => now - t < 60000); w.push(now); hits.set(ip, w); if (hits.size > 5000) hits.clear(); return w.length > 10; }
@@ -28,9 +28,9 @@ export async function onRequestPost({ request, env }) {
   if (!env.AI) return json({ error: 'ai_unavailable' }, 503);
   const need = `Need: "${FRICTIONS[b.f]}". When: ${PHASE[b.h]} after the procedure. Who: ${[b.p >= 0 ? `people after ${PROC[b.p].toLowerCase()}` : 'people after any procedure', b.s >= 0 ? `with Fitzpatrick skin type ${SKINS[b.s]}` : ''].filter(Boolean).join(', ')}.`;
   const errs = [];
-  for (const model of MODELS) {
+  for (const model of TEXT) {
     try {
-      const r = await env.AI.run(model, { messages: [{ role: 'system', content: RULES }, { role: 'user', content: need }], max_tokens: 700, temperature: 0.8 });
+      const r = await env.AI.run(model, { messages: [{ role: 'system', content: RULES }, { role: 'user', content: need }], ...room(model, 700), temperature: 0.8 });
       const raw = r && (r.response !== undefined ? r.response : r.choices?.[0]?.message?.content), ideas = Array.isArray(raw) ? raw.slice(0, 6) : parse(raw);
       if (ideas && ideas.length) return json({ ideas, model, errs });
       errs.push(`${model}: ${typeof raw} ${JSON.stringify(raw ?? r ?? null).slice(0, 300)}`);

@@ -29,3 +29,6 @@ Tests written by us, not by patients. No dermatologist has reviewed the rules. T
 - An answer that sends the person to a human (`call`, `emergency`, `crisis`) is never dropped, even if they already wrote something else.
 - Anything read with `await` must check that the text, day or person it was asked for is still the one on screen.
 - `src/audit.test.jsx` keeps one test per fault found. Check the branch preview, endpoints included, before merging: they can start a minute after the page.
+- Call a model before you rely on it: three fallbacks here had been retired, and a model page can outlive its model.
+- Two AIs that agree are not a check. On 60 sheets they made the same dangerous mistake 17 of 18 times; the check on the text caught all 18.
+- Screens in `VIEWS` (`src/App.jsx`) load after the first one. Add new secondary screens there.

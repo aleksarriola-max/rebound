@@ -79,7 +79,7 @@ export const RESPONSIBLE = [
 export const NVIDIA = [
   { built: true, t: 'Every 3D scene was rendered on an NVIDIA RTX GPU', s: 'The Room, the healing sequence, the skin tile and the product models were built in Blender and rendered with Cycles on an RTX 4090 using OptiX.' },
   { built: false, t: 'Photo comparison on the device', s: 'Your own photos compared only with your own day 0, on the phone, so faces never leave it. Designed to be trained and tested on NVIDIA GPUs.' },
-  { built: false, t: 'Learning across clinics with NVIDIA FLARE', s: 'Federated averaging: the usual band for each skin type gets more precise as clinics join, and no photo or check-in ever leaves a clinic. See the simulation below.' },
+  { built: true, t: 'We stress-tested NVIDIA FLARE before trusting it', s: 'Real FLARE jobs with up to 24 clinics of invented people. Its usual average left the deepest skin behind as clinics joined, so we wrote a FLARE aggregator that counts each skin type by its own people. Not connected to real clinics.' },
   { built: false, t: 'Fairness testing before release', s: 'Results checked separately for each Fitzpatrick type, age band and gender before the photo feature ships.' },
   { built: false, t: 'Serving the language model', s: 'Today the wording model runs on Cloudflare Workers AI (Llama 3.3). For L’Oréal scale it is designed to run on NVIDIA NIM.' },
 ];
@@ -156,8 +156,8 @@ export default function Brief({ go, up }) {
           <div className="row brief" key={n.t}><div className="t"><b>{n.t} <span className={'tag ' + (n.built ? 'go' : 'ask')}>{n.built ? 'Built' : 'Designed'}</span></b><span>{n.s}</span></div></div>))}</div>
       </section>
       <section className="card">
-        <h2>Every recovery teaches the next, without sharing a photo</h2>
-        <p className="sub">Designed with NVIDIA FLARE, open-source federated learning: each clinic trains on its own recoveries and sends only model updates. Move the slider to add clinics.</p>
+        <h2>What the average hides</h2>
+        <p className="sub">With NVIDIA FLARE, clinics learn together and no recovery leaves its clinic. We asked what happens to the skin few clinics see. Move the slider.</p>
         <FedSim />
       </section>
       <section className="card">

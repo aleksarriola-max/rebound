@@ -30,14 +30,19 @@ const UNITS='(?:days?|weeks?|wks?|months?|hours?|hrs?|nights?|dias?|semanas?|mes
 const EXPLAINED=[new RegExp(`(?:\\d+|\\b(?:${NW}|a)\\b)(?:\\s*(?:-|–|to|or|a|o|ou)\\s*(?:\\d+|(?:${NW})\\b))?\\s*(?:full |whole )?${UNITS}\\b`,'g'),/(?:\bday|\bdia|\bjour|\bd|\bj)\s*\d+(?:\s*(?:-|–|to|a|o|ou)\s*(?:day |dia |jour )?\d+)?/g,/(?:until|before|after|till|hasta|jusqu'?a|avant)\s*(?:the\s*|el\s*|le\s*)?\d+/g,/\d+(?:[.,]\d+)?\s*(?:%|percent|mg|ml|x\b)/g,/spf\s*\d+/g,/\bin (?:three|\d)\b/g];
 /* "Until the scabs are gone, usually 10 days": the skin decides, not the number. */
 const DEPENDS=/\b(?:usually|around|about|approx\w*|scabs?|healed|heals|gone|unless|depend\w*|gradual\w*|normalmente|costras?|sane|cicatri\w*|habituellement|environ|croutes?|gueri\w*)\b/;
+/* "35 days after the retinol": a wait on top of another product's wait, never a day of its own. */
+const prodIn=s=>Object.keys(PRODUCT).filter(k=>PRODUCT[k].test(s)&&!(k==='aha'&&/salic|hialuron|hyaluron|azela/.test(s)&&!/glycoli|glicoli|lactic|mandelic|ahas?\b/.test(s)));
+const THEN=new RegExp(`(?:\\d+|\\b(?:${NW}|a))\\s*${UNITS}\\s*(?:after|despues del?|apres|once)\\s+(.{3,60})`);
 export const unexplained=s=>{if(DEPENDS.test(s)&&/\d|\b(?:one|two|three|four|dos|tres|cuatro|deux|trois|quatre)\b/.test(s))return true;let t=s;for(const re of EXPLAINED)t=t.replace(re,' ');return /\d|\b(?:second|third|fourth|double|twice as|half|segunda|tercera|cuarta|doble|deuxieme|troisieme|quatrieme|january|february|march|april|june|july|august|september|october|november|december|enero|febrero|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b/.test(t)};
 export function sheetSays(t){
   const out={};let head=[],last=null;
   const own=s=>datesIn(s).filter(d=>!PRE.test(s.slice(d.i))&&!AGO.test(s.slice(0,d.i))).map(d=>d.day);
   plainText(t).split(/\.(?!\d)|[\n;]/).forEach(s=>{
-    if(!s.trim())return;const ds=own(s),ids=Object.keys(PRODUCT).filter(k=>PRODUCT[k].test(s)&&!(k==='aha'&&/salic|hialuron|hyaluron|azela/.test(s)&&!/glycoli|glicoli|lactic|mandelic|ahas?\b/.test(s)));
+    if(!s.trim())return;const ds=own(s),ids=prodIn(s);
     if(/:\s*$/.test(s)){head=ds;last=null}
-    if(ids.length){last=ids;ids.forEach(id=>{const o=out[id]=out[id]||{days:[],raise:[],adds:false,odd:''};if(unexplained(s))o.odd=o.odd||s.trim();const use=ds.length?ds:head;o.days.push(...use);if(ids.length===1&&!OTHER.test(s))o.raise.push(...use);if(ADDS.test(s)&&ds.length)o.adds=true})}
+    const then=s.match(THEN),base=then&&prodIn(then[1]);
+    if(base&&base.length&&ids.some(k=>!base.includes(k))){last=null;ids.filter(k=>!base.includes(k)).forEach(id=>{(out[id]=out[id]||{days:[],raise:[],adds:false,odd:''}).adds=true})}
+    else if(ids.length){last=ids;ids.forEach(id=>{const o=out[id]=out[id]||{days:[],raise:[],adds:false,odd:''};if(unexplained(s))o.odd=o.odd||s.trim();const use=ds.length?ds:head;o.days.push(...use);if(ids.length===1&&!OTHER.test(s))o.raise.push(...use);if(ADDS.test(s)&&ds.length)o.adds=true})}
     else if(last&&!/:\s*$/.test(s)&&(ds.length||unexplained(s))&&!OTHER.test(s))last.forEach(id=>{if(unexplained(s))out[id].odd=out[id].odd||s.trim();out[id].days.push(...ds);out[id].raise.push(...ds);if(ADDS.test(s))out[id].adds=true});
     else{last=null;if(ds.length&&!/:\s*$/.test(s))head=[]}
   });

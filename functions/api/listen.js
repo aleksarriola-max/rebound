@@ -2,7 +2,7 @@
    A second ear for words the fixed list does not know. It can only raise the alarm: the app never lets it lower one,
    answer the person or decide about a product. The reply the person sees is fixed text in src/safety.js. */
 import { readJson } from '../../server/body.js';
-const MODELS = ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-3.1-8b-instruct-fast'];
+import { TEXT, room } from '../../server/models.js';
 const PROMPT = `You screen one message sent to a skin recovery app after a cosmetic procedure. The message may be in any language.
 Answer with exactly one word:
 CRISIS - the writer, or someone they mention, may be thinking about suicide, wanting to die, or hurting themselves on purpose, even if said indirectly.
@@ -27,9 +27,9 @@ export async function onRequestPost({ request, env }) {
   const text = b && typeof b.text === 'string' ? b.text.trim().slice(0, 1000) : '';
   if (!text) return json({ error: 'invalid_input' }, 400);
   if (!env.AI) return json({ error: 'ai_unavailable' }, 503);
-  for (const model of MODELS) {
+  for (const model of TEXT) {
     try {
-      const r = await env.AI.run(model, { messages: [{ role: 'system', content: PROMPT }, { role: 'user', content: 'MESSAGE: ' + JSON.stringify(text) }], max_tokens: 5, temperature: 0 });
+      const r = await env.AI.run(model, { messages: [{ role: 'system', content: PROMPT }, { role: 'user', content: 'MESSAGE: ' + JSON.stringify(text) }], ...room(model, 5), temperature: 0 });
       const out = String(r && (r.response !== undefined ? r.response : r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content) || '').toUpperCase();
       const m = out.match(/CRISIS|EMERGENCY|NONE/);
       if (m) return json({ level: m[0].toLowerCase(), model });
