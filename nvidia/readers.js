@@ -1,0 +1,5 @@
+/* What each reader answered on the 60 sheets of sheets.mjs, first and only run, Dec 23, 2026, on Cloudflare Workers AI. */
+export const LLAMA = 'ah21+re21|re7+ah28|ah21+re14|ah14+bp14|bh7+re28|re7+bp21|bh7+re28|re21+ah28|bp21+ah14|bp28+re14|re28+bp28|bh14+ah28|bh21+re21|bh21+bp14|ah7+re28|ah21+re28|bp21+re21|re14+bh14|re21+bp21|re7+ah28|bh7+ah14|re14+ah14|bp28+ah28|bp14+ah35|ah21+re21|bh35+ah28|ah42+bp35|ah42+bh14|re42+ah21|re21+ah21|ah28+bh28|bh7+re21|bh7+re14|ah14+re35|bp21+ah35|bh7+re14|bh14+ah21|bp14+bh14|ah14+re21|re14+ah21|ah7+bp14|ah21+bh14|bh21+ah56|bh21+ah42|bp28+bh63|ah21+re56|re14+bh49|re21+ah56|bh7+re21|bp28+bh28|ah28+bp21|bh14+ah35|re14+bp21|re28+bh21|re7+ah21|re14+bp14|re14+bh35|re14+bh28|re7+bh28|re14+bh35';
+export const GPT_OSS = LLAMA.split('|').map((x, i) => (i === 14 ? 'ah14+re35' : x)).join('|');
+const K = { re: 'ret', ah: 'aha', bh: 'bha', bp: 'bpo' };
+export const items = s => s.split('|').map(x => x.split('+').map(y => ({ id: K[y.slice(0, 2)], lab: K[y.slice(0, 2)], day: +y.slice(2) })));

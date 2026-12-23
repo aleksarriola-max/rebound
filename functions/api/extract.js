@@ -3,7 +3,7 @@
    the client shows every field for the person to confirm, and rules decide what follows.
    Output is validated here, so only known fields and values ever reach the app. */
 import { readJson } from '../../server/body.js';
-const MODELS = ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-3.1-8b-instruct-fast', '@cf/mistralai/mistral-small-3.1-24b-instruct', '@cf/qwen/qwen3-30b-a3b-fp8', '@cf/meta/llama-3.1-8b-instruct'];
+import { TEXT, room } from '../../server/models.js';
 const LAB = { ret: 'retinoid', aha: 'AHA', bha: 'BHA', bpo: 'benzoyl peroxide' };
 
 export const PROMPTS = {
@@ -57,16 +57,16 @@ export async function onRequestPost({ request, env }) {
   if (!PROMPTS[mode] || typeof text !== 'string' || !text.trim() || text.length > 2000) return json({ error: 'invalid_input' }, 400);
   if (!env.AI) return json({ error: 'ai_unavailable' }, 503);
   const errs = [];
-  for (const model of MODELS) {
+  for (const model of TEXT) {
     try {
       const r = await env.AI.run(model, {
         messages: [{ role: 'system', content: PROMPTS[mode] }, { role: 'user', content: text }],
-        max_tokens: 400, temperature: 0,
+        ...room(model, 400), temperature: 0,
       });
       let out = r && (r.response !== undefined ? r.response : r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content);
       if (typeof out === 'string') { out = out.replace(/<think>[\s\S]*?<\/think>/g, ''); const m = out.match(/\{[\s\S]*\}/); out = m ? JSON.parse(m[0]) : null; }
       const result = clean(mode, out);
-      if (result) return json({ result, model });
+      if (result && !(mode === 'clinic' && !result.items.length && /\d/.test(text) && model === TEXT[0])) return json({ result, model });
       errs.push(model + ': unreadable');
     } catch (e) {
       errs.push(model + ': ' + String(e && e.message || e).slice(0, 120));

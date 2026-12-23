@@ -22,3 +22,11 @@ I think:
 Breaks if: both give the same early date often. Then two readers are theatre, and we should not ship them.
 
 **Changed before any sheet was read:** Nemotron 3 Super was retired from Cloudflare Workers AI on Nov 20, 2026 and has no successor there. We found out by calling it, not from its page. The second reader is therefore not from NVIDIA. Prediction 5 now applies to whichever live model is chosen (gpt-oss-120b or Mistral Small 3.1), prediction 6 is dropped, prediction 7 stands.
+
+# Third question, written after 7 runs of the first and before any run of this one
+**What happens to the deepest skin as more clinics join that never see it?** The same 36 people with type VI stay in the same 3 clinics; the total grows from 6 to 96. Our own site says deep skin "gains the most when clinics join". This tests that sentence.
+
+8. Plain FedAvg: the VI error at 96 clinics is at least double the error at 6.
+9. Counting each skin type by its own people: the VI error stays within 0.3 days from 6 to 96 clinics.
+10. The two agree at 6 clinics to within 0.5 days, so nobody would notice the problem in a small pilot.
+FLARE jobs up to 24 clinics (this machine's limit); above that, the same arithmetic without FLARE, after checking both give the same number.

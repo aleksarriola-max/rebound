@@ -18,7 +18,7 @@ it('covers every Responsible AI point in the brief and labels built vs designed'
   for (const k of ['Fitzpatrick I to VI', 'Ages and genders', 'Medical ethics', 'Human oversight', 'Data privacy']) expect(h).toContain(k);
   expect(h).toContain('Designed');
   expect(RESPONSIBLE.find(r => r.k === 'Ages and genders').built).toBe(true);
-  expect(NVIDIA.filter(n => n.built).length).toBe(1);
+  expect(NVIDIA.filter(n => n.built).length).toBe(2);
   for (const b of ['La Roche-Posay', 'CeraVe', 'Vichy', 'SkinCeuticals', 'Skinbetter Science']) expect(h).toContain(b);
 });
 import { CRITERIA, KPIS, MODEL } from './views/Brief.jsx';

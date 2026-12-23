@@ -2,7 +2,7 @@
    A vision model transcribes a photographed aftercare sheet into plain text. It only transcribes: the dates are then
    read by /api/extract (or the on-device rules) and confirmed by the clinician before anything is made. */
 import { readJson } from '../../server/body.js';
-const MODELS = ['@cf/meta/llama-4-scout-17b-16e-instruct', '@cf/google/gemma-3-12b-it'];
+const MODELS = ['@cf/meta/llama-4-scout-17b-16e-instruct', '@cf/google/gemma-4-26b-a4b-it'];
 const PROMPT = 'Transcribe every line of text in this skin aftercare instruction sheet, exactly as written, in reading order. Return only the text. If there is no readable text, return NO_TEXT.';
 const LABEL = 'Transcribe the ingredient list printed on this product label, exactly as written, in order, separated by commas. Include active ingredients if they are listed. Do not add, correct or guess ingredients. Return only the list. If no ingredient list is readable, return NO_TEXT.';
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });

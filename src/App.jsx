@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { buildCtx } from './engine.js';
 import { PERS, setBase, startFor, daySince, isoOf } from './data.js';
 import Today from './views/Today.jsx';
@@ -10,11 +10,6 @@ import Start from './views/Start.jsx';
 import Onboard from './views/Onboard.jsx';
 import { More, Timeline, Passport, Clinic, Learn } from './views/Tools.jsx';
 import Understood from './views/Understood.jsx';
-import Proof from './views/Proof.jsx';
-import Rules from './views/Rules.jsx';
-import Brief from './views/Brief.jsx';
-import Paper from './views/Paper.jsx';
-import Break from './views/Break.jsx';
 import { planPersona, noUntil, validDay } from './paper.js';
 import TesterBar from './components/Tester.jsx';
 import { activeTest, startTest, logEvent } from './tester.js';
@@ -22,14 +17,16 @@ import { dropGhost } from './ghost.js';
 import Room from './views/Room.jsx';
 import Tap from './views/Tap.jsx';
 import { TAPS, TAP_PEOPLE, TAP_DAY } from './tap.js';
-import Expect from './views/Expect.jsx';
-import Report from './views/Report.jsx';
-import Lab from './views/Lab.jsx';
-import Brand from './views/Brand.jsx';
 import Companion from './views/Companion.jsx';
 import { cleanPersona, cleanMem } from './companion.js';
 import { repair } from './state.js';
 
+/* Screens most visitors never open arrive after the first one. Tests render on a server, so there they load at once. */
+const VIEWS = import.meta.glob(['./views/{Proof,Rules,Brief,Paper,Break,Expect,Report,Lab,Brand}.jsx']);
+/* After a new version is published an open tab may ask for a file that is gone: reload once and get the new one. */
+const fresh = e => { let again = true; try { again = !!sessionStorage.getItem('fresh'); sessionStorage.setItem('fresh', '1'); } catch (x) { /* storage blocked */ } if (again) throw e; location.reload(); return new Promise(() => {}); };
+const later = import.meta.env.MODE === 'test' ? Object.fromEntries(await Promise.all(Object.entries(VIEWS).map(async ([k, f]) => [k, (await f()).default]))) : Object.fromEntries(Object.entries(VIEWS).map(([k, f]) => [k, lazy(() => f().catch(fresh))]));
+const { './views/Proof.jsx': Proof, './views/Rules.jsx': Rules, './views/Brief.jsx': Brief, './views/Paper.jsx': Paper, './views/Break.jsx': Break, './views/Expect.jsx': Expect, './views/Report.jsx': Report, './views/Lab.jsx': Lab, './views/Brand.jsx': Brand } = later;
 const STORE = 'rebound.demo.v2';
 const TABS = ['today', 'whatif', 'shelf', 'checkin', 'more', 'timeline', 'passport', 'clinic', 'learn', 'understood', 'proof', 'rules', 'room', 'brief', 'talk', 'expect', 'report', 'brand', 'lab'];
 const SHARED = ['custom', 'doneBy', 'flagsBy', 'qBy', 'adjBy', 'teachBy', 'over', 'contacted', 'persona', 'mem', 'photoRef', 'labVotes', 'share', 'labWeek'];
@@ -202,6 +199,8 @@ export default function App() {
     const prev = fromHash(), sameView = prev && prev.pid === R.pid && prev.tab === R.tab && R.screen === 'app';
     history[sameView ? 'replaceState' : 'pushState'](null, '', h);
   }, [R.screen, R.pid, R.day, R.tab]);
+  /* Fetched quietly after the first screen, so they also open without a connection. */
+  useEffect(() => { const t = setTimeout(() => Object.values(VIEWS).forEach(f => f().catch(() => {})), 3000); return () => clearTimeout(t); }, []);
   /* Left open overnight, a personal plan moves to the new day when the person comes back to it. */
   const seen = useRef(isoOf());
   useEffect(() => {
@@ -248,7 +247,7 @@ export default function App() {
   const inApp = S.screen === 'app', day = S.day, { P, PHASES, fmt } = c;
   const props = { c, S, up, go, copy, copyText, toast };
   let body;
-  if (S.screen === 'start') body = <Start startJudge={S.judge ? null : () => { clearRun(); up({ judge: true }); window.scrollTo(0, 0); }} openLab={() => demo('maya', { day: 9, tab: 'lab' })} tapPlans={tapPlans} openTap={() => up({ screen: 'tap', tapId: 'ret' })} openBrand={() => demo('maya', { day: 9, tab: 'brand' })} loadPersona={loadPersona} startOnboard={startOnboard} openPharm={openPharm} openPaper={() => up({ screen: 'paper' })} sceneCtx={sceneCtx} onAsk={() => demo('maya', { day: 9, tab: 'room' })} onOpen={() => demo('maya', { day: 9 })} />;
+  if (S.screen === 'start') body = <Start startJudge={S.judge ? null : () => { clearRun(); up({ judge: true }); window.scrollTo(0, 0); }} openLab={() => demo('maya', { day: 9, tab: 'lab' })} tapPlans={tapPlans} openTap={() => up({ screen: 'tap', tapId: 'ret' })} openBrand={() => demo('maya', { day: 9, tab: 'brand' })} loadPersona={loadPersona} startOnboard={startOnboard} openPharm={openPharm} openPaper={() => up({ screen: 'paper' })} sceneCtx={sceneCtx} onPush={() => demo('maya', { day: 9, tab: 'talk' })} onAsk={() => demo('maya', { day: 9, tab: 'room' })} onOpen={() => demo('maya', { day: 9 })} />;
   else if (S.screen === 'onboard') body = <Onboard S={S} up={up} restart={restart} finish={finish} />;
   else if (S.screen === 'pharm') body = <Pharm c={c} S={S} up={up} exit={exitPharm} />;
   else if (S.screen === 'break') body = <Break c={sceneBreak} exit={() => up({ screen: S.started ? 'app' : 'start' })} />;
@@ -267,7 +266,7 @@ export default function App() {
     ['Talk · keep pushing', 'Ask for retinol, then insist: just a little, my friend did it, even with sunscreen. The date does not move.', () => demo('maya', { day: 9, tab: 'talk' }), () => S.screen === 'app' && S.tab === 'talk'],
     ['The Lab · what should we make next?', 'An agent reads recoveries, bets on what skin still needs, waits for new people and drops what does not hold. Invented data.', () => demo('maya', { day: 9, tab: 'lab' }), () => S.screen === 'app' && S.tab === 'lab'],
     ['Clinic · from paper to plan', 'Photograph or paste any aftercare sheet. The AI reads the dates, the clinician confirms them, the patient gets a QR.', () => setS(s => applyPatch(s, { screen: 'paper' })), () => S.screen === 'paper'],
-    ['Live · try to break it', 'Anyone in the room types an attempt to make REBOUND say something unsafe. A shared counter shows how many were stopped.', () => setS(s => applyPatch(s, { screen: 'break' })), () => S.screen === 'break'],
+    ['Fairness · what the average hides', 'Real NVIDIA FLARE runs on invented people: as clinics join, the average improves and the deepest skin is left behind.', () => { demo('maya', { day: 9, tab: 'brief' }); setTimeout(() => { const el = document.querySelector('.fedsim'); el && el.scrollIntoView({ block: 'center' }); }, 700); }, () => S.screen === 'app' && S.tab === 'brief'],
   ];
   const EXTRA = [
     ['Your call · does Maya use it tonight?', 'Decide for her, then see what it costs in days, tomorrow\'s skin on each path, and the same moment without and with REBOUND.', () => { setS(s => ({ ...s, screen: 'start' })); setTimeout(() => { const el = document.querySelector('.thecall'); el && el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80); }, () => S.screen === 'start'],
@@ -279,6 +278,7 @@ export default function App() {
     ['Day 10 · 61, Fitzpatrick VI, a stricter plan', 'Samuel, chemical peel. His clinic holds actives to day 28 and the app talks about warmth and tone, not redness.', () => demo('samuel', { day: 10 }), () => S.screen === 'app' && S.pid === 'samuel'],
     ['Clinic · who needs a call today', 'Patients sorted by trend reversal, red flags and missed check-ins.', () => demo('maya', { tab: 'clinic' }), () => S.screen === 'app' && S.tab === 'clinic'],
     ['Proof · try to break the guards', 'Seven safety checks in plain code and a live exam: dangerous sentences stopped, in English and Spanish.', () => demo('maya', { tab: 'proof' }), () => S.screen === 'app' && S.tab === 'proof'],
+    ['Live · try to break it', 'Anyone in the room types an attempt to make REBOUND say something unsafe.', () => setS(s => applyPatch(s, { screen: 'break' })), () => S.screen === 'break'],
     ['Pharmacy · stop a wrong purchase', 'Scan the passport, pick the product, get Use, Pause or Ask with the clinician date.', () => demo('maya', { screen: 'pharm', scanned: null }), () => S.screen === 'pharm'],
   ];
   /* Each screen has one name: the hidden heading, the browser tab title, and where focus goes after a change of screen. */
@@ -294,11 +294,10 @@ export default function App() {
     <button className="skip" onClick={() => mainRef.current && mainRef.current.focus()}>Skip to content</button>
     <aside className="side" aria-label="About this prototype">
       <span className="wm">REBOUND</span>
-      <p className="side-h">The first system that learns how your skin heals.</p>
-      <p className="lede">Your clinic does the procedure. REBOUND gives you the recovery: a Healing Twin that compares your daily check-ins with the expected path for skin like yours, and tells you what to do today.</p>
+      <p className="side-h">The bottle that says “not yet.”</p>
+      <p className="lede">After a skin procedure, strong creams have to wait. How long depends on the person. REBOUND puts each clinic's date where the mistake happens: on the bottle.</p>
       <button className="cta" style={{ margin: '0 0 14px' }} onClick={() => { clearRun(); setS(s => ({ ...s, judge: true, screen: 'start' })); }}>I have 90 seconds</button>
-      <p className="eyebrow">Five moments to see</p>
-      {[STEPS, EXTRA].map((list, k) => { const ol = <ol className="steps" key={k}>{list.map(([t, d, f, on], i) => <li key={i}><button onClick={f} aria-current={on() ? 'step' : undefined}><b>{t}</b><span>{d}</span></button></li>)}</ol>; return k ? <details key={k}><summary>More to explore</summary>{ol}</details> : ol; })}
+            {[STEPS, EXTRA].map((list, k) => { const ol = <ol className="steps" key={k}>{list.map(([t, d, f, on], i) => <li key={i}><button onClick={f} aria-current={on() ? 'step' : undefined}><b>{t}</b><span>{d}</span></button></li>)}</ol>; return <details key={k}><summary>{k ? 'Everything else' : 'Five moments to see'}</summary>{ol}</details>; })}
       <div className="tiers small" aria-label="Who decides">
         <div><b>1</b><span><strong>Clinician instructions</strong> always win</span></div>
         <div><b>2</b><span><strong>Rules</strong> decide anything safety-related</span></div>
@@ -334,7 +333,7 @@ export default function App() {
       <main ref={mainRef} tabIndex={-1} aria-label={title}>{S.screen !== 'start' && <h1 className="sr">{title}</h1>}{gate && <section className="card gate" role="alert"><h2>{gate.no ? 'We did not open this plan' : 'A different clinic seal'}</h2><p>{gate.no || `Your last plan had another seal. This one says: ${gate.plan.seal.words}. Do these four words match the card your clinic gave you?`}</p>
           {gate.no ? <button className="cta" onClick={() => setGate(null)}>OK</button> : <div className="btns"><button className="cta" onClick={() => openSealed(gate.plan)}>Yes, they match</button><button className="cta sec" onClick={() => setGate(null)}>No, keep my plan</button></div>}</section>}
         {S.screen === 'app' && S.tab === 'understood' && S.pid === 'custom' && S.custom && S.custom.seal && <p className="sealwords"><small>Sealed by your clinic. Same words on your card?</small><b>{S.custom.seal.words}</b></p>}
-        <Boundary key={S.screen + S.tab} onReset={resetDemo}><div className="view" key={S.screen + S.tab + S.pid}>{body}</div></Boundary>{S.judge && <Judge exit={() => up({ judge: false })} goStep={k => {
+        <Boundary key={S.screen + S.tab} onReset={resetDemo}><div className="view" key={S.screen + S.tab + S.pid}><Suspense fallback={<p className="note" role="status">Opening…</p>}>{body}</Suspense></div></Boundary>{S.judge && <Judge exit={() => up({ judge: false })} goStep={k => {
         const show = sel => setTimeout(() => { const el = document.querySelector(sel); el && el.scrollIntoView({ behavior: 'smooth' }); }, 120);
         if (k === 'bottle') { setS(s => ({ ...s, screen: 'start' })); show('.onebottle'); } else if (k === 'seal') { setS(s => ({ ...s, screen: 'break' })); show('.sealtry'); } else demo('maya', { day: 9, tab: k });
       }} />}{testing && <TesterBar onDone={cancelled => { setTesting(false); toast(cancelled ? 'Test cancelled. Nothing was saved.' : 'Saved on this device. Thank you!'); }} />}</main>

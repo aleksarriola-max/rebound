@@ -4,10 +4,10 @@ GROUPS, PROCS = ["I-III", "IV-V", "VI"], ["Microneedling", "Fractional laser", "
 TRUE_P, TRUE_G = np.array([14.0, 21.0, 24.0, 9.0]), np.array([0.0, 3.0, 7.0])
 CLINICS, VI_PEOPLE, NOISE, LR = 12, 36, 4.0, 0.05
 
-def world(seed, spread):
-    """12 clinics. The same 36 people with type VI, seen by `spread` of the clinics."""
+def world(seed, spread, clinics=CLINICS):
+    """`clinics` clinics. The same 36 people with type VI, seen by `spread` of the clinics."""
     r = np.random.default_rng(seed); out = []
-    for c in range(CLINICS):
+    for c in range(clinics):
         n = int(r.integers(40, 70)); g = (r.random(n) < 0.3).astype(int)
         vi = VI_PEOPLE // spread if c < spread else 0
         g = np.r_[g, np.full(vi, 2)]; p = r.integers(0, 4, len(g)); y = TRUE_P[p] + TRUE_G[g] + r.normal(0, NOISE, len(g))

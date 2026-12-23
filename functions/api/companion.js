@@ -2,7 +2,7 @@
    Workers AI re-says an answer that the rules already decided, in the persona's tone. It gets no question to answer,
    only the answer to re-phrase. The client checks the result with the same guards and keeps the rules' words if it fails. */
 import { readJson } from '../../server/body.js';
-const MODELS = ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-3.1-8b-instruct-fast'];
+import { TEXT, room } from '../../server/models.js';
 const TONE = { warm: 'warm, gentle and patient', straight: 'brief and direct, no extras', coach: 'upbeat and encouraging, like a friendly coach' };
 const LANG = { en: 'English', es: 'Spanish (Latin American, informal "tú")', fr: 'French (informal "tu")' };
 
@@ -44,9 +44,9 @@ export async function onRequestPost({ request, env }) {
   if (!env.AI) return json({ error: 'ai_unavailable' }, 503);
   const user = (hist ? `Conversation so far, for tone only:\n${hist}\n\n` : '') + `ANSWER: ${answer}`;
   const errs = [];
-  for (const model of MODELS) {
+  for (const model of TEXT) {
     try {
-      const r = await env.AI.run(model, { messages: [{ role: 'system', content: promptFor({ name, tone, lang }) }, { role: 'user', content: user }], max_tokens: 160, temperature: 0.4 });
+      const r = await env.AI.run(model, { messages: [{ role: 'system', content: promptFor({ name, tone, lang }) }, { role: 'user', content: user }], ...room(model, 160), temperature: 0.4 });
       let out = r && (r.response !== undefined ? r.response : r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content);
       if (typeof out !== 'string') { errs.push(model + ': empty'); continue; }
       out = out.replace(/<think>[\s\S]*?<\/think>/g, '').replace(/^["“'\s]+|["”'\s]+$/g, '').replace(/\s+/g, ' ').trim();
