@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { routeQuestion } from '../room.js';
 import Presenter from '../components/Presenter.jsx';
 import useSpeech from '../useSpeech.js';
+import { URGENT_PILL, URGENT_CALL } from '../safety.js';
 import { logEvent } from '../tester.js';
 
 /* The Recovery Room: ask REBOUND anything about your recovery and watch the question travel its crew.
@@ -43,6 +44,7 @@ export default function Room({ c, S, go, up }) {
     return () => { alive = false; timers.current.forEach(clearTimeout); scene.current && scene.current.dispose(); scene.current = null; };
   }, []);
 
+  const urg = res && URGENT_CALL[res.verdict];
   const ask = text => {
     const t = (text ?? q).trim(); if (!t) return;
     if (mic.on) mic.stop();
@@ -88,11 +90,11 @@ export default function Room({ c, S, go, up }) {
 
       {res && (
         <section className="card" aria-live="polite">
-          <p className="eyebrow">The journey</p>
+          {urg ? <><span className="pill warn">{URGENT_PILL[res.verdict][res.lang]}</span><p style={{ margin: '8px 0' }}>{res.answer}</p><div className="btns">{urg[res.lang].map(([h, l], k) => <a key={h} className={'cta' + (k ? ' sec' : '')} href={h}>{l}</a>)}</div></> : <p className="eyebrow">The journey</p>}
           <ol className="journey">{res.steps.map((s, i) => (
             <li key={i} className={'jr ' + s.tone + (i <= step ? ' shown' : '')} aria-hidden={i > step}>
               <b>{ST[s.station][0]}</b><span>{s.line}</span></li>))}</ol>
-          {finished && (<>
+          {finished && !urg && (<>
             <div style={{ margin: '10px 0 8px' }}><span className={'pill ' + VERDICT[res.verdict][0]}>{res.lang === 'es' ? VERDICT_ES[res.verdict] : res.lang === 'fr' ? VERDICT_FR[res.verdict] : VERDICT[res.verdict][1]}</span></div>
             <Presenter key={res.answer} text={res.answer} speak={sound} lang={res.lang} mood={res.verdict === 'go' ? 'calm' : 'again'} />
             {res.next === 'question' && (added ? <p className="note">{TXT[res.lang].added}</p>

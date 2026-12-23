@@ -19,7 +19,7 @@ it('with a persona: its name, the three toggles and the honest note', () => {
   expect(h).toContain('Luna');
   expect(h).toContain('Cheerful coach');
   expect(h).toContain('ava-sea');
-  for (const t of ['Speak out loud', 'Let the crew speak first', 'AI phrasing in Luna', 'self-harm never go to the AI', 'Remember what I tell you, on this phone only', 'Talk to my clinic']) expect(h).toContain(t);
+  for (const t of ['Speak out loud', 'Let the crew speak first', 'a second listener for danger', 'it can only raise an alarm', 'Remember what I tell you, on this phone only', 'Talk to my clinic']) expect(h).toContain(t);
 });
 it('talk is a valid tab and a stored persona is cleaned on load', () => {
   expect(sanitize({ ...INIT, tab: 'talk' }).tab).toBe('talk');

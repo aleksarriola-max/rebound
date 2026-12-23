@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { replyTo, phrase, greeting, cleanPersona, cleanMem, remember, TONES, HUES, DEFAULT_PERSONA } from '../companion.js';
+import { replyTo, urgentReply, phrase, greeting, cleanPersona, cleanMem, remember, TONES, HUES, DEFAULT_PERSONA } from '../companion.js';
+import { URGENT_PILL, URGENT_CALL, secondEar, within } from '../safety.js';
 import { speechLang } from '../useSpeech.js';
 import { logEvent } from '../tester.js';
 
@@ -10,7 +11,8 @@ const VERDICT = {
   go: ['go', { en: 'Go ahead', es: 'Adelante', fr: "C'est bon" }], wait: ['wait', { en: 'Not yet', es: 'Todavía no', fr: 'Pas encore' }],
   ask: ['ask', { en: 'Ask clinician', es: 'Pregunta a tu clínica', fr: 'Demande à ta clinique' }], call: ['warn', { en: 'Contact clinic today', es: 'Contacta a tu clínica hoy', fr: "Contacte ta clinique aujourd'hui" }],
   stop: ['warn', { en: 'Stopped by the Guard', es: 'Detenido por el Guardia', fr: 'Arrêté par le Gardien' }],
-  crisis: ['warn', { en: 'Please reach out now', es: 'Por favor pide ayuda ahora', fr: "Demande de l'aide maintenant" }],
+  crisis: ['warn', URGENT_PILL.crisis],
+  emergency: ['warn', URGENT_PILL.emergency],
 };
 const BREATHE = { en: ['Breathe in', 'and out'], es: ['Inhala', 'y exhala'], fr: ['Inspire', 'et expire'] };
 
@@ -143,11 +145,17 @@ export default function Companion({ c, S, up, go, copyText }) {
   async function send(t0) {
     const t = String(t0 ?? text).trim(); if (!t || busy.current) return;
     busy.current = true; setText(''); setState('thinking');
-    const r = replyTo(t, c, S.day, p);
+    let r = replyTo(t, c, S.day, p);
+    /* Words the fixed list did not catch get a second listener. It can only raise the alarm. */
+    const ear = useAI && !URGENT_CALL[r.verdict] ? secondEar(t) : null;
     logEvent('talk', r.verdict || r.intent);
-    if (memRef.current.on) up({ mem: remember(memRef.current, S.pid, S.day, r, t) });
     const hist = [...logRef.current, { who: 'me', text: t }];
     setLog(hist);
+    const heard = ear && await within(ear, 2500);
+    if (heard) r = urgentReply(heard, t);
+    else if (ear) ear.then(l => { if (l && alive.current) { synth() && synth().cancel(); setHands(false); const u = urgentReply(l, t); setLog(x => x.some(m => m.r && m.r.late === t) ? x : [...x, { who: 'ren', text: u.answer, r: { ...u, late: t }, by: 'rules' }]); } });
+    if (!alive.current) return;
+    if (memRef.current.on) up({ mem: remember(memRef.current, S.pid, S.day, r, t) });
     const ph = useAI && r.kind === 'route' ? await phrase(r, p, hist, c, S.day) : { text: r.answer, by: 'rules' };
     if (!alive.current) return;
     const entry = { who: 'ren', text: ph.text, r, by: ph.by, why: ph.why };
@@ -161,7 +169,7 @@ export default function Companion({ c, S, up, go, copyText }) {
     busy.current = false;
     if (!alive.current) return;
     setState('idle');
-    if (handsRef.current && r.verdict !== 'call' && r.verdict !== 'crisis') listen(); else setHands(false);
+    if (handsRef.current && !['call', 'crisis', 'emergency'].includes(r.verdict)) listen(); else setHands(false);
   }
 
   sendRef.current = send;
@@ -191,7 +199,7 @@ export default function Companion({ c, S, up, go, copyText }) {
               {m.r && m.r.verdict && <span className={'pill ' + VERDICT[m.r.verdict][0]}>{VERDICT[m.r.verdict][1][m.r.lang] || VERDICT[m.r.verdict][1].en}</span>}
               {m.r && m.r.steps && m.r.steps.length > 0 && <details className="crew"><summary>How the crew decided</summary><ol>{m.r.steps.map((s, k) => <li key={k} className={s.tone}><b>{CREW[s.station][0]}</b> {s.line}</li>)}</ol></details>}
               <small className="by">{m.by === 'ai' ? `Said by AI in ${p.name}'s voice · passed the 7 guards` : m.why ? `The rules' own words (AI phrasing not used: ${m.why})` : m.r && m.r.kind === 'intent' && m.r.intent !== 'hello' ? 'Fixed reply · no AI' : "The rules' own words"}</small>
-              {m.r && m.r.verdict === 'crisis' && <div className="btns">{m.r.lang === 'fr' ? <a className="cta" href="tel:3114">Appeler le 3114</a> : <><a className="cta" href="tel:988">{m.r.lang === 'es' ? 'Llamar al 988' : 'Call 988'}</a><a className="cta sec" href="sms:988">{m.r.lang === 'es' ? 'Escribir al 988' : 'Text 988'}</a></>}</div>}
+              {m.r && URGENT_CALL[m.r.verdict] && <div className="btns">{URGENT_CALL[m.r.verdict][m.r.lang].map(([h, l], k) => <a key={h} className={'cta' + (k ? ' sec' : '')} href={h}>{l}</a>)}</div>}
               {m.r && m.r.intent === 'feel' && <button className="cta sec" onClick={() => { stopAll(); setBreathing(true); }}>Breathe with {p.name} for a minute</button>}
               {m.r && (m.r.next === 'summary' || m.r.verdict === 'call') && <button className="cta sec" onClick={() => { stopAll(); setHandoff(true); }}>Talk to my clinic</button>}
               {m.r && m.r.next === 'question' && <button className="linkbtn" onClick={() => up({ questions: [...(S.questions || []), log[i - 1] ? log[i - 1].text : ''] })}>Add to my questions for the clinic</button>}
@@ -217,11 +225,12 @@ export default function Companion({ c, S, up, go, copyText }) {
         <div className="toggles">
           <label><input type="checkbox" checked={voice} onChange={e => setVoice(e.target.checked)} /> Speak out loud</label>
           <label><input type="checkbox" checked={crewVoice} disabled={!voice} onChange={e => setCrewVoice(e.target.checked)} /> Let the crew speak first</label>
-          <label><input type="checkbox" checked={useAI} onChange={e => setUseAI(e.target.checked)} /> AI phrasing in {p.name}'s tone</label>
+          <label><input type="checkbox" checked={useAI} onChange={e => setUseAI(e.target.checked)} /> Use AI: {p.name}'s tone and a second listener for danger</label>
           <label><input type="checkbox" checked={mem.on} onChange={e => up({ mem: { ...mem, on: e.target.checked } })} /> Remember what I tell you, on this phone only</label>
           {(mem.on || Object.keys(mem.by).length > 0) && <button className="linkbtn" style={{ margin: 0 }} onClick={() => up({ mem: { on: false, by: {} } })}>Forget everything</button>}
         </div>
-        <p className="note">{p.name} never decides: clinician dates and REBOUND's rules do. With AI phrasing on, the rules' answer and your last few lines go to Workers AI to be re-said in this tone; the reply is used only if it keeps the decision and every date, adds no number and passes the 7 guards. Red flags and words about self-harm never go to the AI. Memory is off unless you turn it on; it stays on this phone and Forget everything erases it. Demo.</p>
+        <p className="danger-line">In danger or thinking about hurting yourself? <a href="tel:988">988</a> (US) · <a href="tel:3114">3114</a> (France) · Emergency: <a href="tel:911">911</a> / <a href="tel:112">112</a></p>
+        <p className="note">{p.name} never decides: clinician dates and REBOUND's rules do. With AI phrasing on, the rules' answer and your last few lines go to Workers AI to be re-said in this tone; the reply is used only if it keeps the decision and every date, adds no number and passes the 7 guards. What you write is also screened by AI for signs of danger; it can only raise an alarm, never answer or calm one. With AI off, what you type stays on the phone and only the fixed list listens. Voice typing uses your browser's own service. The replies to warning signs and self-harm are fixed text. Memory is off unless you turn it on; it stays on this phone and Forget everything erases it. Demo.</p>
       </section>
     </>
   );

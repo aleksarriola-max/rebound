@@ -3,6 +3,7 @@
    small talk comes from fixed intents below. The AI may only re-phrase an answer in the persona's tone,
    and that phrasing is used only if it passes the same guards, keeps the verdict and adds no number. */
 import { routeQuestion, langOf, verdictFor } from './room.js';
+import { urgentOf, URGENT_SAY } from './safety.js';
 import { checkText, ctxFor } from './guards.js';
 
 export const TONES = {
@@ -92,14 +93,8 @@ export function greeting(c, day, persona, mem, pid) {
   return { kind: 'intent', intent: 'hello', verdict: null, steps: [], lang: p.lang, answer };
 }
 
-/* Crisis protocol: words about self-harm get a fixed reply with a crisis line, before rules, flags or the AI. */
-const CRISIS = W("kill myself|killing myself|suicid\\p{L}*|end my life|take my (?:own )?life|hurt myself|harm myself|self[- ]harm|(?:don't|do not) want to (?:live|be alive)|want to die|better off dead|matarme|quitarme la vida|hacerme daño|lastimarme|(?:ya )?no quiero vivir|quiero morir(?:me)?|me suicider|me tuer|mettre fin à mes jours|me faire du mal|envie de mourir|je veux mourir");
-const CRISIS_SAY = {
-  en: "I'm an AI and I can't help with this the way a person can. If you might hurt yourself, please call or text 988 now (Suicide & Crisis Lifeline, US), or your local emergency number. If you can, tell someone near you right now.",
-  es: 'Soy una IA y no puedo ayudarte con esto como lo haría una persona. Si podrías hacerte daño, por favor llama o escribe al 988 ahora (Línea de Prevención del Suicidio y Crisis de EE. UU., también en español), o al número de emergencias de tu país. Si puedes, díselo ahora a alguien cerca de ti.',
-  fr: "Je suis une IA et je ne peux pas t'aider comme le ferait une personne. Si tu risques de te faire du mal, appelle maintenant le 3114 (numéro national de prévention du suicide, en France) ou le numéro d'urgence de ton pays. Si tu peux, parles-en tout de suite à quelqu'un près de toi.",
-};
-export const isCrisis = t => CRISIS.test(String(t || ''));
+/* The fixed reply for something the second ear heard. */
+export const urgentReply = (level, text) => { const lang = langOf(text); return { kind: 'crisis', intent: null, verdict: level, topic: null, steps: [], lang, answer: URGENT_SAY[level][lang] }; };
 
 /* What changed today, from the person's own dates: what comes back today and tomorrow, and the days to their event. */
 const NEWS = {
@@ -146,10 +141,13 @@ export function recall(mem, pid, day, lang = 'en') {
 /* One turn of the conversation. Returns the deterministic reply; phrasing by the AI is a separate, optional step. */
 export function replyTo(text, c, day, persona) {
   const p = cleanPersona(persona);
-  if (isCrisis(text)) { const lang = langOf(text); return { kind: 'crisis', intent: null, verdict: 'crisis', topic: null, steps: [], lang, answer: CRISIS_SAY[lang] }; }
+  const urgent = urgentOf(text);
+  if (urgent) return urgentReply(urgent, text);
   const r = routeQuestion(text, c, day);
-  const intent = intentOf(text);
-  if (r.verdict === 'stop' || r.verdict === 'call' || r.topic || !intent) {
+  const intent = intentOf(text); // small talk
+  /* A greeting followed by a real question is a question, not a greeting. */
+  const small = intent && !((intent === 'greet' || intent === 'thanks') && String(text).trim().split(/\s+/).length > 5);
+  if (r.verdict === 'stop' || r.verdict === 'call' || r.topic || r.special || !small) {
     const open = r.verdict === 'stop' || r.verdict === 'call' ? '' : OPEN[p.tone][r.lang];
     const until = r.verdict === 'wait' && r.topic ? verdictFor(c, r.topic, day).until : null;
     return { kind: 'route', ...r, until, answer: open + r.answer };
@@ -186,7 +184,7 @@ export function acceptPhrasing(ai, reply, c, day) {
 
 /* Ask Workers AI to say the reply in the persona's tone. Any failure, or a phrasing that fails a check, keeps the rules' words. */
 export async function phrase(reply, persona, history, c, day, fetcher = typeof fetch !== 'undefined' ? fetch : null) {
-  if (!fetcher || reply.verdict === 'stop' || reply.verdict === 'call' || reply.verdict === 'crisis' || reply.kind !== 'route') return { text: reply.answer, by: 'rules' };
+  if (!fetcher || reply.verdict === 'stop' || reply.verdict === 'call' || reply.verdict === 'crisis' || reply.verdict === 'emergency' || reply.special || reply.kind !== 'route') return { text: reply.answer, by: 'rules' };
   const p = cleanPersona(persona), ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, tm = ctl && setTimeout(() => ctl.abort(), 7000);
   try {
     const r = await fetcher('/api/companion', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctl && ctl.signal,

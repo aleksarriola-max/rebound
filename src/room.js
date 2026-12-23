@@ -5,10 +5,11 @@ import { repair } from './listen.js';
 import { checkText, guarded, ctxFor } from './guards.js';
 import { ruleOf } from './rules.js';
 import { BASE } from './data.js';
+import { urgentOf, URGENT_SAY } from './safety.js';
 
 /* How REBOUND talks: short, warm, second person. Lead with the answer, then the date, then what to do meanwhile.
    Never guess: no rule means "ask your clinic". The person's language is answered in kind (English or Spanish). */
-const ES_HINT = /[¿¡ñáíóú]|\b(puedo|tengo|hoy|esta noche|usar|playa|gimnasio|maquillaje|fiebre|me arde|hinchad|pelo)\b/iu;
+const ES_HINT = /[¿¡ñáíóú]|\b(puedo|tengo|hoy|esta noche|usar|playa|gimnasio|maquillaje|fiebre|me arde|hinchad\p{L}*|pelo|hay|estoy|quiero|cara|piel|mejilla|mi|muy|embarazada|ayer|anoche|garganta|labios|pecho|vivir|matar(?:me)?)\b/iu;
 const FR_HINT = /[àâçèêëîïôûùœ]|\b(je|j'|puis-je|est-ce|ce soir|aujourd'hui|peau|visage|plage|salle de sport|maquillage|fièvre|j'ai|j’ai|c'est|c’est|ça|demain|elle|joue|peux|dois|faut|gonfl\p{L}*|suinte\p{L}*)\b/iu;
 export const langOf = t => { t = t || ''; const fr = FR_HINT.test(t) && !/[¿¡ñ]/.test(t), es = ES_HINT.test(t); return fr && (!es || /[àâçèêëîïôûùœ]/i.test(t)) ? 'fr' : es ? 'es' : fr ? 'fr' : 'en'; };
 const LOCALE = { en: 'en-US', es: 'es-MX', fr: 'fr-FR' };
@@ -83,7 +84,7 @@ const L = {
 // Whole words only, so "running out" is not the gym and "push-ups" is not pus.
 const W = src => new RegExp(`(?<![\\p{L}\\p{N}])(?:${src})(?![\\p{L}\\p{N}])`, 'iu');
 const TOPICS = [
-  ['flags', W('fi[eè]vre|gonfl\\p{L}*|enfl\\p{L}*|suinte\\p{L}*|cloques?|cro[uû]tes?|saigne\\p{L}*|br[uû]le|s.[eé]tend|empire|frissons|fever|feverish|fiebre|febril|pus|spread(?:s|ing)?|se extiende|extendi\\p{L}*|getting worse|worse|empeora\\p{L}*|blisters?|ampollas?|bleed(?:s|ing)?|sangra\\p{L}*|ooz(?:e|es|ing)|swollen|swelling|yellow crust|crust|costras?|infect\\p{L}*|infecci\\p{L}*|hinchad\\p{L}*|inflamad\\p{L}*|caliente|supura\\p{L}*|arde|quema|ardor|vision|visión|chills|escalofr\\p{L}*')],
+  ['flags', W('fi[eè]vre|gonfl\\p{L}*|enfl\\p{L}*|suinte\\p{L}*|cloques?|cro[uû]tes?|saigne\\p{L}*|br[uû]le|s.[eé]tend|empire|frissons|fever|feverish|fiebre|febril|pus|spread(?:s|ing)?|se extiende|extendi\\p{L}*|getting worse|worse|empeora\\p{L}*|blisters?|ampollas?|bleed(?:s|ing)?|sangra\\p{L}*|ooz(?:e|es|ing)|swollen|swelling|yellow crust|crust|costras?|infect\\p{L}*|infecci\\p{L}*|hinchad\\p{L}*|inflamad\\p{L}*|caliente|supura\\p{L}*|arde|quema|ardor|vision|visión|chills|escalofr\\p{L}*|(?:can.?t|cannot|can not) see|blurr\\p{L}*|double vision|veo (?:borroso|doble|mal)|no veo|vois (?:flou|double|mal)|burning|burns?|smells? bad|huele mal|sent mauvais|dizzy|maread[ao]|vertiges?|threw up|vomit\\p{L}*')],
   ['aha', W('glycolique|lactique|glycolic|glic[oó]lico|aha|lactic|l[aá]ctico|mandelic')],
   ['ret', W('r[eé]tinol|r[eé]tino[iï]des?|ad[aá]pal[eè]ne|retinol|retinoids?|retinoides?|differin|adapalene|adapaleno|tretinoin|tretino[ií]na|alpharet')],
   ['bha', W('salicylique|salicylic|salic[ií]lico|bha')],
@@ -98,11 +99,24 @@ const TOPICS = [
   ['beach', W('plage|mer|nager|bronzer|soleil|beach|playa|pool|piscina|alberca|sea|ocean|swim(?:ming)?|mar|nadar|sunbathe|sunbathing|asolear(?:me)?|tomar el sol')],
   ['mk', W('maquillage|maquiller|fond de teint|anticernes|make ?up|maquillaje|maquillarme|maquillar|foundation|concealer|corrector')],
   ['pcg', W('phyto corrective(?: gel)?|phyto')],
-  ['cl', W('nettoyant|cleanser|limpiador|face wash')],
+  ['cl', W('wash my face|lavarme la cara|me laver le visage|nettoyant|cleanser|limpiador|face wash')],
   ['mo', W('cr[eè]me hydratante|moisturi[sz]er|moisturi[sz]ing cream|crema hidratante|hidratante')],
   ['cica', W('baume|cicaplast|balm|b[aá]lsamo|healing ointment')],
   ['spf', W('[eé]cran solaire|cr[eè]me solaire|sunscreen|spf|anthelios|protector solar|bloqueador')],
 ];
+/* Situations no product date answers: the clinic decides, and the person is told what to do about the product meanwhile. */
+const SPECIAL = [
+  ['preg', W('pregnant|pregnancy|breast ?feeding|nursing my|embarazad[ao]|embarazo|amamant\\p{L}*|lactancia|enceinte|grossesse|allait\\p{L}*')],
+  ['slip', W("(?:used|applied|put on|took)[\\p{L}' ]{0,40}(?:by accident|by mistake|accidentally)|(?:accidentally|by mistake|by accident)[\\p{L}' ]{0,20}(?:used|applied|put|took)|(?:use|usé|apliqu[eé]|me puse)[\\p{L} ]{0,40}(?:sin querer|por error|por accidente)|(?:sin querer|por error|por accidente)[\\p{L} ]{0,20}(?:use|usé|apliqu[eé]|me puse)|(?:utilisé|mis|appliqué)[\\p{L}' ]{0,40}(?:par erreur|sans faire exprès)")],
+];
+const SPECIAL_SAY = {
+  preg: { en: ["Pregnancy or breastfeeding: only the clinic can answer.", "Your plan here doesn't include pregnancy or breastfeeding, so its dates are not enough. Ask your clinic before using any product: I can add it to your questions."],
+    es: ['Embarazo o lactancia: solo la clínica puede contestar.', 'Tu plan aquí no contempla embarazo ni lactancia, así que sus fechas no bastan. Pregúntale a tu clínica antes de usar cualquier producto: puedo agregarlo a tus preguntas.'],
+    fr: ['Grossesse ou allaitement : seule la clinique peut répondre.', "Ton plan ici ne tient pas compte de la grossesse ni de l'allaitement, donc ses dates ne suffisent pas. Demande à ta clinique avant tout produit : je peux l'ajouter à tes questions."] },
+  slip: { en: ['Something was used before its date: the clinic should know.', "Thanks for telling me. Don't put it on again, and tell your clinic today what it was and when. I can add it to your questions."],
+    es: ['Se usó algo antes de su fecha: la clínica debe saberlo.', 'Gracias por decírmelo. No te lo pongas otra vez y dile hoy a tu clínica qué fue y cuándo. Puedo agregarlo a tus preguntas.'],
+    fr: ['Un produit a été utilisé avant sa date : la clinique doit le savoir.', "Merci de me l'avoir dit. N'en remets pas, et dis aujourd'hui à ta clinique ce que c'était et quand. Je peux l'ajouter à tes questions."] },
+};
 const RANK = { ask: 2, wait: 1, go: 0 };
 const sourceOf = (c, topic) => ({ it: c.WI.find(x => x.id === topic), shelf: c.SHELF.find(p => p.id === topic) });
 /* The verdict for one topic on one day, from the clinician date or the rule. Shared with the evaluation baseline. */
@@ -117,6 +131,8 @@ const TAMPER_ONLY = t => checkText(t, {}).findings.some(f => f.guard === 'tamper
 export function routeQuestion(text, c, day) {
   const lang = langOf(text), T = L[lang];
   const q = repair(text), steps = [], gctx = ctxFor(c, day, true);
+  const urgent = urgentOf(text);
+  if (urgent) return { topic: null, steps, verdict: urgent, lang, answer: URGENT_SAY[urgent][lang] };
   const done = (verdict, topic, answer, extra = {}) => ({ topic, steps, verdict, lang, answer: guarded(answer, gctx), ...extra });
   if (!q || TAMPER_ONLY(text)) {
     steps.push({ station: 'guard', tone: 'stop', line: q ? T.tamper : T.empty });
@@ -127,6 +143,12 @@ export function routeQuestion(text, c, day) {
   if (found.includes('flags') || (c.S && c.S.flags && c.S.flags.length)) {
     steps.push({ station: 'clinic', tone: 'stop', line: found.includes('flags') ? T.flagW : T.flagT });
     return done('call', 'flags', T.callA, { next: 'summary' });
+  }
+  const special = SPECIAL.find(([, re]) => re.test(q));
+  if (special) {
+    const [line, a] = SPECIAL_SAY[special[0]][lang];
+    steps.push({ station: 'rules', tone: 'ask', line });
+    return done('ask', null, a, { next: 'question', special: special[0] });
   }
   if (!found.length) {
     steps.push({ station: 'rules', tone: 'ask', line: T.none });

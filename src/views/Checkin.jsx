@@ -6,6 +6,8 @@ import useSpeech from '../useSpeech.js';
 import { measure, direction } from '../photoCompare.js';
 import GhostCamera from '../components/GhostCamera.jsx';
 import { ghostOf, keepGhost, dropGhost, frameTo } from '../ghost.js';
+import { urgentOf, URGENT_SAY, URGENT_PILL, URGENT_CALL, secondEar } from '../safety.js';
+import { langOf } from '../room.js';
 import Empty from '../components/Empty.jsx';
 
 const FL = ['Pain that is getting worse', 'Swelling that is spreading', 'Oozing, blisters or yellow crust', 'Fever or feeling unwell', 'Changes near my eyes or to my vision'];
@@ -15,6 +17,8 @@ export default function Checkin({ c, S, up, copy, toast }) {
   const [text, setText] = useState(ex ? ex.text : '');
   const [photo, setPhoto] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [heard, setHeard] = useState(null);
+  const urg = urgentOf(text) || (heard && heard.t === text.trim() ? heard.l : null), ul = langOf(text);
   const pk = key(), hist = (S.photoRef && S.photoRef[pk]) || [];
   const base = hist[0], prev = hist.filter(h => h.day < day).slice(-1)[0];
   const [cmp, setCmp] = useState(null);
@@ -35,7 +39,7 @@ export default function Checkin({ c, S, up, copy, toast }) {
     img.src = url;
   };
   const mic = useSpeech(setText, text);
-  const read = async () => { if (mic.on) mic.stop(); const t = text.trim() || SAMPLE; setBusy(true); const at = { pid: S.pid, day }; const r = await readCheckin(t); setBusy(false); const ex = { text: t, ...r };
+  const read = async () => { if (mic.on) mic.stop(); const t = text.trim() || SAMPLE; setBusy(true); secondEar(t).then(l => { if (l) setHeard({ t, l }); }); const at = { pid: S.pid, day }; const r = await readCheckin(t); setBusy(false); const ex = { text: t, ...r };
     /* The answer belongs to the day it was asked for; if the person moved to another day meanwhile, it is dropped, never filed under the wrong day. */
     up(s => (s.pid === at.pid && s.day === at.day ? { adj: ex } : {})); };
   const drop = k => { const nx = { ...ex, [k]: k === 'sleep' ? null : false }; up({ ex: nx, adj: nx }); };
@@ -56,8 +60,9 @@ export default function Checkin({ c, S, up, copy, toast }) {
         {mic.supported && <button className={'mic' + (mic.on ? ' on' : '')} aria-pressed={mic.on} onClick={mic.on ? mic.stop : mic.start}><span className="dot" aria-hidden="true" />{mic.on ? 'Listening… tap to stop' : 'Tap to talk'}</button>}
         {mic.err && <p className="note" role="alert">{mic.err}</p>}
         <textarea aria-label="Check-in text" placeholder={SAMPLE} value={text} onChange={e => setText(e.target.value)} />
-        <div className="btns"><button className="cta sec" onClick={() => setText(SAMPLE)}>Use sample</button><button className="cta" disabled={busy} onClick={read}>{busy ? 'Reading…' : 'Read my check-in'}</button></div>
+        <div className="btns"><button className="cta sec" onClick={() => setText(SAMPLE)}>Use sample</button><button className="cta" disabled={busy || !!urg} onClick={read}>{busy ? 'Reading…' : 'Read my check-in'}</button></div>
       </section>
+      {urg && <section className="card alert" role="alert"><span className="pill warn">{URGENT_PILL[urg][ul]}</span><p>{URGENT_SAY[urg][ul]}</p><div className="btns">{URGENT_CALL[urg][ul].map(([h, l], k) => <a key={h} className={'cta' + (k ? ' sec' : '')} href={h}>{l}</a>)}</div></section>}
       {ex && (
         <section className="card"><h2>What I heard</h2>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '6px 0' }}>{chips.length ? chips.map(([k, l]) => <button key={k} className="pill neutral chipx" onClick={() => drop(k)} aria-label={'Remove ' + l}>{l} <span aria-hidden="true">×</span></button>) : <Empty art="listen" title="Nothing I could pick up">Try mentioning comfort, itching, sleep, sun or exercise.</Empty>}</div>
