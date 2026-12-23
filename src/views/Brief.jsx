@@ -63,6 +63,7 @@ export const RESPONSIBLE = [
   { k: 'Medical ethics', built: true, how: 'The clinician’s instructions always come first. Plain rules decide anything safety-related. The AI only puts the decision into words. Anything without a rule goes back to the clinic.', tab: ['maya', 'rules'], cta: 'See every rule and its source' },
   { k: 'Human oversight', built: true, how: 'A change in direction, or a ticked warning sign, sends one summary to the clinic. The person and the clinic decide; REBOUND never does.', tab: ['maya', 'clinic'], cta: 'See the clinic view' },
   { k: 'Data privacy', built: true, how: 'Photos never leave the phone. A shared link carries only the recovery day and what the person chose to share, with no name, ratings or photos, and it expires. Export and delete are designed for the production build.', tab: ['maya', 'passport'], cta: 'See sharing' },
+  { k: 'Says it is an AI, with a crisis protocol', built: true, how: 'The companion opens every conversation by saying it is an AI, not a person or a professional, and names that claim a medical role are refused. Words about self-harm in English, Spanish or French get a fixed reply with a crisis line (988 in the US, 3114 in France) and never reach the AI. Built with California’s companion-chatbot law (SB 243) in mind.', tab: ['maya', 'talk'], cta: 'Talk to the companion' },
   { k: 'AI that can be checked', built: true, how: `Every AI sentence passes ${GUARDS.length} safety checks before it is shown. A live exam of ${CASES.length} written cases runs in the app.`, tab: ['maya', 'proof'], cta: 'Run the exam' },
 ];
 
@@ -75,6 +76,7 @@ export const NVIDIA = [
 ];
 
 export const ASKS = [
+  { t: 'WhatsApp from the clinic QR (designed)', s: 'The patient scans a QR at the clinic and the companion continues on WhatsApp, the way Bot MD follows up on Allergan procedures. Same rules and checks; needs the WhatsApp Business API, not built.' },
   { t: 'Procedure-tagged product data', s: 'SkinCeuticals already publishes, per procedure, which products are tested for the recovery period. As data, that would turn REBOUND\'s demo rules into brand-backed ones. Built for one product: Phyto Corrective Gel now carries a brand-tested rule with its public source.' },
   { t: 'One rule source for clinic and shelf', s: 'Our demo rule holds hydrating serums until day 3, while SkinCeuticals positions Hydrating B5 and Phyto Corrective for use right after procedures. A dermatology review should settle such conflicts once, for every clinic.' },
   { t: 'Which products are still sold where', s: 'While choosing products we found items discontinued in one country and sold in another, such as the Vichy clay mask. A shelf check must know the person\'s market.' },

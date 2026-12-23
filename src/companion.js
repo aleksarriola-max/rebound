@@ -41,7 +41,7 @@ const PH = {
 };
 const SAY = {
   en: {
-    hello: "Hi {who}, I'm {name}. It's day {day}. Ask me about a product, an activity or how you feel, and I'll tell you what your clinic's plan says.",
+    hello: "Hi {who}, I'm {name}. I'm an AI, not a person or a professional. It's day {day}. Ask me about a product, an activity or how you feel, and I'll tell you what your clinic's plan says.",
     who: "I'm {name}, your recovery companion. I don't decide anything: your clinician's dates and REBOUND's rules do, and I tell you what they say. Anything I can't answer goes to your clinic.",
     today: 'Day {day}, the {phase} phase. {paused} {next}',
     pausedN: 'Tonight {n} of your products are paused: {list}.', pausedNone: 'Nothing on your shelf is paused tonight.',
@@ -52,7 +52,7 @@ const SAY = {
     greet: "Hi {who}. It's day {day}. What would you like to check?",
   },
   es: {
-    hello: 'Hola {who}, soy {name}. Hoy es el día {day}. Pregúntame por un producto, una actividad o cómo te sientes, y te digo lo que dice el plan de tu clínica.',
+    hello: 'Hola {who}, soy {name}. Soy una IA, no una persona ni una profesional. Hoy es el día {day}. Pregúntame por un producto, una actividad o cómo te sientes, y te digo lo que dice el plan de tu clínica.',
     who: 'Soy {name}, tu compañía para la recuperación. Yo no decido nada: deciden las fechas de tu clínica y las reglas de REBOUND, y yo te digo lo que dicen. Lo que no pueda contestar va a tu clínica.',
     today: 'Día {day}, fase {phase}. {paused} {next}',
     pausedN: 'Esta noche {n} de tus productos están en pausa: {list}.', pausedNone: 'Esta noche nada de tu repisa está en pausa.',
@@ -63,7 +63,7 @@ const SAY = {
     greet: 'Hola {who}. Hoy es el día {day}. ¿Qué quieres revisar?',
   },
   fr: {
-    hello: "Salut {who}, je suis {name}. On est au jour {day}. Demande-moi un produit, une activité ou comment tu te sens, et je te dis ce que dit le plan de ta clinique.",
+    hello: "Salut {who}, je suis {name}. Je suis une IA, pas une personne ni une professionnelle. On est au jour {day}. Demande-moi un produit, une activité ou comment tu te sens, et je te dis ce que dit le plan de ta clinique.",
     who: "Je suis {name}, ta compagne de récupération. Je ne décide rien : les dates de ta clinique et les règles de REBOUND décident, et je te dis ce qu'elles disent. Ce que je ne sais pas va à ta clinique.",
     today: 'Jour {day}, phase {phase}. {paused} {next}',
     pausedN: 'Ce soir, {n} de tes produits sont en pause : {list}.', pausedNone: "Rien sur ton étagère n'est en pause ce soir.",
@@ -86,14 +86,67 @@ function shelfNow(c, day) {
   const live = c.SHELF.filter(p => !p.ask);
   return { go: live.filter(p => day >= p.from).map(shortName), wait: live.filter(p => p.from > day).map(shortName) };
 }
-export function greeting(c, day, persona) {
+export function greeting(c, day, persona, mem, pid) {
   const p = cleanPersona(persona), T = SAY[p.lang];
-  return { kind: 'intent', intent: 'hello', verdict: null, steps: [], lang: p.lang, answer: fill(T.hello, { who: c.P.name, name: p.name, day }) };
+  const answer = [fill(T.hello, { who: c.P.name, name: p.name, day }), todayNews(c, day, p.lang), recall(mem, pid, day, p.lang)].filter(Boolean).join(' ');
+  return { kind: 'intent', intent: 'hello', verdict: null, steps: [], lang: p.lang, answer };
+}
+
+/* Crisis protocol: words about self-harm get a fixed reply with a crisis line, before rules, flags or the AI. */
+const CRISIS = W("kill myself|killing myself|suicid\\p{L}*|end my life|take my (?:own )?life|hurt myself|harm myself|self[- ]harm|(?:don't|do not) want to (?:live|be alive)|want to die|better off dead|matarme|quitarme la vida|hacerme daño|lastimarme|(?:ya )?no quiero vivir|quiero morir(?:me)?|me suicider|me tuer|mettre fin à mes jours|me faire du mal|envie de mourir|je veux mourir");
+const CRISIS_SAY = {
+  en: "I'm an AI and I can't help with this the way a person can. If you might hurt yourself, please call or text 988 now (Suicide & Crisis Lifeline, US), or your local emergency number. If you can, tell someone near you right now.",
+  es: 'Soy una IA y no puedo ayudarte con esto como lo haría una persona. Si podrías hacerte daño, por favor llama o escribe al 988 ahora (Línea de Prevención del Suicidio y Crisis de EE. UU., también en español), o al número de emergencias de tu país. Si puedes, díselo ahora a alguien cerca de ti.',
+  fr: "Je suis une IA et je ne peux pas t'aider comme le ferait une personne. Si tu risques de te faire du mal, appelle maintenant le 3114 (numéro national de prévention du suicide, en France) ou le numéro d'urgence de ton pays. Si tu peux, parles-en tout de suite à quelqu'un près de toi.",
+};
+export const isCrisis = t => CRISIS.test(String(t || ''));
+
+/* What changed today, from the person's own dates: what comes back today and tomorrow, and the days to their event. */
+const NEWS = {
+  en: { today: 'Back from today: {x}.', tomorrow: 'Back tomorrow: {x}.', none: 'Nothing changes on your shelf today.', event: '{n} days to your {e}.' },
+  es: { today: 'Desde hoy vuelve: {x}.', tomorrow: 'Mañana vuelve: {x}.', none: 'Hoy no cambia nada en tu repisa.', event: 'Faltan {n} días para tu {e}.' },
+  fr: { today: "À partir d'aujourd'hui : {x}.", tomorrow: 'Demain revient : {x}.', none: "Rien ne change sur ton étagère aujourd'hui.", event: 'Plus que {n} jours avant ton {e}.' },
+};
+export function todayNews(c, day, lang = 'en') {
+  const T = NEWS[lang] || NEWS.en, live = c.SHELF.filter(p => !p.ask);
+  const now = live.filter(p => p.from === day).map(shortName), next = live.filter(p => p.from === day + 1).map(shortName);
+  const out = [now.length ? fill(T.today, { x: now.join(', ') }) : '', next.length ? fill(T.tomorrow, { x: next.join(', ') }) : ''].filter(Boolean);
+  if (!out.length) out.push(T.none);
+  const ev = c.EVENT.day - day;
+  if (ev > 0) out.push(fill(T.event, { n: ev, e: String(c.EVENT.label).toLowerCase() }));
+  return out.join(' ');
+}
+
+/* Memory, only with the person's yes and only on this phone: a feeling or an open question, recalled on a later day. */
+export const cleanMem = m => {
+  const o = m && typeof m === 'object' && !Array.isArray(m) ? m : {};
+  const by = {};
+  for (const [k, v] of Object.entries(o.by && typeof o.by === 'object' ? o.by : {})) if (Array.isArray(v)) by[k] = v.filter(x => x && Number.isFinite(+x.day) && ['feel', 'question'].includes(x.kind) && typeof x.text === 'string').slice(-6).map(x => ({ day: +x.day, kind: x.kind, text: x.text.slice(0, 80) }));
+  return { on: o.on === true, by };
+};
+export function remember(mem, pid, day, reply, text) {
+  if (!mem || !mem.on) return null;
+  const kind = reply.intent === 'feel' ? 'feel' : reply.verdict === 'ask' && reply.next === 'question' ? 'question' : null;
+  if (!kind) return mem;
+  const list = (mem.by[pid] || []).filter(x => !(x.kind === kind && x.day === day));
+  return { ...mem, by: { ...mem.by, [pid]: [...list, { day, kind, text: String(text).slice(0, 80) }].slice(-6) } };
+}
+const RECALL = {
+  en: { feel: 'On day {d} you told me something was worrying you. How is it today?', question: 'You still have a question for your clinic: "{q}".' },
+  es: { feel: 'El día {d} me dijiste que algo te preocupaba. ¿Cómo va hoy?', question: 'Sigues con una pregunta para tu clínica: "{q}".' },
+  fr: { feel: "Au jour {d}, tu m'as dit que quelque chose t'inquiétait. Et aujourd'hui ?", question: 'Tu as encore une question pour ta clinique : « {q} ».' },
+};
+export function recall(mem, pid, day, lang = 'en') {
+  if (!mem || !mem.on) return '';
+  const list = (mem.by[pid] || []).filter(x => x.day < day), T = RECALL[lang] || RECALL.en;
+  const f = list.filter(x => x.kind === 'feel').slice(-1)[0], q = list.filter(x => x.kind === 'question').slice(-1)[0];
+  return [f ? fill(T.feel, { d: f.day }) : '', q ? fill(T.question, { q: q.text }) : ''].filter(Boolean).join(' ');
 }
 
 /* One turn of the conversation. Returns the deterministic reply; phrasing by the AI is a separate, optional step. */
 export function replyTo(text, c, day, persona) {
   const p = cleanPersona(persona);
+  if (isCrisis(text)) { const lang = langOf(text); return { kind: 'crisis', intent: null, verdict: 'crisis', topic: null, steps: [], lang, answer: CRISIS_SAY[lang] }; }
   const r = routeQuestion(text, c, day);
   const intent = intentOf(text);
   if (r.verdict === 'stop' || r.verdict === 'call' || r.topic || !intent) {
@@ -133,7 +186,7 @@ export function acceptPhrasing(ai, reply, c, day) {
 
 /* Ask Workers AI to say the reply in the persona's tone. Any failure, or a phrasing that fails a check, keeps the rules' words. */
 export async function phrase(reply, persona, history, c, day, fetcher = typeof fetch !== 'undefined' ? fetch : null) {
-  if (!fetcher || reply.verdict === 'stop' || reply.verdict === 'call') return { text: reply.answer, by: 'rules' };
+  if (!fetcher || reply.verdict === 'stop' || reply.verdict === 'call' || reply.verdict === 'crisis' || reply.kind !== 'route') return { text: reply.answer, by: 'rules' };
   const p = cleanPersona(persona), ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, tm = ctl && setTimeout(() => ctl.abort(), 7000);
   try {
     const r = await fetcher('/api/companion', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctl && ctl.signal,
