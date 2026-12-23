@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import Chart from './Chart.jsx';
 import { FRAMES, frameUrl, toneOf } from './HealSequence.jsx';
+import { logEvent } from '../tester.js';
 
 /* The one scene: the person makes Maya's call and sees what it costs. Every number comes from her plan and the
    demo model (whatIf); nothing here is written by hand. */
@@ -25,8 +26,8 @@ export default function TheCall({ c, initial = null, onAsk, onOpen }) {
       <p className="scene">Maya had a skin procedure at a clinic {s.day} days ago. Her skin still feels warm. A friend says her glycolic serum will fade her marks faster.</p>
       <h2>Tonight, should she use it?</h2>
       <div className="callbtns" role="group" aria-label="Make Maya's call">
-        <button className={'cta ' + (pick === 'use' ? 'dark' : 'sec')} aria-pressed={pick === 'use'} onClick={() => setPick('use')}>Use it tonight</button>
-        <button className={'cta ' + (pick === 'wait' ? 'dark' : 'sec')} aria-pressed={pick === 'wait'} onClick={() => setPick('wait')}>Wait</button>
+        <button className={'cta ' + (pick === 'use' ? 'dark' : 'sec')} aria-pressed={pick === 'use'} onClick={() => { setPick('use'); logEvent('call', 'use'); }}>Use it tonight</button>
+        <button className={'cta ' + (pick === 'wait' ? 'dark' : 'sec')} aria-pressed={pick === 'wait'} onClick={() => { setPick('wait'); logEvent('call', 'wait'); }}>Wait</button>
       </div>
       {pick && (
         <div className="consequence">

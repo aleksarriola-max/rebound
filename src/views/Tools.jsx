@@ -4,6 +4,7 @@ import React from 'react';
 import Icon from '../components/Icon.jsx';
 import { questionsFor } from '../teach.js';
 import { PATIENTS, LEARN } from '../data.js';
+import { TesterResults } from '../components/Tester.jsx';
 
 const Back = ({ go }) => <button className="back" onClick={() => go('more')}>‹ More</button>;
 
@@ -25,6 +26,7 @@ export function More({ c, S, up, go, openPharm, loadPersona, restart, resetDemo 
         <Item t="Clinic triage (demo)" s="What the clinic sees each morning" tab="clinic" i={<Icon n="clinic" />} />
         <Item t="Pharmacist counter (demo)" s="Scan a passport, check what is on the counter" i={<Icon n="pharmacy" />} onClick={openPharm} />
       </div>
+      <TesterResults />
       <section className="card"><h2>Switch demo persona</h2>
         <div className="btns"><button className={'cta ' + (S.pid === 'maya' ? 'dark' : 'sec')} onClick={() => loadPersona('maya')}>Maya</button><button className={'cta ' + (S.pid === 'jordan' ? 'dark' : 'sec')} onClick={() => loadPersona('jordan')}>Jordan</button><button className={'cta ' + (S.pid === 'samuel' ? 'dark' : 'sec')} onClick={() => loadPersona('samuel')}>Samuel</button></div>
         <button className="cta sec" style={{ marginTop: 8 }} onClick={restart}>Back to start screen</button>

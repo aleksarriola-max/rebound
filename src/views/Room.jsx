@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { routeQuestion } from '../room.js';
 import Presenter from '../components/Presenter.jsx';
 import useSpeech from '../useSpeech.js';
+import { logEvent } from '../tester.js';
 
 /* The Recovery Room: ask REBOUND anything about your recovery and watch the question travel its crew.
    Live 3D where the device can, the rendered poster where it can't; the journey and captions are the same. */
@@ -47,6 +48,7 @@ export default function Room({ c, S, go, up }) {
     if (mic.on) mic.stop();
     timers.current.forEach(clearTimeout); timers.current = [];
     const r = routeQuestion(t, c, S.day);
+    logEvent('room', r.verdict);
     setQ(t); setRes(r); setStep(-1); setAdded(false);
     r.steps.forEach((s, i) => timers.current.push(setTimeout(() => { setStep(i); scene.current && scene.current.focus(s.station); }, 300 + i * 1300)));
     timers.current.push(setTimeout(() => { setStep(r.steps.length); scene.current && scene.current.focus(null); }, 300 + r.steps.length * 1300));
