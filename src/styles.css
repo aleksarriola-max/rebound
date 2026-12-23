@@ -599,3 +599,33 @@ input[type=checkbox]{width:22px;height:22px}
 .bbar{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 52px;gap:10px;align-items:center;margin:8px 0;font-size:14px}.bbar i{height:10px;border-radius:6px;background:var(--track);overflow:hidden}.bbar em{display:block;height:100%;background:var(--me);border-radius:6px}.bbar b{text-align:right;font-variant-numeric:tabular-nums}
 .checkline{display:flex;gap:10px;align-items:flex-start;padding:7px 0;line-height:1.4}.checkline input{flex:none;margin-top:1px}
 .card select{width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+
+/* One bottle, three answers */
+.onebottle{background:#0E1B2B;color:#fff;margin:-12px -14px 0;padding:8px 20px 26px}
+.onebottle h2{font:700 27px/1.1 var(--disp);margin:0 0 8px;text-wrap:balance}.onebottle p{color:#C3CEDB;margin:0 0 12px}
+.ob-stage{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:8px;margin:4px 0 14px}
+.bottle{width:100%;max-height:230px;overflow:visible}.bt-ring{stroke:#8FA3B8;transition:stroke .3s}.bt-wave{stroke:#fff;opacity:0}
+.bottle[data-st=wait] .bt-ring{stroke:#F2B45C}.bottle[data-st=go] .bt-ring{stroke:#5FD39A}.bottle[data-st=call] .bt-ring{stroke:#FF8F86}
+.bottle.near .bt-wave{animation:bt-wave .7s ease-out}@keyframes bt-wave{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.9)}}.bt-wave{transform-origin:118px 110px}
+.ob-phone{justify-self:center;width:100%;max-width:170px;min-height:206px;border:6px solid #2A3B4E;border-radius:26px;background:#17293C;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:5px;padding:12px 8px;animation:ob-in .45s var(--ease)}
+@keyframes ob-in{from{transform:translateX(34px)}to{transform:none}}
+.ob-phone b{font:700 30px/1 var(--disp)}.ob-phone span{font-weight:600}.ob-phone small{font-size:13px}.ob-phone i{font-style:normal;font-size:12px}
+.ob-phone[data-st=wait]{background:#FBD9A2;color:#3B2100}.ob-phone[data-st=go]{background:#B5EFCF;color:#06301C}
+.ob-who{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ob-who button{border:1px solid #6B8099;background:transparent;color:#fff;border-radius:12px;padding:10px 6px;min-height:58px;line-height:1.25}.ob-who button b{display:block;font-size:16px}.ob-who button span{font-size:12px}
+.ob-who button[aria-pressed=true]{background:#fff;color:#0E1B2B;border-color:#fff}
+.ob-who.light{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}.ob-who.light button{color:var(--ink);border-color:var(--mute)}.ob-who.light button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.onebottle .ob-end{font:700 20px/1.25 var(--disp);color:#fff;margin:18px 0 6px}
+.onebottle details{margin-top:14px}.onebottle summary{cursor:pointer;font-weight:600;padding:8px 0}
+.ob-qr{display:flex;gap:14px;align-items:center;margin:10px 0}.ob-qr p{margin:0}.ob-url{font-size:13px;overflow-wrap:anywhere;margin:0 0 10px}
+.ob-pick{display:block;font-weight:600}.ob-pick select{display:block;width:100%;margin-top:6px;padding:10px;border:1px solid var(--mute);border-radius:10px;background:var(--card);color:var(--ink)}
+.tapped{border-radius:18px;padding:18px 18px 20px;text-align:center;background:#17293C;color:#fff}.tapped .bottle{height:170px;width:auto;margin:0 auto;display:block}
+.tapped h2{font:700 30px/1.05 var(--disp);margin:4px 0 8px}.tapped h2 b{display:block;font-size:96px;line-height:.95}.tapped p{margin:0 0 10px;font-size:16px}.tapped .tp-by{font-size:13px}.tapped .tabs2{justify-content:center;margin:12px 0 0}.tapped .tabs2 button{color:var(--ink)}.tapped .tabs2 button[aria-pressed=true]{color:#fff}
+.tapped .cta{background:#0E1B2B;color:#fff}.tapped[data-st=wait]{background:#FBD9A2;color:#3B2100}.tapped[data-st=go]{background:#B5EFCF;color:#06301C}.tapped[data-st=call]{background:#FFD6D2;color:#5B0F0A}
+a.cta{display:block;text-align:center;text-decoration:none;margin-top:8px}
+@media (prefers-color-scheme:dark){.tapped .tabs2 button{background:#fff;color:#0E1B2B}.tapped .tabs2 button[aria-pressed=true]{background:#0E1B2B;color:#fff}}
+
+.land.lead{padding:18px 20px 14px;background:#0E1B2B}.land.lead h1{font-size:23px;margin:8px 0 6px}.land.lead p{font-size:14px;margin:0}
+.land.why{margin-top:-12px;background:#0E1B2B}.land.why h2{font:700 21px/1.2 var(--disp);margin:14px 0 8px;text-wrap:balance}
+@media (max-height:900px){.onebottle{padding-top:0}.onebottle h2{font-size:24px}.ob-stage{margin:0 0 8px}.onebottle .bottle{max-height:195px}.ob-phone{min-height:180px}}
+.land.lead{padding-bottom:32px}
