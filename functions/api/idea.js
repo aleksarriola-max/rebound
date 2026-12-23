@@ -7,8 +7,11 @@ const json = (o, status = 200) => new Response(JSON.stringify(o), { status, head
 const hits = new Map();
 function limited(ip, now = Date.now()) { const w = (hits.get(ip) || []).filter(t => now - t < 60000); w.push(now); hits.set(ip, w); if (hits.size > 5000) hits.clear(); return w.length > 10; }
 const RULES = `You help a skincare product team. You receive one need seen in people recovering after a cosmetic skin procedure.
-Suggest five different product directions. Think about the format, the feel, the packaging, the first moment of use, or a service around it. Prefer directions that are unusual but could really be made.
-Return only a JSON array of five objects: {"name": two to four words, "idea": one plain sentence under twenty five words, "test": one short question that would show whether it works}.
+Picture the exact moment the person meets this problem: where they are, what is in their hands, why the usual product fails them there.
+Suggest five different directions that solve that moment. For each one, borrow a mechanism from a different trade: a kitchen, a print shop, a camera bag, baby care, sports, travel, stationery, gardening, a bakery. Say what the object is and how it works.
+Do not suggest plain mists, sprays, patches, masks, capsules, or "a lighter gel": everyone has thought of those.
+Example for the need "Balm runs out on trips": {"name": "Butter-knife balm", "idea": "A firm block of balm with a flat spreader that lifts one thin curl at a time, like butter from a dish.", "test": "Can they lift the same amount twice?"}
+Return only a JSON array of five objects: {"name": two to four words, "idea": one full plain sentence saying what it is and how it works, fifteen to twenty five words, "test": one short question that would show whether it works}.
 The skin is fragile and still recovering: nothing scented, sticky, hot, abrasive or that needs rubbing. Answer the need itself, not something near it. No apps.
 Never name a brand, an ingredient, a condition, a number or a percentage. Never promise a result on skin. Never say safe, proven, heals, repairs, prevents or treats.`; // copy-guard: definition
 export function parse(t) { const a = String(t || '').replace(/<think>[\s\S]*?<\/think>/g, ''), i = a.indexOf('['), j = a.lastIndexOf(']'); if (i < 0 || j < i) return null; try { const v = JSON.parse(a.slice(i, j + 1)); return Array.isArray(v) ? v.slice(0, 6) : null; } catch { return null; } }
