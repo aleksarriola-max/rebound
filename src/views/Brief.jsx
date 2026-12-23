@@ -28,7 +28,8 @@ export const CRITERIA = [
     { s: 'built', t: 'English, Spanish and French by voice or text, captions always on, keyboard and screen-reader labels.' },
     { s: 'designed', t: 'Results reported separately by skin type, age band and gender in the pilot, before any release.' } ] },
   { k: 'Feasible', points: [
-    { s: 'built', t: 'A working web app today, no install, with the clinic view, the pharmacy counter and a shareable passport.' },
+    { s: 'built', t: 'A working web app today, no install, that also works offline, with the clinic view, the pharmacy counter in English and French, and a shareable passport.' },
+    { s: 'built', t: 'A clinic onboards itself: it photographs its own aftercare sheet, confirms the dates the AI read, and hands the patient a QR or a printed card. No integration needed.' },
     { s: 'fact', t: 'The clinics already exist in the division: SkinCeuticals and Skinbetter Science are sold through medical aesthetic practices.' },
     { s: 'estimate', t: 'Free for the person; the clinic pays a small fee per recovery, or the brand bundles it with its professional partnership.' } ] },
   { k: 'Scalable', points: [
