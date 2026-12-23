@@ -6,7 +6,7 @@ import { readJson } from '../../server/body.js';
 const MODELS = ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-3.1-8b-instruct-fast', '@cf/mistralai/mistral-small-3.1-24b-instruct', '@cf/qwen/qwen3-30b-a3b-fp8', '@cf/meta/llama-3.1-8b-instruct'];
 const LAB = { ret: 'retinoid', aha: 'AHA', bha: 'BHA', bpo: 'benzoyl peroxide' };
 
-const PROMPTS = {
+export const PROMPTS = {
   clinic: `You extract dates from skin aftercare instructions written by a clinician.
 Return ONLY JSON: {"items":[{"id":"ret|aha|bha|bpo","day":N}]}
 ret = retinoids (retinol, tretinoin, adapalene, Differin). aha = glycolic, lactic, mandelic or other AHA acids.
@@ -23,7 +23,7 @@ Never add medical interpretation. No other keys, no prose.`,
 
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
-function clean(mode, o) {
+export function clean(mode, o) {
   if (!o || typeof o !== 'object') return null;
   if (mode === 'clinic') {
     const seen = new Set(), items = [];
