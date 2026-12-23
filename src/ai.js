@@ -1,4 +1,4 @@
-import { extract, parseClinic, datesIn } from './engine.js';
+import { extract, parseClinic, daysFor } from './engine.js';
 import { repair } from './listen.js';
 
 /* Ask Workers AI to read text into fields. If it is unavailable (offline, local dev, error),
@@ -16,11 +16,10 @@ export async function readCheckin(text) {
   const t = repair(text);
   try { return { ...(await call('checkin', t)), src: 'ai' }; } catch { return { ...extract(t), src: 'rules' }; }
 }
-/* The AI may only point at dates that are written in the sheet. One it made up is blanked and the clinician is told.
+/* The AI may only point at a date the sheet gives for that product. One it made up, or took from another line, is blanked and the clinician is told.
    Same rule as in our project Outsette: the model reads, and code keeps only what is really in the text. */
 export function grounded(items, text) {
-  const has = new Set(datesIn(String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()).map(d => d.day));
-  return items.map(x => (has.has(x.day) ? x : { ...x, day: '', lost: x.day }));
+  return items.map(x => (daysFor(x.id, text).has(x.day) ? x : { ...x, day: '', lost: x.day }));
 }
 export async function readClinic(text) {
   try { return { items: grounded((await call('clinic', text)).items, text), src: 'ai' }; } catch { return { items: parseClinic(text), src: 'rules' }; }

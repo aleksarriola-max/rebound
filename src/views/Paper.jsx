@@ -53,7 +53,7 @@ export default function Paper({ exit, openPlan }) {
         <section className="card">
           <h2>2 · Confirm the dates</h2>
           {items.length ? items.map(x => (
-            <div className="row" key={x.id}><div className="t"><b>{x.lab}</b><span>Not before day <input className="dayin" type="number" min="1" max="120" value={x.day} aria-label={`First day for ${x.lab}`} onChange={e => setDay(x.id, e.target.value)} />{x.lost ? <em className="lost"> The AI said day {x.lost}, but that date is not in your sheet. Type the right one.</em> : null}</span></div>
+            <div className="row" key={x.id}><div className="t"><b>{x.lab}</b><span>Not before day <input className="dayin" type="number" min="1" max="120" value={x.day} aria-label={`First day for ${x.lab}`} onChange={e => setDay(x.id, e.target.value)} />{x.lost ? <em className="lost"> The AI said day {x.lost}, but your sheet does not say it for this product. Type the right one.</em> : null}</span></div>
               <button className="pill wait chipx" aria-label={'Remove ' + x.lab} onClick={() => { setPlan(null); setItems(items.filter(y => y.id !== x.id)); }}>Remove</button></div>)) : <p className="sub">No dates found. REBOUND's standard rules will apply, marked as demo rules.</p>}
           {missing.map(m => <div className="row" key={m.id}><div className="t"><b>{m.lab}</b><span>Your sheet mentions it, but I found no clear date. Without one, a demo rule applies.</span></div><button className="pill ask" onClick={() => { setPlan(null); setItems([...items, { id: m.id, lab: m.lab, day: '' }]); }}>Add a date</button></div>)}
           {src && <p className="note">{SRC_LABEL[src]}.</p>}
