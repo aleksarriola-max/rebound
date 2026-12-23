@@ -161,7 +161,8 @@ export default function App() {
   /* Header shrinks once the person scrolls: window on phones, the device frame on wide screens. */
   useEffect(() => {
     const a = document.querySelector('.device .app');
-    const on = () => setCompact((a && a.scrollHeight > a.clientHeight ? a.scrollTop : window.scrollY) > 80);
+    /* Shrinking the header moves the page up, so the two limits are far apart: with one limit it shook for ever. */
+    const on = () => { const inner = a && a.scrollHeight > a.clientHeight, y = inner ? a.scrollTop : window.scrollY, room = inner ? a.scrollHeight - a.clientHeight : document.documentElement.scrollHeight - window.innerHeight; setCompact(v => (v ? y > 30 : y > 130 && room > 330)); };
     window.addEventListener('scroll', on, { passive: true }); a && a.addEventListener('scroll', on, { passive: true });
     return () => { window.removeEventListener('scroll', on); a && a.removeEventListener('scroll', on); };
   }, []);
@@ -263,7 +264,7 @@ export default function App() {
       <span className="wm">REBOUND</span>
       <p className="side-h">The first system that learns how your skin heals.</p>
       <p className="lede">Your clinic does the procedure. REBOUND gives you the recovery: a Healing Twin that compares your daily check-ins with the expected path for skin like yours, and tells you what to do today.</p>
-      <p className="eyebrow">Demo in thirteen moments</p>
+      <p className="eyebrow">Five moments to see</p>
       {[STEPS, EXTRA].map((list, k) => { const ol = <ol className="steps" key={k}>{list.map(([t, d, f, on], i) => <li key={i}><button onClick={f} aria-current={on() ? 'step' : undefined}><b>{t}</b><span>{d}</span></button></li>)}</ol>; return k ? <details key={k}><summary>More to explore</summary>{ol}</details> : ol; })}
       <div className="tiers small" aria-label="Who decides">
         <div><b>1</b><span><strong>Clinician instructions</strong> always win</span></div>

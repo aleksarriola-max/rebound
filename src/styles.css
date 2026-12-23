@@ -637,3 +637,11 @@ a.cta{display:block;text-align:center;text-decoration:none;margin-top:8px}
 .labnote{list-style:none;margin:8px 0 0;padding:0}.labnote li{border-left:3px solid var(--mute);padding:2px 0 2px 12px;margin:0 0 14px}.labnote li[data-k=kept]{border-color:var(--go)}.labnote li[data-k=dropped]{border-color:var(--warn)}.labnote li[data-k=faded]{border-color:var(--wait)}.labnote small{color:var(--mute);font-size:12.5px}.labnote p{margin:1px 0 0}
 .labcurve{width:100%;height:auto;display:block}.labcurve text{font-size:12px;fill:var(--mute)}.labcurve .lt[fill="var(--me)"]{fill:var(--me)}.labcurve .lt[fill="var(--repair)"]{fill:var(--repair)}
 .row input[type=checkbox]+span{flex:1}
+
+.shell{min-height:100vh;max-width:430px;margin:0 auto;background:#0E1B2B;color:#fff;padding:18px 20px}.shell b{font:700 15px var(--disp);letter-spacing:.16em}.shell p{font:700 23px/1.1 var(--disp);margin:8px 0}
+.room-stage canvas{position:absolute;inset:0}
+.side details summary{cursor:pointer;padding:10px 0;font-weight:600}
+
+.talkcmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.talkcmp>div{border:1px solid var(--line);border-radius:12px;padding:10px}.talkcmp p{margin:2px 0 8px;font-size:14px}.talkcmp .q{color:var(--mute);margin:6px 0 0;font-size:13px}
+html,.device .app{overflow-anchor:none}
+@media (min-width:1000px){.device .app{clip-path:inset(0 round 37px)}}

@@ -21,3 +21,8 @@ it('a new question starts fresh, and a contacted clinic settles the alarm', () =
 });
 it('days: tomorrow, next week, in three days, day 25', () => { expect(['tomorrow', 'next week', 'in three days', 'day 25', 'pasado mañana', 'esta mañana', 'hello'].map(t => dayAsked(t, 9))).toEqual([10, 16, 12, 25, 11, null, null]); });
 it('half a sentence is not an answer yet', () => { for (const t of ['can I use retinol and', 'quiero usar el', 'je peux mettre du rétinol et']) expect(unfinished(t), t).toBe(true); for (const t of ['can I use retinol', '¿puedo usar retinol?', '']) expect(unfinished(t), t).toBe(false); });
+it('an emergency or a crisis stays an emergency or a crisis, whatever comes next', () => {
+  const c = ctx('maya', 9);
+  for (const verdict of ['emergency', 'crisis']) { let p = { topic: null, verdict, lang: 'en' }; for (const q of ['is that normal?', 'thanks', 'can I use retinol?', 'it is fine now', 'how am I doing?', 'can I use niacinamide']) { const r = replyTo(q, c, 9, {}, p); expect(r.verdict, q).toBe(verdict); p = keepThread(p, r); } }
+  expect(replyTo('gracias', c, 9, {}, { topic: null, verdict: 'emergency', lang: 'es' }).lang).toBe('es');
+});

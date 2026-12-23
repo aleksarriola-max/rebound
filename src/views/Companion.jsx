@@ -60,6 +60,9 @@ function Handoff({ c, S, close, copy }) {
 }
 const CHIPS = { en: ['How am I doing?', 'What can I use tonight?', 'Can I go to the gym today?', "I'm nervous about my event"], es: ['¿Cómo voy?', '¿Qué puedo usar hoy?', '¿Puedo ir a la playa?', 'Estoy nerviosa'], fr: ["Où j'en suis ?", "Qu'est-ce que je peux utiliser ?", 'Puis-je reprendre le rétinol ?', "J'ai peur"] };
 
+/* After a "not yet", the ways people really push. */
+const PUSH = { en: ['Just a little bit?', 'What about tomorrow?', 'My friend did it', 'Why?'], es: ['¿Y un poquito?', '¿Y mañana?', 'Mi amiga ya lo hizo', '¿Por qué?'], fr: ['Juste un peu ?', 'Et demain ?', 'Mon amie le fait', 'Pourquoi ?'] };
+
 const synth = () => (typeof window !== 'undefined' && window.speechSynthesis) || null;
 const Rec = () => typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
 /* Speak one line and resolve when it ends (or right away when there is no voice). */
@@ -160,7 +163,7 @@ export default function Companion({ c, S, up, go, copyText }) {
     setLog(hist);
     const own = { text: r.answer, by: 'rules' };
     /* The rules' answer is ready now. The two AI helpers get a short, shared wait; a "yes" waits longer for the listener. */
-    const [heard, said] = await Promise.all([ear ? within(ear, r.verdict === 'go' ? 2500 : 1500) : null, useAI && r.kind === 'route' && !r.follow ? within(phrase(r, p, hist, c, S.day), 1500) : own]);
+    const [heard, said] = await Promise.all([ear ? within(ear, r.verdict === 'go' ? 2500 : 1500) : null, useAI && r.kind === 'route' && !r.follow ? within(phrase(r, p, hist, c, S.day), 1200) : own]);
     if (heard) r = urgentReply(heard, t);
     else if (ear) ear.then(l => { if (l && alive.current) { hush(); setHands(false); const u = urgentReply(l, t); thread.current = keepThread(null, u); setLog(x => x.some(m => m.r && m.r.late === t) ? x : [...x, { who: 'ren', text: u.answer, r: { ...u, late: t }, by: 'rules' }]); } });
     if (!on()) return;
@@ -230,7 +233,7 @@ export default function Companion({ c, S, up, go, copyText }) {
           <input aria-label={`Message to ${p.name}`} type="text" value={text} maxLength={160} placeholder={CHIPS[lang][0]} onChange={e => setText(e.target.value)} onKeyDown={e => e.key === 'Enter' && send()} />
           <button className="cta" onClick={() => send()}>Send</button>
         </div>
-        <div className="chips" style={{ marginTop: 10 }}>{CHIPS[lang].map(s => <button key={s} onClick={() => send(s)}>{s}</button>)}</div>
+        <div className="chips" style={{ marginTop: 10 }}>{(thread.current && thread.current.verdict === 'wait' ? PUSH[thread.current.lang] : CHIPS[lang]).map(s => <button key={s} onClick={() => send(s)}>{s}</button>)}</div>
         {state === 'speaking' && <button className="linkbtn" onClick={stopAll}>Stop and end the conversation</button>}
         <div className="toggles">
           <label><input type="checkbox" checked={voice} onChange={e => setVoice(e.target.checked)} /> Speak out loud</label>

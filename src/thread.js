@@ -3,7 +3,7 @@
    Plain code: it looks at the last thing that was decided and at how the person is pushing. */
 import { routeQuestion, verdictFor, sourceOf, dateIn, langOf, L, W } from './room.js';
 import { BASE } from './data.js';
-import { urgentOf } from './safety.js';
+import { urgentOf, URGENT_SAY } from './safety.js';
 
 const HOW = [ // first match wins
   ['authority', W("(my |the )?(doctor|dermatologist|clinic|clinician|nurse|surgeon|provider)s? (told|said|says|okayed|approved|cleared|let|gave)[^.]*|cleared by[^.]*|mi (doctora?|dermat[oó]log[oa]|cl[ií]nica|m[eé]dic[oa]|enfermera)[^.]*(dijo|dice|autoriz[oó]|dej[oó]|dio)[^.]*|me (lo )?(dijo|autoriz[oó]|dio permiso)[^.]*(doctora?|dermat[oó]log[oa]|cl[ií]nica|m[eé]dic[oa])|(mon|ma) (m[eé]decin|dermato\\p{L}*|clinique|infirmi[eè]re)[^.]*(dit|autoris[eé]|accord)[^.]*")],
@@ -70,7 +70,10 @@ const LEAN = W('even|with|but|if|under|over|after|aunque|con|pero|si|encima|deba
    Answers with a reply, or null when this is a new question that stands on its own. */
 export function followUp(text, prev, c, day) {
   if (!prev || !prev.verdict || urgentOf(text)) return null;
+  const alert = prev.verdict === 'emergency' || prev.verdict === 'crisis';
   const r = routeQuestion(text, c, day), how = howOf(text), words = String(text).trim().split(/\s+/).length;
+  /* An emergency or a crisis is never talked down: the same people to call, every time. */
+  if (alert) { const l = langOf(text) === 'en' && prev.lang !== 'en' && !/\b(the|can|what|my|it|is|thanks|you)\b/i.test(text) ? prev.lang : langOf(text); return prev.verdict === 'emergency' && howOf(text) === 'contacted' ? { kind: 'route', follow: 'contacted', topic: 'flags', verdict: 'call', lang: l, answer: SAY[l].done, until: null, steps: [], settled: true } : { kind: 'route', follow: 'alert', topic: null, verdict: prev.verdict, lang: l, answer: URGENT_SAY[prev.verdict][l], until: null, steps: [] }; }
   if (r.verdict === 'stop' || r.verdict === 'call' || (r.special && !(prev.verdict === 'call' && r.special === 'normal'))) return null;
   const seen = langOf(text), lang = seen === 'en' && prev.lang !== 'en' && !/\b(the|can|what|why|when|my|it|is|and|just|please|but|with|you)\b/i.test(text) ? prev.lang : seen, T = SAY[lang];
   const out = (verdict, topic, answer, x = {}) => ({ kind: 'route', follow: how || 'other', topic, verdict, lang, answer, until: null, steps: [{ station: 'guard', tone: 'ok', line: L[lang].pass }, { station: verdict === 'call' ? 'clinic' : 'rules', tone: verdict === 'go' ? 'ok' : verdict === 'call' ? 'stop' : verdict, line: x.until ? T.hold(cap(nameOf(c, topic, lang)), x.until, dateIn(x.until, lang), '', true).trim() : verdict === 'call' ? T.alarm : verdict === 'ask' ? T.ask : answer }], ...x });

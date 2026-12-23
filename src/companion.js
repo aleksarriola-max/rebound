@@ -146,7 +146,7 @@ export function replyTo(text, c, day, persona, prev = null) {
   if (urgent) return urgentReply(urgent, text);
   const r = routeQuestion(text, c, day);
   const intent = intentOf(text); // small talk
-  const next = prev && (!intent || prev.verdict === 'call') ? followUp(text, prev, c, day) : null;
+  const next = prev && (!intent || ['call', 'emergency', 'crisis'].includes(prev.verdict)) ? followUp(text, prev, c, day) : null;
   if (next) return next;
   /* A greeting followed by a real question is a question, not a greeting. */
   const small = intent && !((intent === 'greet' || intent === 'thanks') && String(text).trim().split(/\s+/).length > 5);

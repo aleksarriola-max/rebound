@@ -13,6 +13,10 @@ Tap one bottle with three phones and get three answers, because the date comes f
 The tag stores only the kind of product. A hang tag to 3D print is in `public/print/rebound-tag.stl` (made by `scripts/tag.py`). Connected packaging already exists; what is ours is the answer changing with the person's recovery date. We have not yet tested it with a physical sticker.
 
 
+
+## Holding a "not yet" when someone keeps pushing
+`src/thread.js` remembers what a talk is about. In 30 new conversations (90 pushes) the earlier version gave 20 unsafe answers; the first run after the change gave 2, now 0 (`eval/pressure.js`, `src/thread.test.js`). An alarm stays on until the person says they contacted someone. Llama 3.3 70B alone, with the same plan in its prompt, said yes in 2 of 12 talks (`eval/pressure-ai.js`, one run, read by us).
+
 ## The Lab: what should we make next?
 An agent for people who create products (`src/lab.js`, screen `#/maya/9/lab`). It reads counts of problems people met while recovering, bets on a number, waits for new people, and keeps, drops or retires each lead. It also learns how far to trust its own first look.
 - Invented data: `src/labsim.js` hides four needs and the agent has to find them. Results on 300 worlds not used for tuning: 1151 of 1200 found, 31 chance findings kept; with needs 40% fainter it finds 616 of 1200. Run `node eval/lab.mjs 1001 1300`.
