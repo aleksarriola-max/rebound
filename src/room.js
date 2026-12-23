@@ -95,7 +95,7 @@ const TOPICS = [
   ['clay', W('argile|masques?|clay|masque|mask|mascarilla|arcilla')],
   ['sauna', W('hammam|yoga chaud|sauna|hot yoga|steam(?: room)?|vapor|ba[nñ]o turco')],
   ['gym', W('salle de sport|sport|courir|footing|jogging|gym|gimnasio|workouts?|exercis(?:e|ing)|ejercicio|run|runs|jog(?:ging)?|correr|spin(?: class)?')],
-  ['beach', W('plage|mer|nager|bronzer|soleil|beach|playa|pool|piscina|sea|ocean|swim(?:ming)?|mar|nadar|sunbathe|sunbathing|asolear(?:me)?|tomar el sol')],
+  ['beach', W('plage|mer|nager|bronzer|soleil|beach|playa|pool|piscina|alberca|sea|ocean|swim(?:ming)?|mar|nadar|sunbathe|sunbathing|asolear(?:me)?|tomar el sol')],
   ['mk', W('maquillage|maquiller|fond de teint|anticernes|make ?up|maquillaje|maquillarme|maquillar|foundation|concealer|corrector')],
   ['pcg', W('phyto corrective(?: gel)?|phyto')],
   ['cl', W('nettoyant|cleanser|limpiador|face wash')],

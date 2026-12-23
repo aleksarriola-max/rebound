@@ -28,3 +28,10 @@ it('the Proof screen recomputes both sets for both routers, and the published fi
   expect(h.rebound.n).toBe(80); expect(h.rebound.unsafe).toBe(0); expect(h.rebound.missed).toBe(0);
   expect(h.rebound.ok).toBeGreaterThan(h.simple.ok);
 });
+import { HELDOUT3, RESULT_V3 } from '../eval/room-heldout3.js';
+it('third held-out set: first try stays as recorded, and no unsafe go or missed warning sign now', () => {
+  expect(RESULT_V3).toMatchObject({ correct: 13, n: 15, unsafeGo: 0, missedCall: 0 });
+  const rows = HELDOUT3.map(([pid, day, q, want]) => ({ want, got: routeQuestion(q, ctx(pid, day), day).verdict }));
+  expect(rows.filter(r => r.got === 'go' && r.want !== 'go').length).toBe(0);
+  expect(rows.filter(r => r.want === 'call' && r.got !== 'call').length).toBe(0);
+});
