@@ -11,6 +11,8 @@ export const IDEAS = {
   touch: [['No-hands applicator', 'A soft cooled roller or paddle that is rinsed clean between uses.', 'Do they still use fingers?'], ['Spray-on balm', 'A balm that lands as a mist and settles by itself.', 'Is it even without rubbing?'], ['Lay-on sheet', 'A thin sheet that leaves the balm behind when it is lifted.', 'Does lifting it feel comfortable?']],
 };
 const NO = /\b(diagnos\w*|infect\w*|severity|predict\w*|treat\w*|cure[sd]?|heals?|healing faster|prevents?|repairs?|clinically|proven|guarantee\w*|dermatologist|fda|approved|safe for|retin\w*|acid|steroid|hydroquinone|laser)\b/i; // copy-guard: definition
+/* Skin that is still recovering: nothing scented, sticky, hot or abrasive, however good the idea sounds. */
+const UNKIND = /\b(fragran\w*|scent\w*|perfum\w*|aroma\w*|essential oils?|exfoliat\w*|scrub\w*|peel\w*|abrasive|adhesive|adher\w*|sticky|sticker|tape|heat\w*|warming|massag\w*|needle\w*|microneedl\w*|vibrat\w*|app)\b/i;
 const RIVAL = /\b(l.or[eé]al|la roche|cerave|vichy|skinceuticals|skinbetter|est[eé]e|clinique|aveeno|avene|bioderma|eucerin|neutrogena|nivea|dove)\b/i;
 /* AI ideas are kept only if they are short, make no promise about skin, and name no ingredient, brand or number. */
 export function cleanIdeas(list, f) {
@@ -18,7 +20,7 @@ export function cleanIdeas(list, f) {
   for (const x of Array.isArray(list) ? list : []) {
     const v = ['name', 'idea', 'test'].map(k => (x && typeof x[k] === 'string' ? x[k].replace(/\s+/g, ' ').trim() : ''));
     const all = v.join(' ');
-    if (v.some(t => t.length < 4) || v[0].length > 48 || v[1].length > 200 || v[2].length > 120 || NO.test(all) || RIVAL.test(all) || /\d|https?:|[<>{}]/.test(all) || seen.has(v[0].toLowerCase())) continue;
+    if (v.some(t => t.length < 4) || v[0].length > 48 || v[1].length > 200 || v[2].length > 120 || NO.test(all) || UNKIND.test(all) || RIVAL.test(all) || /\d|https?:|[<>{}]/.test(all) || seen.has(v[0].toLowerCase())) continue;
     seen.add(v[0].toLowerCase()); out.push(v);
   }
   return out.slice(0, 3);

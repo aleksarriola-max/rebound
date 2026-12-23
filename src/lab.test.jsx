@@ -23,7 +23,7 @@ it('in the world on screen it finds what was hidden and keeps nothing else', () 
 it('every need has three starting ideas and all pass the same filter as the AI', () => { for (const f of F) expect(cleanIdeas(IDEAS[f].map(([name, idea, test]) => ({ name, idea, test })), 'none').length, f).toBe(3); });
 it('AI ideas with claims, brands, ingredients, numbers or repeats are thrown away', () => {
   const ok = { name: 'Moon glove', idea: 'A soft glove that carries the balm.', test: 'Do they wear it?' };
-  const bad = [{ ...ok, idea: 'A balm that heals skin.' }, { ...ok, name: 'CeraVe glove' }, { ...ok, idea: 'With retinol inside.' }, { ...ok, idea: 'Works in 3 days.' }, { ...ok, idea: '<b>x</b> balm' }, { name: 'x' }, null, { ...ok, name: 'Pillow-dry finish' }];
+  const bad = [{ ...ok, idea: 'A balm that heals skin.' }, { ...ok, name: 'CeraVe glove' }, { ...ok, idea: 'With retinol inside.' }, { ...ok, idea: 'Works in 3 days.' }, { ...ok, idea: '<b>x</b> balm' }, { name: 'x' }, null, { ...ok, idea: 'A fragrance-based mask worn overnight.' }, { ...ok, idea: 'A dressing that adheres to skin.' }, { ...ok, name: 'Pillow-dry finish' }];
   expect(cleanIdeas([...bad, ok, ok], 'greasy')).toEqual([[ok.name, ok.idea, ok.test]]); expect(cleanIdeas('no', 'greasy')).toEqual([]);
 });
 it('the idea service takes codes only', async () => {
