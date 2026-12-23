@@ -666,3 +666,4 @@ html,.device .app{overflow-anchor:none}
 .judge-in{padding:10px}.ob-push{margin:6px 0 4px;background:#5FD0DC;color:#06141A}.onebottle p b{color:#fff}
 .roles>.card,.roles>section{box-shadow:none;margin:0 0 10px}.roles>.thecall{margin-top:6px}
 .fedsim .bad .fs-bar i{background:var(--warn)}.fedsim .bad .fs-v{color:var(--warn);font-weight:700}.fs-say{font-weight:600;min-height:3em;margin:12px 0 6px}
+@media (min-width:1000px){.land.lead h1,.land.lead p{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.land.lead{padding-bottom:14px}}

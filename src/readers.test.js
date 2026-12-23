@@ -6,7 +6,8 @@ const S = sheets(), early = r => r.map((x, i) => (grade(S[i].want, x).early.leng
 it('two AI readers make the same early mistake; the check on the text stops it', () => {
   const a = items(LLAMA), b = items(GPT_OSS), ea = early(a), eb = early(b); expect([ea.length, eb.length, ea.filter(i => eb.includes(i)).length]).toEqual([18, 17, 17]);
   const done = a.map((x, i) => clean(settle(x, S[i].t))), left = early(done);
-  console.log('after code', left.map(i => S[i].kind + ' | ' + S[i].t + ' | ' + JSON.stringify(settle(a[i], S[i].t)))); const lost = done.filter((x, i) => !grade(S[i].want, a[i]).early.length && !grade(S[i].want, x).exact).length; console.log('left', left.length, 'good reading blanked', lost, 'exact', done.filter((x, i) => grade(S[i].want, x).exact).length);
-  const rules = S.map(s => clean(settle(parseClinic(s.t), s.t))); console.log('rules only: early', early(rules).length, 'exact', rules.filter((x, i) => grade(S[i].want, x).exact).length);
-  early(rules).forEach(i => console.log('RULE', S[i].kind, '|', S[i].t, '|', JSON.stringify(rules[i].map(y => y.id + y.day)), JSON.stringify(S[i].want)));
+  expect(left).toEqual([]);
+  expect(done.filter((x, i) => !grade(S[i].want, a[i]).early.length && !grade(S[i].want, x).exact).length).toBe(12); // the price: good readings left for the clinic
+  /* Without any AI. First run: 6 early dates, all "35 days after the other product" read as day 35. Fixed the same day. */
+  expect(early(S.map(s => clean(settle(parseClinic(s.t), s.t))))).toEqual([]);
 });

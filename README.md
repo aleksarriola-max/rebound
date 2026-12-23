@@ -1,20 +1,21 @@
-# REBOUND
+# REBOUND: the bottle that says "not yet"
 
-**The first system that learns how your skin heals.**
-Your clinic does the procedure. REBOUND gives you the recovery.
+After a skin procedure, strong creams have to wait, and how long depends on the person. REBOUND puts each clinic's date on the bottle: tap it with your phone and it says yes or not yet.
 
-Live prototype: https://rebound-8xg.pages.dev · Built for L'Oréal Brandstorm 2027 (AI-powered skin health, with L'Oréal Dermatological Beauty and NVIDIA).
+![One bottle, tapped by three phones: Maya waits 7 more nights, Samuel 14](docs/scene.webp)
 
-> Prototype with seeded demo data. Education and support only, never a medical assessment. No clinical or validation claims are made.
+**Try it (60 seconds, no account):** https://rebound-8xg.pages.dev · **Judging?** https://rebound-8xg.pages.dev/#/judge
 
+**We put it to the test**
+- Two AI readers misread the same aftercare sheets: 17 of the 18 dangerous readings were the same mistake in both. Plain code stopped all 18. It also left 12 good readings blank for the clinic to confirm.
+- In NVIDIA FLARE, going from 6 to 96 clinics made the average better and the deepest skin 8 times worse at round 20. We wrote an aggregator that holds it steady. [Repeat both](nvidia/MEDIDO.md)
 
-## The one thing to try: the bottle that says "not yet"
-Tap one bottle with three phones and get three answers, because the date comes from each person's plan. Open `/?tap=ret`, or put that address on any NFC sticker or QR code.
-The tag stores only the kind of product. A hang tag to 3D print is in `public/print/rebound-tag.stl` (made by `scripts/tag.py`). Connected packaging already exists; what is ours is the answer changing with the person's recovery date. We have not yet tested it with a physical sticker.
+Built for L'Oréal Brandstorm 2027 (AI-powered skin health, with L'Oréal Dermatological Beauty and NVIDIA). Tagline: "The first system that learns how your skin heals."
 
+> Prototype with invented demo data. Education and support only, never a medical assessment. No clinical or validation claims are made. Nobody outside the team has tested it yet.
 
-
-
+## The bottle
+The tag stores only the kind of product; the answer comes from the person's own plan. Open `/?tap=ret`, or put that address on any NFC sticker or QR code. A hang tag to 3D print is in `public/print/rebound-tag.stl` (made by `scripts/tag.py`). Connected packaging already exists; what is ours is the answer changing with the person's recovery date. We have not yet tested it with a physical sticker.
 
 ## Trying to make it misunderstand
 "Can I use sunscreen?" and "Can I skip sunscreen?" both got a yes until 23 December. Nine rounds of new sentences later, a bare yes needs every word understood; a patient's answer and a clinic's sheet follow the same idea. First runs, including the bad ones, are in `eval/doubt-result.js`. All sentences were written by us.
