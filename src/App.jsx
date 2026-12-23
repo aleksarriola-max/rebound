@@ -46,7 +46,7 @@ function fromLink() {
     if (plan) {
       history.replaceState(null, '', location.pathname);
       const r = readCode(plan);
-      if (r.ok && r.custom) return { pid: 'custom', custom: { ...planPersona(r.custom), start: startFor(1) }, day: 1, screen: 'app', tab: 'understood', started: true, freshCustom: true };
+      if (r.ok && r.custom) return { pid: 'custom', custom: { ...planPersona(r.custom), start: r.custom.start || startFor(0) }, day: 1, screen: 'app', tab: 'understood', started: true, freshCustom: true };
       return { screen: 'start', notice: r.why === 'expired' ? 'This recovery link has expired. Ask your clinic for a new one.' : 'This recovery link did not work. Ask your clinic to share it again.' };
     }
     const q = qs.get('scan');
@@ -71,7 +71,7 @@ export function liveDay(s, now = new Date()) {
 }
 function load() {
   const saved = loadSaved() || INIT, link = fromLink(), h = fromHash();
-  if (link) { const { freshCustom, ...l } = link; return sanitize(freshCustom ? clearCustom({ ...saved, ...l }) : { ...saved, ...l }); }
+  if (link) { const { freshCustom, ...l } = link; return sanitize(freshCustom ? clearCustom(liveDay({ ...saved, ...l })) : { ...saved, ...l }); }
   if (h) return sanitize(liveDay({ ...saved, ...h }));
   if (location.hash === '#/clinic-setup') return { ...saved, screen: 'paper' };
   if (location.hash === '#/break' || new URLSearchParams(location.search).has('break')) return { ...saved, screen: 'break' };
@@ -204,7 +204,7 @@ export default function App() {
   else if (S.screen === 'onboard') body = <Onboard S={S} up={up} restart={restart} finish={finish} />;
   else if (S.screen === 'pharm') body = <Pharm c={c} S={S} up={up} exit={exitPharm} />;
   else if (S.screen === 'break') body = <Break c={sceneBreak} exit={() => up({ screen: S.started ? 'app' : 'start' })} />;
-  else if (S.screen === 'paper') body = <Paper exit={() => up({ screen: S.started ? 'app' : 'start' })} openPlan={plan => { setS(s => applyPatch(clearCustom(s), { custom: { ...plan, start: startFor(1) }, pid: 'custom', started: true, screen: 'app', tab: 'understood', day: 1 })); toast('Your patient\'s plan is open. Four quick questions first.'); }} />;
+  else if (S.screen === 'paper') body = <Paper exit={() => up({ screen: S.started ? 'app' : 'start' })} openPlan={plan => { setS(s => applyPatch(clearCustom(s), { custom: { ...plan, start: plan.start || startFor(0) }, pid: 'custom', started: true, screen: 'app', tab: 'understood', day: 1 })); toast('Your patient\'s plan is open. Four quick questions first.'); }} />;
   else body = ({
     today: <Today {...props} />, whatif: <WhatIf {...props} />, shelf: <Shelf {...props} />, checkin: <Checkin key={day + S.pid} {...props} />,
     more: <More {...props} openPharm={openPharm} loadPersona={loadPersona} restart={restart} resetDemo={resetDemo} />, timeline: <Timeline {...props} />,

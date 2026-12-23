@@ -62,3 +62,12 @@ it('second lists, after the fixes; "Week 4" stays a question for the clinician',
   expect(LABELS3B.filter(([t, w]) => readLabel(t, c, 9).found.map(f => f.id).sort().join() !== w.slice().sort().join()).map(x => x[0].slice(55))).toEqual([]);
   for (const [t, w] of SHEETS3B) { const g = Object.fromEntries(parseClinic(t).map(x => [x.id, x.day])); if (t.startsWith('Week')) expect(g).toEqual({}); else expect(g, t).toEqual(w); }
 });
+import { missingDates } from './paper.js';
+describe('the clinic sets the day of the procedure', () => {
+  const p = planFrom('Injectable', [{ id: 'ret', day: 28 }], '2027-03-04'), code = makeCode('custom', p, 1, { checkins: true, shelf: true, days: 30 });
+  it('travels in the link, so opening late or early never moves a date', () => { expect(readCode(code).custom.start).toBe('2027-03-04'); setBase(readCode(code).custom.start); expect(fmt(28)).toBe('Apr 1'); });
+  it('a product named without a clear date is pointed out', () => {
+    expect(missingDates('Week 4: retinol ok. No glycolic until day 21', [{ id: 'aha', day: 21 }]).map(x => x.id)).toEqual(['ret']);
+    expect(missingDates('Keep the area clean.', [])).toEqual([]);
+  });
+});
