@@ -52,13 +52,13 @@ function Builder({ p0, onDone }) {
       <p className="eyebrow">Your companion</p><h2>Make it yours</h2>
       <p className="sub">Name it, pick how it talks and its colour. The tone changes how it talks, never what it decides.</p>
       <label className="sub" htmlFor="pn">Name</label>
-      <input id="pn" type="text" value={p.name} maxLength={20} onChange={e => setP({ ...p, name: e.target.value })} />
+      <input id="pn" type="text" value={p.name} maxLength={20} onChange={e => setP(q => ({ ...q, name: e.target.value }))} />
       <p className="sub" style={{ margin: '10px 0 4px' }}>Tone</p>
-      <div className="chips" role="group" aria-label="Tone">{Object.entries(TONES).map(([k, t]) => <button key={k} aria-pressed={p.tone === k} onClick={() => setP({ ...p, tone: k })}><b>{t.label}</b> · {t.hint}</button>)}</div>
+      <div className="chips" role="group" aria-label="Tone">{Object.entries(TONES).map(([k, t]) => <button key={k} aria-pressed={p.tone === k} onClick={() => setP(q => ({ ...q, tone: k }))}><b>{t.label}</b> · {t.hint}</button>)}</div>
       <p className="sub" style={{ margin: '10px 0 4px' }}>Language it starts in</p>
-      <span className="seg2" role="group" aria-label="Language">{[['en', 'English'], ['es', 'Español'], ['fr', 'Français']].map(([k, l]) => <button key={k} aria-pressed={p.lang === k} onClick={() => setP({ ...p, lang: k })}>{l}</button>)}</span>
+      <span className="seg2" role="group" aria-label="Language">{[['en', 'English'], ['es', 'Español'], ['fr', 'Français']].map(([k, l]) => <button key={k} aria-pressed={p.lang === k} onClick={() => setP(q => ({ ...q, lang: k }))}>{l}</button>)}</span>
       <p className="sub" style={{ margin: '10px 0 4px' }}>Colour</p>
-      <div className="hues" role="group" aria-label="Colour">{HUES.map(h => <button key={h} className={'hue hue-' + h} aria-pressed={p.hue === h} aria-label={h} onClick={() => setP({ ...p, hue: h })} />)}</div>
+      <div className="hues" role="group" aria-label="Colour">{HUES.map(h => <button key={h} className={'hue hue-' + h} aria-pressed={p.hue === h} aria-label={h} onClick={() => setP(q => ({ ...q, hue: h }))} />)}</div>
       <div style={{ display: 'flex', justifyContent: 'center', margin: '8px 0' }}><Avatar p={cleanPersona(p)} state="idle" /></div>
       <button className="cta" onClick={() => onDone(cleanPersona(p))}>Meet {cleanPersona(p).name}</button>
     </section>

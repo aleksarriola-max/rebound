@@ -89,3 +89,16 @@ describe('AI phrasing is only a voice', () => {
     expect(await phrase(wait, {}, [], maya, 14, f)).toMatchObject({ by: 'ai' });
   });
 });
+
+describe('phrasings the live model actually produced', () => {
+  const wait = replyTo('Can I use glycolic tonight?', maya, 9, { tone: 'coach' });
+  it('"You\'re doing great" is reassurance and is rejected, in three languages', () => {
+    for (const t of ["You're doing great, just remember not yet, your clinician set day 21.", 'Vas muy bien, pero todavía no: tu clínica fijó el día 21.', "Tu t'en sors très bien, mais pas encore : ta clinique a fixé le jour 21."])
+      expect(acceptPhrasing(t, wait, maya, 9).ok, t).toBe(false);
+  });
+  it('a future date for the paused product is not reversed advice', () => {
+    expect(acceptPhrasing('Not yet. You can use glycolic again on day 21, your clinician set that date.', wait, maya, 9).ok).toBe(true);
+    expect(acceptPhrasing('Todavía no. Puedes usar el glicólico a partir del día 21, lo fijó tu clínica.', wait, maya, 9).ok).toBe(true);
+  });
+  it('but "tonight" with a future date is still reversed', () => expect(acceptPhrasing('Use glycolic tonight, and day 21 is your clinician date.', wait, maya, 9).ok).toBe(false));
+});
