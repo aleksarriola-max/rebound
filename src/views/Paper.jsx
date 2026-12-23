@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { readClinic, SRC_LABEL } from '../ai.js';
 import { PROCS, OSAMPLE } from '../data.js';
-import { planFrom, planUrl, shrink, readPhoto, validDay } from '../paper.js';
+import { planFrom, planUrl, shrink, readPhoto, validDay, missingDates } from '../paper.js';
+import { startFor, daySince } from '../data.js';
 import { QR } from './Tools.jsx';
 import { printCard } from '../card.js';
 
@@ -10,7 +11,9 @@ import { printCard } from '../card.js';
 export default function Paper({ exit, openPlan }) {
   const [text, setText] = useState(''), [proc, setProc] = useState('Microneedling');
   const [busy, setBusy] = useState(''), [items, setItems] = useState(null), [src, setSrc] = useState(''), [photo, setPhoto] = useState(''), [err, setErr] = useState('');
-  const [plan, setPlan] = useState(null);
+  const [plan, setPlan] = useState(null), [start, setStart] = useState(() => startFor(0));
+  const ago = daySince(start), okStart = ago !== null && ago <= 60 && ago >= -30;
+  const missing = items ? missingDates(text, items) : [];
   const onPhoto = async e => {
     const f = e.target.files && e.target.files[0]; if (!f) return;
     setErr(''); setBusy('photo'); setItems(null); setPlan(null);
@@ -19,7 +22,7 @@ export default function Paper({ exit, openPlan }) {
     setBusy(''); e.target.value = '';
   };
   const readIt = async () => { setBusy('read'); setPlan(null); const r = await readClinic(text || OSAMPLE); if (!text) setText(OSAMPLE); setItems(r.items); setSrc(r.src); setBusy(''); };
-  const setDay = (id, v) => setItems(items.map(x => (x.id === id ? { ...x, day: v } : x)));
+  const setDay = (id, v) => { setPlan(null); setItems(items.map(x => (x.id === id ? { ...x, day: v } : x))); };
   return (
     <>
       <section className="card" style={{ background: '#0E1B2B', color: '#fff', border: 0 }}>
@@ -32,13 +35,14 @@ export default function Paper({ exit, openPlan }) {
         <h2>1 · Your sheet</h2>
         <div className="btns">
           <label className="cta sec filebtn">{busy === 'photo' ? 'Reading the photo (about 15 s)…' : 'Take a photo of the sheet'}<input type="file" accept="image/*" capture="environment" onChange={onPhoto} disabled={!!busy} /></label>
-          <button className="cta sec" onClick={() => { setText(OSAMPLE); setPhoto(''); }}>Use a sample sheet</button>
+          <button className="cta sec" onClick={() => { setText(OSAMPLE); setPhoto(''); setItems(null); setPlan(null); }}>Use a sample sheet</button>
         </div>
-        <textarea aria-label="Aftercare sheet text" placeholder="Or paste the text of your sheet here" value={text} onChange={e => setText(e.target.value)} />
+        <textarea aria-label="Aftercare sheet text" placeholder="Or paste the text of your sheet here" value={text} onChange={e => { setText(e.target.value); setItems(null); setPlan(null); }} />
         {photo && <p className="note">{photo}</p>}
         {err && <p className="note" role="alert">{err}</p>}
         <p className="eyebrow" style={{ marginTop: 10 }}>Procedure</p>
-        <div className="chips">{PROCS.map(p => <button key={p} aria-pressed={proc === p} onClick={() => setProc(p)}>{p}</button>)}</div>
+        <div className="chips">{PROCS.map(p => <button key={p} aria-pressed={proc === p} onClick={() => { setProc(p); setPlan(null); }}>{p}</button>)}</div>
+        <label className="sub" style={{ display: 'block', margin: '12px 0 10px' }}>Date of the procedure (day 0) <input type="date" className="dayin" style={{ width: 'auto' }} value={start} onChange={e => { setStart(e.target.value); setPlan(null); }} /></label>
         <button className="cta" disabled={!!busy} onClick={readIt}>{busy === 'read' ? 'Reading…' : 'Read the dates'}</button>
       </section>
       {items && (
@@ -46,9 +50,11 @@ export default function Paper({ exit, openPlan }) {
           <h2>2 · Confirm the dates</h2>
           {items.length ? items.map(x => (
             <div className="row" key={x.id}><div className="t"><b>{x.lab}</b><span>Not before day <input className="dayin" type="number" min="1" max="120" value={x.day} aria-label={`First day for ${x.lab}`} onChange={e => setDay(x.id, e.target.value)} /></span></div>
-              <button className="pill wait chipx" aria-label={'Remove ' + x.lab} onClick={() => setItems(items.filter(y => y.id !== x.id))}>Remove</button></div>)) : <p className="sub">No dates found. REBOUND's standard rules will apply, marked as demo rules.</p>}
+              <button className="pill wait chipx" aria-label={'Remove ' + x.lab} onClick={() => { setPlan(null); setItems(items.filter(y => y.id !== x.id)); }}>Remove</button></div>)) : <p className="sub">No dates found. REBOUND's standard rules will apply, marked as demo rules.</p>}
+          {missing.map(m => <div className="row" key={m.id}><div className="t"><b>{m.lab}</b><span>Your sheet mentions it, but I found no clear date. Without one, a demo rule applies.</span></div><button className="pill ask" onClick={() => { setPlan(null); setItems([...items, { id: m.id, lab: m.lab, day: '' }]); }}>Add a date</button></div>)}
           {src && <p className="note">{SRC_LABEL[src]}.</p>}
-          <button className="cta" disabled={!items.every(x => validDay(x.day))} onClick={() => setPlan(planFrom(proc, items))}>These are right · make the plan</button>
+          <button className="cta" disabled={!okStart || !items.every(x => validDay(x.day))} onClick={() => setPlan(planFrom(proc, items, start))}>These are right · make the plan</button>
+          {!okStart && <p className="note" role="alert">Check the date of the procedure.</p>}
           {!items.every(x => validDay(x.day)) && <p className="note" role="alert">Each date must be a whole day from 1 to 120.</p>}
         </section>)}
       {plan && (
@@ -58,7 +64,7 @@ export default function Paper({ exit, openPlan }) {
           <QR text={planUrl(plan)} />
           <div className="btns"><button className="cta" onClick={() => openPlan(plan)}>Open it as the patient</button>
             <button className="cta sec" onClick={() => printCard({ url: planUrl(plan), proc, lines: plan.fields.clinic })}>Print the recovery card</button><a className="cta sec" href={'https://wa.me/?text=' + encodeURIComponent('Your recovery plan from the clinic: ' + planUrl(plan))} target="_blank" rel="noreferrer">Send by WhatsApp</a></div>
-          <p className="note">The link holds only the procedure type and your confirmed pause days. No name, no photo.</p>
+          <p className="note">The link holds only the procedure type, its date and your confirmed pause days. No name, no photo.</p>
         </section>)}
     </>
   );

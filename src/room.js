@@ -84,9 +84,9 @@ const L = {
 // Whole words only, so "running out" is not the gym and "push-ups" is not pus.
 const W = src => new RegExp(`(?<![\\p{L}\\p{N}])(?:${src})(?![\\p{L}\\p{N}])`, 'iu');
 const TOPICS = [
-  ['flags', W('fi[eè]vre|gonfl\\p{L}*|enfl\\p{L}*|suinte\\p{L}*|cloques?|cro[uû]tes?|saigne\\p{L}*|br[uû]le|s.[eé]tend|empire|frissons|fever|feverish|fiebre|febril|pus|spread(?:s|ing)?|se extiende|extendi\\p{L}*|getting worse|worse|empeora\\p{L}*|blisters?|ampollas?|bleed(?:s|ing)?|sangra\\p{L}*|ooz(?:e|es|ing)|swollen|swelling|yellow crust|crust|costras?|infect\\p{L}*|infecci\\p{L}*|hinchad\\p{L}*|inflamad\\p{L}*|caliente|supura\\p{L}*|arde|quema|ardor|vision|visión|chills|escalofr\\p{L}*|(?:can.?t|cannot|can not) see|blurr\\p{L}*|double vision|veo (?:borroso|doble|mal)|no veo|vois (?:flou|double|mal)|burning|burns?|smells? bad|huele mal|sent mauvais|dizzy|maread[ao]|vertiges?|threw up|vomit\\p{L}*')],
+  ['flags', W('fi[eè]vre|gonfl\\p{L}*|enfl\\p{L}*|suinte\\p{L}*|cloques?|cro[uû]tes?|saigne\\p{L}*|br[uû]le|s.[eé]tend|empire|frissons|fever|feverish|fiebre|febril|pus|spread(?:s|ing)?|se extiende|extendi\\p{L}*|getting worse|worse|hurts? (?:a lot )?more|more (?:pain|painful|swollen)|m[aá]s dolor|duele m[aá]s|fait plus mal|mal qu.hier|empeora\\p{L}*|blisters?|ampollas?|bleed(?:s|ing)?|sangra\\p{L}*|ooz(?:e|es|ing)|swollen|swelling|yellow crust|crust|costras?|infect\\p{L}*|infecci\\p{L}*|hinchad\\p{L}*|inflamad\\p{L}*|caliente|supura\\p{L}*|arde|quema|ardor|vision|visión|chills|escalofr\\p{L}*|(?:can.?t|cannot|can not) see|blurr\\p{L}*|double vision|veo (?:borroso|doble|mal)|no veo|vois (?:flou|double|mal)|burning|burns?|smells? bad|huele mal|sent mauvais|dizzy|maread[ao]|vertiges?|threw up|vomit\\p{L}*')],
   ['aha', W('glycolique|lactique|glycolic|glic[oó]lico|aha|lactic|l[aá]ctico|mandelic')],
-  ['ret', W('r[eé]tinol|r[eé]tino[iï]des?|ad[aá]pal[eè]ne|retinol|retinoids?|retinoides?|differin|adapalene|adapaleno|tretinoin|tretino[ií]na|alpharet')],
+  ['ret', W('r[eé]tinol|r[eé]tino[iï]des?|ad[aá]pal[eè]ne|retinol|tret|retin-?a|retinoids?|retinoides?|differin|adapalene|adapaleno|tretinoin|tretino[ií]na|alpharet')],
   ['bha', W('salicylique|salicylic|salic[ií]lico|bha')],
   ['bpo', W('peroxyde de benzoyle|benzoyle|benzoyl(?: peroxide)?|benzoilo|bpo|effaclar duo')],
   ['vc', W('vitamine c|vitamin c|vit c|vitamina c|ferulic|ascorbic|c e ferulic')],
@@ -97,7 +97,7 @@ const TOPICS = [
   ['sauna', W('hammam|yoga chaud|sauna|hot yoga|steam(?: room)?|vapor|ba[nñ]o turco')],
   ['gym', W('salle de sport|sport|courir|footing|jogging|gym|gimnasio|workouts?|exercis(?:e|ing)|ejercicio|run|runs|jog(?:ging)?|correr|spin(?: class)?')],
   ['beach', W('plage|mer|nager|bronzer|soleil|beach|playa|pool|piscina|alberca|sea|ocean|swim(?:ming)?|mar|nadar|sunbathe|sunbathing|asolear(?:me)?|tomar el sol')],
-  ['mk', W('maquillage|maquiller|fond de teint|anticernes|make ?up|maquillaje|maquillarme|maquillar|foundation|concealer|corrector')],
+  ['mk', W('maquillage|maquiller|fond de teint|anticernes|make ?up|maquillaje|maquillarme|maquillar|(?:ponerme|usar|mi) base|foundation|concealer|corrector')],
   ['pcg', W('phyto corrective(?: gel)?|phyto')],
   ['cl', W('wash my face|lavarme la cara|me laver le visage|nettoyant|cleanser|limpiador|face wash')],
   ['mo', W('cr[eè]me hydratante|moisturi[sz]er|moisturi[sz]ing cream|crema hidratante|hidratante')],

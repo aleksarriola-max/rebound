@@ -5,16 +5,23 @@ import { makeCode } from './passcode.js';
 
 const LABS = { ret: 'retinoid', aha: 'AHA', bha: 'BHA', bpo: 'benzoyl peroxide' };
 export const baseOf = proc => (proc === 'Fractional laser' ? 'jordan' : proc === 'Chemical peel' ? 'samuel' : 'maya');
-export function planPersona({ base, over }) {
+export function planPersona({ base, over, proc }) {
   const B = PERS[base], lines = Object.entries(over).map(([k, d]) => `No ${LABS[k]} until day ${d}.`);
-  return { base, over, fields: { id: 'custom', name: 'You', fitz: '', proc: B.proc, goal: 'your recovery', event: { day: 30, label: 'Follow-up visit' }, clinic: (lines.length ? lines : B.clinic.slice(0, 1)).concat(B.clinic.slice(1)) } };
+  return { base, over, fields: { id: 'custom', name: 'You', fitz: '', proc: proc || B.proc, goal: 'your recovery', event: { day: 30, label: 'Follow-up visit' }, clinic: (lines.length ? lines : B.clinic.slice(0, 1)).concat(B.clinic.slice(1)) } };
 }
 /* A date the clinician typed: a whole number from 1 to 120. An empty or zero field is not a date. */
 export const validDay = v => { const d = String(v ?? '').trim() === '' ? NaN : Number(v); return Number.isInteger(d) && d >= 1 && d <= 120; };
-export function planFrom(proc, items) {
+/* Products the sheet names that ended up with no date: the clinician is told, so silence is never taken for "no pause". */
+const NAMED = { ret: /retin(?!al\b)|adapalen|tretino/, aha: /glycoli|glicoli|\bahas?\b/, bha: /\bbhas?\b|salicyli|salicili/, bpo: /benzo(?:yl|il)/ };
+export function missingDates(text, items) {
+  const t = String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  return Object.keys(NAMED).filter(k => NAMED[k].test(t) && !(items || []).some(x => x.id === k)).map(id => ({ id, lab: LABS[id] }));
+}
+export function planFrom(proc, items, start) {
   const over = {}; (items || []).forEach(x => { if (LABS[x.id] && validDay(x.day)) over[x.id] = +x.day; });
   const p = planPersona({ base: baseOf(proc), over });
   p.fields.proc = proc || p.fields.proc;
+  if (start) p.start = start;
   return p;
 }
 export const planUrl = (plan, origin = typeof location !== 'undefined' ? location.origin : 'https://rebound-8xg.pages.dev') =>

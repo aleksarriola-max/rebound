@@ -1,5 +1,13 @@
 // Seeded DEMO data. Every number here is illustrative, not a clinical reference.
-export const BASE=new Date(2026,11,2);
+const DEMO_BASE=new Date(2026,11,2);
+/* Day 0. The demo people keep a fixed date; a person with their own plan gets their real one ('2027-03-04'). */
+export let BASE=DEMO_BASE;
+export const isoOf=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const dateFrom=iso=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null};
+export const setBase=iso=>{BASE=dateFrom(iso)||DEMO_BASE};
+export const startFor=(day,now=new Date())=>isoOf(new Date(now.getFullYear(),now.getMonth(),now.getDate()-day));
+/* Whole calendar days since day 0; counted at noon so a clock change never moves the day. */
+export const daySince=(iso,now=new Date())=>{const s=dateFrom(iso);if(!s)return null;s.setHours(12);const n=new Date(now.getFullYear(),now.getMonth(),now.getDate(),12);return Math.round((n-s)/864e5)};
 export const TODAY_MAX=14;
 export const fmt=d=>{const x=new Date(BASE);x.setDate(x.getDate()+d);return x.toLocaleDateString('en-US',{month:'short',day:'numeric'})};
 export const DEEP=f=>['IV','V','VI'].includes(f);
