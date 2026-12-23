@@ -24,12 +24,13 @@ import Tap from './views/Tap.jsx';
 import { TAPS, TAP_PEOPLE, TAP_DAY } from './tap.js';
 import Expect from './views/Expect.jsx';
 import Report from './views/Report.jsx';
+import Lab from './views/Lab.jsx';
 import Brand from './views/Brand.jsx';
 import Companion from './views/Companion.jsx';
 import { cleanPersona, cleanMem } from './companion.js';
 
 const STORE = 'rebound.demo.v2';
-const TABS = ['today', 'whatif', 'shelf', 'checkin', 'more', 'timeline', 'passport', 'clinic', 'learn', 'understood', 'proof', 'rules', 'room', 'brief', 'talk', 'expect', 'report', 'brand'];
+const TABS = ['today', 'whatif', 'shelf', 'checkin', 'more', 'timeline', 'passport', 'clinic', 'learn', 'understood', 'proof', 'rules', 'room', 'brief', 'talk', 'expect', 'report', 'brand', 'lab'];
 const SCREENS = ['start', 'onboard', 'app', 'pharm', 'paper', 'break', 'tap'];
 const INIT = {
   screen: 'start', tab: 'today', pid: 'maya', day: 14, metric: 'red', wi: 'ret', over: {}, ex: null, flags: [], questions: [], done: {},
@@ -98,9 +99,10 @@ export function sanitize(s) {
   if (o.custom && o.custom.start != null && daySince(o.custom.start) === null) o.custom = { ...o.custom, start: undefined };
   if (!TABS.includes(o.tab)) o.tab = 'today';
   if (!SCREENS.includes(o.screen)) o.screen = 'start';
-  for (const k of ['doneBy', 'flagsBy', 'qBy', 'adjBy', 'teachBy', 'over', 'open', 'contacted']) if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = {};
+  for (const k of ['doneBy', 'flagsBy', 'qBy', 'adjBy', 'teachBy', 'metBy', 'labVotes', 'over', 'open', 'contacted']) if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = {};
   if (o.persona != null) o.persona = cleanPersona(o.persona);
   o.share = o.share === true;
+  if (!Number.isInteger(o.labWeek)) o.labWeek = null;
   if (!Object.hasOwn(TAPS, o.tapId)) o.tapId = 'ret';
   if (o.mem != null) o.mem = cleanMem(o.mem);
   return o;
@@ -144,7 +146,7 @@ class Boundary extends React.Component {
       <button className="cta" onClick={this.props.onReset}>Reset demo</button></section>);
   }
 }
-export const TITLES = { app: 'Today', onboard: 'Set up my recovery', pharm: 'Pharmacist counter', paper: 'From paper to plan', break: 'Try to break it', tap: 'The bottle that answers you', today: 'Today', whatif: 'What if', shelf: 'My shelf', checkin: 'Check-in', more: 'More', timeline: 'Timeline and reminders', passport: 'Passport', clinic: 'Clinic triage', learn: 'Learn', understood: 'Did I understand?', proof: 'Proof', rules: 'Rules', room: 'Ask the Room', brief: 'Built for Brandstorm 2027', talk: 'Talk with my companion', expect: 'What guides describe', report: 'A problem with a product', brand: 'What the brand sees' };
+export const TITLES = { app: 'Today', onboard: 'Set up my recovery', pharm: 'Pharmacist counter', paper: 'From paper to plan', break: 'Try to break it', tap: 'The bottle that answers you', lab: 'The Lab', today: 'Today', whatif: 'What if', shelf: 'My shelf', checkin: 'Check-in', more: 'More', timeline: 'Timeline and reminders', passport: 'Passport', clinic: 'Clinic triage', learn: 'Learn', understood: 'Did I understand?', proof: 'Proof', rules: 'Rules', room: 'Ask the Room', brief: 'Built for Brandstorm 2027', talk: 'Talk with my companion', expect: 'What guides describe', report: 'A problem with a product', brand: 'What the brand sees' };
 export default function App() {
   const [R, setS] = useState(() => {
     /* ?test starts a silent test with a real person: fresh start screen, nothing from earlier demos. */
@@ -209,11 +211,11 @@ export default function App() {
     up({ custom: { start: startFor(14), base, over, fields: { id: 'custom', name: o.name.trim().slice(0, 30) || 'You', fitz: o.fitz, proc: o.proc, goal: 'your recovery', event: { day: 14 + o.evd, label: o.evl || 'Event' }, clinic } }, over: (({ custom, ...rest }) => rest)(S.over) });
     loadPersona('custom'); up({ tab: 'understood', teach: {} }); toast('Your Twin is ready. Four quick questions first.');
   };
-  const nav = ['timeline', 'passport', 'clinic', 'learn', 'understood', 'proof', 'rules', 'room', 'brief', 'talk', 'expect', 'report', 'brand'].includes(S.tab) ? 'more' : S.tab;
+  const nav = ['timeline', 'passport', 'clinic', 'learn', 'understood', 'proof', 'rules', 'room', 'brief', 'talk', 'expect', 'report', 'brand', 'lab'].includes(S.tab) ? 'more' : S.tab;
   const inApp = S.screen === 'app', day = S.day, { P, PHASES, fmt } = c;
   const props = { c, S, up, go, copy, copyText, toast };
   let body;
-  if (S.screen === 'start') body = <Start tapPlans={tapPlans} openTap={() => up({ screen: 'tap', tapId: 'ret' })} openBrand={() => demo('maya', { day: 9, tab: 'brand' })} loadPersona={loadPersona} startOnboard={startOnboard} openPharm={openPharm} openPaper={() => up({ screen: 'paper' })} sceneCtx={sceneCtx} onAsk={() => demo('maya', { day: 9, tab: 'room' })} onOpen={() => demo('maya', { day: 9 })} />;
+  if (S.screen === 'start') body = <Start openLab={() => demo('maya', { day: 9, tab: 'lab' })} tapPlans={tapPlans} openTap={() => up({ screen: 'tap', tapId: 'ret' })} openBrand={() => demo('maya', { day: 9, tab: 'brand' })} loadPersona={loadPersona} startOnboard={startOnboard} openPharm={openPharm} openPaper={() => up({ screen: 'paper' })} sceneCtx={sceneCtx} onAsk={() => demo('maya', { day: 9, tab: 'room' })} onOpen={() => demo('maya', { day: 9 })} />;
   else if (S.screen === 'onboard') body = <Onboard S={S} up={up} restart={restart} finish={finish} />;
   else if (S.screen === 'pharm') body = <Pharm c={c} S={S} up={up} exit={exitPharm} />;
   else if (S.screen === 'break') body = <Break c={sceneBreak} exit={() => up({ screen: S.started ? 'app' : 'start' })} />;
@@ -223,12 +225,14 @@ export default function App() {
     today: <Today {...props} />, whatif: <WhatIf {...props} />, shelf: <Shelf {...props} />, checkin: <Checkin key={day + S.pid} {...props} />,
     more: <More {...props} openPharm={openPharm} loadPersona={loadPersona} restart={restart} resetDemo={resetDemo} />, timeline: <Timeline {...props} />,
     expect: <Expect {...props} />, report: <Report {...props} />, brand: <Brand {...props} viewOf={viewOf} INIT={INIT} />,
+    lab: <Lab {...props} />,
     passport: <Passport {...props} copyLink={copyLink} />, clinic: <Clinic {...props} />, learn: <Learn {...props} />, understood: <Understood {...props} />, proof: <Proof {...props} viewOf={viewOf} INIT={INIT} />, rules: <Rules {...props} />, room: <Room {...props} />, talk: <Companion key={S.pid + S.day} {...props} />, brief: <Brief {...props} />
   })[S.tab];
   const demo = (pid, patch) => setS(s => applyPatch(s, { started: true, pid, day: 14, ex: null, screen: 'app', tab: 'today', metric: 'red', wi: 'ret', counter: 'aha', ...patch }));
   const STEPS = [
     ['One bottle · three answers', 'Tap the same bottle with three phones. Each person gets their own date, from their own clinic.', () => { setS(s => ({ ...s, screen: 'start' })); setTimeout(() => { const el = document.querySelector('.onebottle'); el && el.scrollIntoView({ behavior: 'smooth' }); }, 60); }, () => false],
     ['Your call · does Maya use it tonight?', 'Decide for her, then see what it costs in days, tomorrow\'s skin on each path, and the same moment without and with REBOUND.', () => { setS(s => ({ ...s, screen: 'start' })); setTimeout(() => { const el = document.querySelector('.thecall'); el && el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80); }, () => S.screen === 'start'],
+    ['The Lab · what should we make next?', 'An agent reads recoveries, bets on what skin still needs, waits for new people and drops what does not hold. Invented data.', () => demo('maya', { day: 9, tab: 'lab' }), () => S.screen === 'app' && S.tab === 'lab'],
     ['Ask the Room · talk to the crew', 'Ask anything by voice or text and watch it travel the Guard, the Rules, the Clinic and the Twin in 3D.', () => demo('maya', { tab: 'room' }), () => S.screen === 'app' && S.tab === 'room'],
     ['Talk · a companion you name', 'Give it a name and a tone, then talk hands-free. The crew says its part out loud; the AI only re-says what the rules decided.', () => demo('maya', { day: 9, tab: 'talk' }), () => S.screen === 'app' && S.tab === 'talk'],
     ['Day 0 · did they understand?', 'Four questions from her own clinic dates, by voice or tap. A miss gets a second explanation; two misses tell the clinic to call.', () => demo('maya', { tab: 'understood', teach: {} }), () => S.screen === 'app' && S.tab === 'understood'],

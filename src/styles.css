@@ -629,3 +629,11 @@ a.cta{display:block;text-align:center;text-decoration:none;margin-top:8px}
 .land.why{margin-top:-12px;background:#0E1B2B}.land.why h2{font:700 21px/1.2 var(--disp);margin:14px 0 8px;text-wrap:balance}
 @media (max-height:900px){.onebottle{padding-top:0}.onebottle h2{font-size:24px}.ob-stage{margin:0 0 8px}.onebottle .bottle{max-height:195px}.ob-phone{min-height:180px}}
 .land.lead{padding-bottom:32px}
+
+/* The Lab */
+.labtop{background:#0E1B2B;color:#fff;border:0}.labtop h2{font-size:25px;color:#fff;line-height:1.1;margin:2px 0 8px}.labtop p{color:#C3CEDB;margin:0 0 12px}.labtop .eyebrow{color:#9FB0C3}.labtop input{width:100%;accent-color:#5FD0DC;margin:4px 0 12px;height:26px}.labtop label{font-weight:600}
+.labnums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}.labnums b{display:block;font:700 26px/1 var(--disp)}.labnums span{font-size:12.5px;color:#C3CEDB}
+.labneed{font:700 23px/1.15 var(--disp);margin:14px 0 2px;text-wrap:balance}.labtest{display:block!important;color:var(--ink)!important;margin-top:3px}
+.labnote{list-style:none;margin:8px 0 0;padding:0}.labnote li{border-left:3px solid var(--mute);padding:2px 0 2px 12px;margin:0 0 14px}.labnote li[data-k=kept]{border-color:var(--go)}.labnote li[data-k=dropped]{border-color:var(--warn)}.labnote li[data-k=faded]{border-color:var(--wait)}.labnote small{color:var(--mute);font-size:12.5px}.labnote p{margin:1px 0 0}
+.labcurve{width:100%;height:auto;display:block}.labcurve text{font-size:12px;fill:var(--mute)}.labcurve .lt[fill="var(--me)"]{fill:var(--me)}.labcurve .lt[fill="var(--repair)"]{fill:var(--repair)}
+.row input[type=checkbox]+span{flex:1}

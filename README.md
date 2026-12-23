@@ -12,6 +12,13 @@ Live prototype: https://rebound-8xg.pages.dev · Built for L'Oréal Brandstorm 2
 Tap one bottle with three phones and get three answers, because the date comes from each person's plan. Open `/?tap=ret`, or put that address on any NFC sticker or QR code.
 The tag stores only the kind of product. A hang tag to 3D print is in `public/print/rebound-tag.stl` (made by `scripts/tag.py`). Connected packaging already exists; what is ours is the answer changing with the person's recovery date. We have not yet tested it with a physical sticker.
 
+
+## The Lab: what should we make next?
+An agent for people who create products (`src/lab.js`, screen `#/maya/9/lab`). It reads counts of problems people met while recovering, bets on a number, waits for new people, and keeps, drops or retires each lead. It also learns how far to trust its own first look.
+- Invented data: `src/labsim.js` hides four needs and the agent has to find them. Results on 300 worlds not used for tuning: 1151 of 1200 found, 31 chance findings kept; with needs 40% fainter it finds 616 of 1200. Run `node eval/lab.mjs 1001 1300`.
+- An earlier version of the memory did not help when we measured it, so we replaced it. The current one brings its bets from 8.5 to 7.1 points off over four seasons.
+- `/api/lab` runs the same agent on real totals once the KV binding `BREAKS` exists. `/api/idea` asks Workers AI for product directions; it takes codes, never free text, and the app filters the answer.
+
 ## For judges: 5 minutes
 
 | Minute | Open | What you should see |
