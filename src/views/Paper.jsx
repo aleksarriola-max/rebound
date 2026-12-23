@@ -26,7 +26,7 @@ export default function Paper({ exit, openPlan }) {
     setBusy(''); e.target.value = '';
   };
   const readIt = async () => { setBusy('read'); setPlan(null); const r = await readClinic(text || OSAMPLE); if (!text) setText(OSAMPLE); setItems(r.items); setSrc(r.src); setBusy(''); };
-  const setDay = (id, v) => { setPlan(null); setItems(items.map(x => (x.id === id ? { ...x, day: v } : x))); };
+  const setDay = (id, v) => { setPlan(null); setItems(items.map(x => (x.id === id ? { ...x, day: v, lost: undefined, many: undefined } : x))); };
   return (
     <>
       <section className="card" style={{ background: '#0E1B2B', color: '#fff', border: 0 }}>
@@ -53,7 +53,7 @@ export default function Paper({ exit, openPlan }) {
         <section className="card">
           <h2>2 · Confirm the dates</h2>
           {items.length ? items.map(x => (
-            <div className="row" key={x.id}><div className="t"><b>{x.lab}</b><span>Not before day <input className="dayin" type="number" min="1" max="120" value={x.day} aria-label={`First day for ${x.lab}`} onChange={e => setDay(x.id, e.target.value)} />{x.lost ? <em className="lost"> The AI said day {x.lost}, but your sheet does not say it for this product. Type the right one.</em> : null}</span></div>
+            <div className="row" key={x.id}><div className="t"><b>{x.lab}</b><span>Not before day <input className="dayin" type="number" min="1" max="120" value={x.day} aria-label={`First day for ${x.lab}`} onChange={e => setDay(x.id, e.target.value)} />{x.lost ? <em className="lost"> {x.why === 'odd' ? `I am not sure about “${x.odd}”, so I will not guess. Type the first safe day.` : x.why === 'adds' ? `Your sheet adds one wait to another, so day ${x.lost} may be too early. Type the total.` : `I read day ${x.lost}, but your sheet does not say it for this product. Type the right one.`}</em> : x.read ? <em className="lost"> The AI read day {x.read}; your sheet says day {x.day}. Is that right?</em> : x.many ? <em className="lost"> Your sheet gives {x.many.map(d => 'day ' + d).join(' and ')}. I kept the later one. Is that right?</em> : null}</span></div>
               <button className="pill wait chipx" aria-label={'Remove ' + x.lab} onClick={() => { setPlan(null); setItems(items.filter(y => y.id !== x.id)); }}>Remove</button></div>)) : <p className="sub">No dates found. REBOUND's standard rules will apply, marked as demo rules.</p>}
           {missing.map(m => <div className="row" key={m.id}><div className="t"><b>{m.lab}</b><span>Your sheet mentions it, but I found no clear date. Without one, a demo rule applies.</span></div><button className="pill ask" onClick={() => { setPlan(null); setItems([...items, { id: m.id, lab: m.lab, day: '' }]); }}>Add a date</button></div>)}
           {src && <p className="note">{SRC_LABEL[src]}.</p>}

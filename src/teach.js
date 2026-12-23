@@ -46,6 +46,28 @@ export function questionsFor(c) {
   ];
 }
 
+/* "Understood" needs every word, like a yes in doubt.js. A right date next to "but", "too far" or "I can use it" is not understanding;
+   it is not a miss either. The person is simply asked again. */
+const w = t => new Set(t.trim().split(/\s+/));
+const SAID = {
+  wait: w(`no not nope i i'd i'll it it's its that that's is would will should must have has need to wait waiting until till day days the d yet tonight today my retinoid retinol differin clinic doctor said says told because so ok okay hold off keep
+    paused pause stays stay on from then after starting when for skin date can can't cannot won't don't use using put start starting restart again back only
+    y el la lo dia día hasta hoy todavia todavía aun aún espero esperar esperare esperaré tengo que debo me pongo uso usar usarlo usarla puedo despues después desde partir a mi clinica clínica dijo porque beach go gym playa voy ir gimnasio al con entonces mejor`),
+  call: w(`i i'd i'll would will call calling phone contact my the clinic doctor nurse them today now right away immediately straight same day tell ask and let know about it fever this that to should must have need first
+    llamo llamar llamaria llamaría llamare llamaré aviso avisar contacto contactar a la mi clinica clínica hoy mismo ya ahora doctora les de inmediato por fiebre eso tengo que debo y`),
+  use: w(`yes yeah sure ok okay i i'd can could would use using it tonight today go going slowly one night in three with spf sunscreen now my the retinoid retinol a at first and rinse after cool shade breaks for beach gym fine is it's
+    si sí claro puedo uso usar usarlo lo la hoy ya con una noche de cada tres poco despacio voy ir a playa gimnasio al y protector solar`),
+};
+const USES = /(?<![\p{L}'])(?:can|use|using|put|start|restart|go|puedo|uso|usar\p{L}*|pongo|voy)(?![\p{L}'])/iu, NOT = /(?<![\p{L}])(?:no|not|can't|cannot|won't|don't)(?![\p{L}])/iu;
+export function plainly(kind, day, heard) {
+  const t = String(heard || ''), toks = t.toLowerCase().split(/[^\p{L}\p{N}']+/u).filter(Boolean);
+  if (toks.some(x => (/^\d+$/.test(x) ? +x !== day : !SAID[kind].has(x)))) return false;
+  if (kind !== 'wait') return !NOT.test(t);
+  if (/(?<![\p{L}])(?:not|no|n't) (?:need to |have to |going to )?(?:wait|esper)/iu.test(t)) return false;
+  const at = t.search(USES); if (at < 0) return true;
+  if (NOT.test(t.slice(0, at))) return true;
+  return !/until|till|hasta/i.test(t) && /(?:on|from|after|starting|desde|a partir del?|el|despu[eé]s del?)\s+(?:el )?(?:day|d[ií]a)\s*\d/iu.test(t);
+}
 /* answer: a tapped option { key } or free text (voice or typed). */
 export function judge(q, answer) {
   let kind, day, heard;
@@ -61,5 +83,6 @@ export function judge(q, answer) {
   }
   if (kind !== q.correct.kind) return { result: 'wrong', heard };
   if (kind === 'wait' && day !== q.correct.day) return { result: 'wrong', heard };
+  if (heard !== undefined && !plainly(kind, day, heard)) return { result: 'unsure', heard };
   return { result: 'right', heard };
 }

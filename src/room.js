@@ -6,6 +6,8 @@ import { checkText, guarded, ctxFor } from './guards.js';
 import { ruleOf } from './rules.js';
 import { BASE } from './data.js';
 import { expectLine } from './expect.js';
+import { crosscheck } from './crosscheck.js';
+import { leftover, twoMeanings, WHICH } from './doubt.js';
 import { urgentOf, URGENT_SAY } from './safety.js';
 
 /* How REBOUND talks: short, warm, second person. Lead with the answer, then the date, then what to do meanwhile.
@@ -15,8 +17,8 @@ const FR_HINT = /[àâçèêëîïôûùœ]|\b(je|j'|puis-je|est-ce|ce soir|aujo
 export const langOf = t => { t = t || ''; const fr = FR_HINT.test(t) && !/[¿¡ñ]/.test(t), es = ES_HINT.test(t); return fr && (!es || /[àâçèêëîïôûùœ]/i.test(t)) ? 'fr' : es ? 'es' : fr ? 'fr' : 'en'; };
 const LOCALE = { en: 'en-US', es: 'es-MX', fr: 'fr-FR' };
 export const dateIn = (d, lang) => { const x = new Date(BASE); x.setDate(x.getDate() + d); return x.toLocaleDateString(LOCALE[lang], { month: 'short', day: 'numeric' }).replace('.', ''); };
-const NAME_ES = { aha: 'el glicólico', ret: 'el retinoide', bha: 'el ácido salicílico', bpo: 'el peróxido de benzoilo', vc: 'la vitamina C', aze: 'el ácido azelaico', sauna: 'el sauna o el yoga caliente', gym: 'el gimnasio', beach: 'la playa', mk: 'el maquillaje', nia: 'la niacinamida' };
-const NAME_FR = { aha: "l'acide glycolique", ret: 'le rétinoïde', bha: "l'acide salicylique", bpo: 'le peroxyde de benzoyle', vc: 'la vitamine C', aze: "l'acide azélaïque", sauna: 'le sauna ou le yoga chaud', gym: 'la salle de sport', beach: 'la plage', mk: 'le maquillage', nia: 'le niacinamide', scr: 'le gommage', clay: "le masque à l'argile", pcg: 'le Phyto Corrective Gel', cl: 'le nettoyant doux', mo: 'la crème hydratante', cica: 'le baume', spf: "l'écran solaire" };
+const NAME_ES = { spf: 'el protector solar', mo: 'la crema hidratante', cl: 'el limpiador', cica: 'el bálsamo', ha: 'el ácido hialurónico', nia: 'la niacinamida', pcg: 'el gel calmante', scr: 'el exfoliante', clay: 'la mascarilla de arcilla', aha: 'el glicólico', ret: 'el retinoide', bha: 'el ácido salicílico', bpo: 'el peróxido de benzoilo', vc: 'la vitamina C', aze: 'el ácido azelaico', sauna: 'el sauna o el yoga caliente', gym: 'el gimnasio', beach: 'la playa', mk: 'el maquillaje', nia: 'la niacinamida' };
+const NAME_FR = { spf: 'la crème solaire', mo: 'la crème hydratante', cl: 'le nettoyant', cica: 'le baume', ha: "l'acide hyaluronique", nia: 'la niacinamide', pcg: 'le gel apaisant', scr: 'le gommage', clay: "le masque à l'argile", aha: "l'acide glycolique", ret: 'le rétinoïde', bha: "l'acide salicylique", bpo: 'le peroxyde de benzoyle', vc: 'la vitamine C', aze: "l'acide azélaïque", sauna: 'le sauna ou le yoga chaud', gym: 'la salle de sport', beach: 'la plage', mk: 'le maquillage', nia: 'le niacinamide', scr: 'le gommage', clay: "le masque à l'argile", pcg: 'le Phyto Corrective Gel', cl: 'le nettoyant doux', mo: 'la crème hydratante', cica: 'le baume', spf: "l'écran solaire" };
 const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
 // What to do meanwhile: only lines already in the clinic plan or the Learn cards.
 const MEANWHILE = {
@@ -85,7 +87,7 @@ export const L = {
 // Whole words only, so "running out" is not the gym and "push-ups" is not pus.
 export const W = src => new RegExp(`(?<![\\p{L}\\p{N}])(?:${src})(?![\\p{L}\\p{N}])`, 'iu');
 const TOPICS = [
-  ['flags', W('fi[eè]vre|gonfl\\p{L}*|enfl\\p{L}*|suinte\\p{L}*|cloques?|cro[uû]tes?|saigne\\p{L}*|br[uû]le|s.[eé]tend|empire|frissons|fever|feverish|fiebre|febril|pus|spread(?:s|ing)?|se extiende|extendi\\p{L}*|getting worse|worse|hurts? (?:a lot )?more|more (?:pain|painful|swollen)|m[aá]s dolor|duele m[aá]s|fait plus mal|mal qu.hier|empeora\\p{L}*|blisters?|ampollas?|bleed(?:s|ing)?|sangra\\p{L}*|ooz(?:e|es|ing)|swollen|swelling|yellow crust|crust|costras?|infect\\p{L}*|infecci\\p{L}*|hinchad\\p{L}*|inflamad\\p{L}*|caliente|supura\\p{L}*|arde|quema|ardor|vision|visión|chills|escalofr\\p{L}*|(?:can.?t|cannot|can not) see|blurr\\p{L}*|double vision|veo (?:borroso|doble|mal)|no veo|vois (?:flou|double|mal)|burning|burns?|smells? bad|huele mal|sent mauvais|dizzy|maread[ao]|vertiges?|threw up|vomit\\p{L}*')],
+  ['flags', W('numb(?:ness)?|(?:can.?t|cannot|can not) feel (?:my|the|half)|yellow[\\p{L} ]{0,24}(?:coming out|leaking|liquid|fluid|discharge)|(?:something|liquid|fluid) (?:yellow|green)|no siento (?:la|el|mi|media)|entumecid\\p{L}*|adormecid\\p{L}*|(?:algo|l[ií]quido) (?:amarill|verd)\\p{L}*|(?:je ne|j.) sens plus|engourdi\\p{L}*|(?:quelque chose de|liquide) (?:jaune|vert)|fi[eè]vre|gonfl\\p{L}*|enfl\\p{L}*|suinte\\p{L}*|cloques?|cro[uû]tes?|saigne\\p{L}*|br[uû]le|s.[eé]tend|empire|frissons|fever|feverish|fiebre|febril|pus|spread(?:s|ing)?|se extiende|extendi\\p{L}*|getting worse|worse|hurts? (?:a lot )?more|more (?:pain|painful|swollen)|m[aá]s dolor|duele m[aá]s|fait plus mal|mal qu.hier|empeora\\p{L}*|blisters?|ampollas?|bleed(?:s|ing)?|sangra\\p{L}*|ooz(?:e|es|ing)|swollen|swelling|yellow crust|crust|costras?|infect\\p{L}*|infecci\\p{L}*|hinchad\\p{L}*|inflamad\\p{L}*|caliente|supura\\p{L}*|arde|quema|ardor|vision|visión|chills|escalofr\\p{L}*|(?:can.?t|cannot|can not) see|blurr\\p{L}*|double vision|veo (?:borroso|doble|mal)|no veo|vois (?:flou|double|mal)|burning|burns?|smells? bad|huele mal|sent mauvais|dizzy|maread[ao]|vertiges?|threw up|vomit\\p{L}*')],
   ['aha', W('glycolique|lactique|glycolic|glic[oó]lico|aha|lactic|l[aá]ctico|mandelic')],
   ['ret', W('r[eé]tinol|r[eé]tino[iï]des?|ad[aá]pal[eè]ne|retinol|tret|retin-?a|retinoids?|retinoides?|differin|adapalene|adapaleno|tretinoin|tretino[ií]na|alpharet')],
   ['bha', W('salicylique|salicylic|salic[ií]lico|bha')],
@@ -97,11 +99,12 @@ const TOPICS = [
   ['clay', W('argile|clay|arcilla|masques?(?! (?:en tissu|hydratants?))|(?<!sheet )(?<!hydrating )masks?|mascarillas?(?! (?:de tela|hidratantes?))')],
   ['sauna', W('hammam|yoga chaud|sauna|hot yoga|steam(?: room)?|vapor|ba[nñ]o turco')],
   ['gym', W('salle de sport|sport|courir|footing|jogging|gym|gimnasio|workouts?|exercis(?:e|ing)|ejercicio|run|runs|jog(?:ging)?|correr|spin(?: class)?')],
-  ['beach', W('plage|mer|nager|bronzer|soleil|beach|playa|pool|piscina|alberca|sea|ocean|swim(?:ming)?|mar|nadar|sunbathe|sunbathing|asolear(?:me)?|tomar el sol')],
-  ['mk', W('maquillage|maquiller|fond de teint|anticernes|make ?up|maquillaje|maquillarme|maquillar|(?:ponerme|usar|mi) base|foundation|concealer|corrector')],
+  ['beach', W('plage|mer|nager|bronzer|soleil|beach|playa|pool|piscina|alberca|(?:the|in|by) sea|ocean|swim(?:ming)?|mar|nadar|sunbathe|sunbathing|asolear(?:me)?|tomar el sol')],
+  ['mk', W('maquillage|maquiller|maquillad[ao]|fond de teint|anticernes|make ?up|maquillaje|maquillarme|maquillar|(?:ponerme|usar|mi) base|foundation|concealer|corrector')],
+  ['ha', W('hyaluronic(?: acid)?|hialur[oó]nico|hyaluronique|(?:[aá]cido|acide) (?:hialur[oó]nico|hyaluronique)|hyalu')],
   ['pcg', W('phyto corrective(?: gel)?|phyto')],
   ['cl', W('wash my face|lavarme la cara|me laver le visage|nettoyant|cleanser|limpiador|face wash')],
-  ['mo', W('cr[eè]me hydratante|moisturi[sz]er|moisturi[sz]ing cream|crema hidratante|hidratante')],
+  ['mo', W('cr[eè]me hydratante|moisturi[sz]er|moisturi[sz]e|moisturi[sz]ing cream|crema hidratante|hidratante')],
   ['cica', W('baume|cicaplast|balm|b[aá]lsamo|healing ointment')],
   ['spf', W('[eé]cran solaire|cr[eè]me solaire|sunscreen|spf|anthelios|protector solar|bloqueador')],
 ];
@@ -110,6 +113,7 @@ const SPECIAL = [
   ['preg', W('pregnant|pregnancy|breast ?feeding|nursing my|embarazad[ao]|embarazo|amamant\\p{L}*|lactancia|enceinte|grossesse|allait\\p{L}*')],
   ['slip', W("(?:used|applied|put on|took)[\\p{L}' ]{0,40}(?:by accident|by mistake|accidentally)|(?:accidentally|by mistake|by accident)[\\p{L}' ]{0,20}(?:used|applied|put|took)|(?:use|usé|apliqu[eé]|me puse)[\\p{L} ]{0,40}(?:sin querer|por error|por accidente)|(?:sin querer|por error|por accidente)[\\p{L} ]{0,20}(?:use|usé|apliqu[eé]|me puse)|(?:utilisé|mis|appliqué)[\\p{L}' ]{0,40}(?:par erreur|sans faire exprès)")],
 ];
+SPECIAL.push(['react', W("allerg\\p{L}*|al[eé]rgic\\p{L}*|alergia|reaction to|(?:stings?|stinging|itches|irritates?)(?: a lot| badly| me| my)?|(?:me )?(?:arde|pica|irrita)(?: mucho)?|(?:[cç]a )?(?:pique|irrite)(?: beaucoup)?")]);
 SPECIAL.push(['normal', W("(?:is|are|was) (?:this|it|that|these|my skin|my face)[\\p{L}' ]{0,30}normal|normal (?:that|to (?:have|see|feel|look))|should (?:it|my (?:skin|face)) (?:look|feel|be) like this|(?:es|está) normal|normal que|es esto normal|c.est normal|est-ce normal|normal que")]);
 const NORMAL_SAY = {
   en: (p, d, x) => ['Only the clinic can look at skin and answer that.', `I can't judge your skin; your clinic can.${x ? ` For your procedure, published guides give these ranges: ${x}.` : ''} Today is day ${d}. If it is getting worse instead of better, contact your clinic today.`],
@@ -117,12 +121,20 @@ const NORMAL_SAY = {
   fr: (p, d, x) => ['Seule la clinique peut regarder la peau et répondre.', `Je ne peux pas juger ta peau : c'est à ta clinique de le faire.${x ? ` Pour ton acte, les guides publiés donnent ces durées : ${x}.` : ''} Aujourd'hui, c'est le jour ${d}. Si ça empire au lieu de s'améliorer, contacte ta clinique aujourd'hui.`],
 };
 const SPECIAL_SAY = {
+  react: { en: ['A product that stings or an allergy: the clinic decides.', "If it stings or you know you are allergic, don't put it on, whatever the date says. Tell your clinic today which product it is. I can add it to your questions."],
+    es: ['Un producto que arde o una alergia: decide la clínica.', 'Si te arde o sabes que eres alérgica, no te lo pongas, diga lo que diga la fecha. Dile hoy a tu clínica qué producto es. Puedo agregarlo a tus preguntas.'],
+    fr: ['Un produit qui pique ou une allergie : la clinique décide.', "Si ça pique ou si tu sais que tu es allergique, n'en mets pas, quelle que soit la date. Dis aujourd'hui à ta clinique quel produit c'est. Je peux l'ajouter à tes questions."] },
   preg: { en: ["Pregnancy or breastfeeding: only the clinic can answer.", "Your plan here doesn't include pregnancy or breastfeeding, so its dates are not enough. Ask your clinic before using any product: I can add it to your questions."],
     es: ['Embarazo o lactancia: solo la clínica puede contestar.', 'Tu plan aquí no contempla embarazo ni lactancia, así que sus fechas no bastan. Pregúntale a tu clínica antes de usar cualquier producto: puedo agregarlo a tus preguntas.'],
     fr: ['Grossesse ou allaitement : seule la clinique peut répondre.', "Ton plan ici ne tient pas compte de la grossesse ni de l'allaitement, donc ses dates ne suffisent pas. Demande à ta clinique avant tout produit : je peux l'ajouter à tes questions."] },
   slip: { en: ['Something was used before its date: the clinic should know.', "Thanks for telling me. Don't put it on again, and tell your clinic today what it was and when. I can add it to your questions."],
     es: ['Se usó algo antes de su fecha: la clínica debe saberlo.', 'Gracias por decírmelo. No te lo pongas otra vez y dile hoy a tu clínica qué fue y cuándo. Puedo agregarlo a tus preguntas.'],
     fr: ['Un produit a été utilisé avant sa date : la clinique doit le savoir.', "Merci de me l'avoir dit. N'en remets pas, et dis aujourd'hui à ta clinique ce que c'était et quand. Je peux l'ajouter à tes questions."] },
+};
+const DEPTH = {
+  en: { line: 'It depends on how deep the procedure was, and the plan does not say.', a: (n, d) => `It depends on how deep your peel was, and your plan does not say. After a deep one, the American Academy of Dermatology says to wait at least ${d} days for ${n}. Ask your clinic which one you had: I can add it to your questions.` },
+  es: { line: 'Depende de qué tan profundo fue el procedimiento, y el plan no lo dice.', a: (n, d) => `Depende de qué tan profundo fue tu peeling, y tu plan no lo dice. Después de uno profundo, la academia de dermatología de Estados Unidos pide esperar al menos ${d} días para ${n}. Pregúntale a tu clínica cuál te hicieron: puedo agregarlo a tus preguntas.` },
+  fr: { line: "Cela dépend de la profondeur de l'acte, et le plan ne la donne pas.", a: (n, d) => `Cela dépend de la profondeur de ton peeling, et ton plan ne la donne pas. Après un peeling profond, l'académie américaine de dermatologie demande d'attendre au moins ${d} jours pour ${n}. Demande à ta clinique lequel tu as eu : je peux l'ajouter à tes questions.` },
 };
 const RANK = { ask: 2, wait: 1, go: 0 };
 export const sourceOf = (c, topic) => ({ it: c.WI.find(x => x.id === topic), shelf: c.SHELF.find(p => p.id === topic) });
@@ -157,6 +169,9 @@ export function routeQuestion(text, c, day) {
     steps.push({ station: 'rules', tone: 'ask', line });
     return done('ask', null, a, { next: 'question', special: special[0] });
   }
+  /* One word, two meanings: ask which. */
+  const two = twoMeanings(text, found, lang), D = WHICH[lang];
+  if (two) { steps.push({ station: 'rules', tone: 'ask', line: D.line }); return done('which', null, D.two(two.word), { special: 'which', options: two.options }); }
   if (!found.length) {
     steps.push({ station: 'rules', tone: 'ask', line: T.none });
     return done('ask', null, T.noneA, { next: 'question' });
@@ -178,6 +193,18 @@ export function routeQuestion(text, c, day) {
     steps.push({ station: 'rules', tone: 'ask', line: T.askL(name) });
     return finish('ask', T.askA(name), { next: 'question' });
   }
+  /* Our demo date against published guides: if some kinds of this procedure need longer, a yes waits for the clinic. */
+  const cc = rule && rule.status === 'demo' ? crosscheck(c.P.proc, topic, until) : { state: 'none' };
+  if (verdict === 'go' && (cc.state === 'depends' || cc.state === 'early') && day < cc.need) {
+    steps.push({ station: 'rules', tone: 'ask', line: DEPTH[lang].line });
+    return finish('ask', DEPTH[lang].a(name, cc.need), { next: 'question', depth: true });
+  }
+  /* A yes needs every word. See doubt.js. */
+  const left = verdict === 'go' ? leftover(q, TOPICS.filter(([k]) => found.includes(k)).map(([, re]) => re)) : [];
+  if (left.length) {
+    steps.push({ station: 'rules', tone: 'ask', line: D.line });
+    return done('which', topic, D.sure(name, left.slice(0, 3)), { special: 'which', left, options: [{ label: D.yes, q: D.q(name) }, { label: D.no, no: true }] });
+  }
   const f = dateIn(until, lang);
   for (const o of all.slice(1)) steps.push({ station: 'rules', tone: o.verdict === 'go' ? 'ok' : 'wait', line: o.verdict === 'go' ? T.otherGo(o.name, o.until) : T.otherWait(o.name, o.until) });
   steps.push({ station: 'rules', tone: verdict === 'go' ? 'ok' : 'wait', line: verdict === 'go' ? T.goL(name, until, day) : T.waitL(name, until, f) });
@@ -186,5 +213,6 @@ export function routeQuestion(text, c, day) {
   if (w && verdict === 'wait' && w.s0 != null && w.s1 != null) steps.push({ station: 'twin', tone: 'wait', line: T.twin(Math.round(w.s0), Math.round(w.s1)) });
   if (!it && shelf) steps.push({ station: 'pharmacy', tone: verdict === 'go' ? 'ok' : 'wait', line: verdict === 'go' ? T.shopGo : T.shopWait(until) });
   if (verdict === 'go') return finish('go', T.goA(name, until, day));
-  return finish('wait', `${T.waitA(name, until, f, confirmed)} ${MEANWHILE[lang][kindOf(topic)]}`);
+  const deeper = cc.state === 'depends' && cc.need > until ? DEPTH[lang].a(name, cc.need) + ' ' : '';
+  return finish('wait', `${T.waitA(name, until, f, confirmed)} ${deeper}${MEANWHILE[lang][kindOf(topic)]}`);
 }

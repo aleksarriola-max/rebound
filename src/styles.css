@@ -656,3 +656,4 @@ html,.device .app{overflow-anchor:none}
 .judge-h,.judge-f{display:flex;justify-content:space-between;align-items:center;gap:12px}.judge-h b{font-size:15px}.judge-h button{background:none;border:0;color:#fff;min-width:44px;min-height:44px;margin:-10px -10px -10px 0}.judge-f progress{flex:1;accent-color:#5FD0DC}
 .judge-go{background:#5FD0DC;color:#0E1B2B;border:0;border-radius:10px;font-weight:700;padding:10px 14px;min-height:44px}
 .bigqr .qrreal{width:min(260px,100%);height:auto;margin:6px auto}.bigqr .qrreal svg{width:100%;height:auto;display:block}
+.readings{margin:10px 0}.readings button{border-color:var(--me);font-weight:600}

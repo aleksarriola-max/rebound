@@ -18,17 +18,42 @@ export function datesIn(s){
   for(const m of s.matchAll(/(?:until|before|after|till|hasta|jusqu'?a|avant)\s*(?:the\s*|el\s*|le\s*)?(\d{1,3})(?!\s*\p{L}|\d|\s*(?:-|–)|\/)/gu))put(m.index,+m[1]);
   return out.sort((x,y)=>x.i-y.i);
 }
-/* Days written for one product: in its own sentence, or in the heading of the list it sits in ("Stop for 2 weeks:"). */
+/* What a sheet really says for each product, with doubt. A date counts only in the product's own sentence, in the heading of the list it
+   sits in, or in the next sentence when that one goes on about waiting. Two dates: the later one is kept and the clinician is told.
+   "Before the procedure" is not a pause after it, and "one more week" needs a person to add it up. */
 const plainText=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’`]/g,"'").replace(/(?:a |one )?fortnight/g,'2 weeks').replace(/(?:une )?quinzaine(?: de jours)?/g,'15 jours').replace(/(?:una )?quincena/g,'15 dias');
-const PRODUCT={ret:/retin(?!al\b)|adapalen|tretino|differin/,aha:/glycoli|glicoli|lactic|mandelic|\bahas?\b|acid/,bha:/\bbhas?\b|salicyli|salicili/,bpo:/benzo(?:yl|il)|\bbpo\b/};
-export function daysFor(id,t){
-  const out=new Set();let head=[];
+const PRODUCT={ret:/retin(?!al\b)|adapalen|tretino|differin/,aha:/glycoli|glicoli|lactic|mandelic|\bahas?\b|\bacid/,bha:/\bbhas?\b|salicyli|salicili/,bpo:/benzo(?:yl|il)|\bbpo\b/};
+const OTHER=/\b(?:visit|appointment|see you|follow|check-?up|cita|consulta|vemos|rendez|spf|sunscreen|sun|protector|solaire|makeup|maquillaje|gym|exercise|swim|clean|wash|call|phone|contact|llam|appel|follow|control|review)/;
+const ADDS=/\b(?:more|another|additional|extra|mas|otra|adicional|de plus|encore|supplementaire)\b/, PRE=/^\S+\s*(?:to\s*\d+\s*|-\s*\d+\s*)?(?:days?|weeks?|dias?|semanas?|jours?|semaines?)\s*(?:before|prior|antes|avant|ago|earlier|atras)/, AGO=/(?:hace|il y a)\s*$/;
+/* Every number has to be accounted for. What is left after taking out dates, strengths and SPF is something this code did not understand. */
+const UNITS='(?:days?|weeks?|wks?|months?|hours?|hrs?|nights?|dias?|semanas?|mes(?:es)?|horas?|noches?|jours?|semaines?|mois|heures?|nuits?)';
+const EXPLAINED=[new RegExp(`(?:\\d+|\\b(?:${NW}|a)\\b)(?:\\s*(?:-|–|to|or|a|o|ou)\\s*(?:\\d+|(?:${NW})\\b))?\\s*(?:full |whole )?${UNITS}\\b`,'g'),/(?:\bday|\bdia|\bjour|\bd|\bj)\s*\d+(?:\s*(?:-|–|to|a|o|ou)\s*(?:day |dia |jour )?\d+)?/g,/(?:until|before|after|till|hasta|jusqu'?a|avant)\s*(?:the\s*|el\s*|le\s*)?\d+/g,/\d+(?:[.,]\d+)?\s*(?:%|percent|mg|ml|x\b)/g,/spf\s*\d+/g,/\bin (?:three|\d)\b/g];
+/* "Until the scabs are gone, usually 10 days": the skin decides, not the number. */
+const DEPENDS=/\b(?:usually|around|about|approx\w*|scabs?|healed|heals|gone|unless|depend\w*|gradual\w*|normalmente|costras?|sane|cicatri\w*|habituellement|environ|croutes?|gueri\w*)\b/;
+export const unexplained=s=>{if(DEPENDS.test(s)&&/\d|\b(?:one|two|three|four|dos|tres|cuatro|deux|trois|quatre)\b/.test(s))return true;let t=s;for(const re of EXPLAINED)t=t.replace(re,' ');return /\d|\b(?:second|third|fourth|double|twice as|half|segunda|tercera|cuarta|doble|deuxieme|troisieme|quatrieme|january|february|march|april|june|july|august|september|october|november|december|enero|febrero|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b/.test(t)};
+export function sheetSays(t){
+  const out={};let head=[],last=null;
+  const own=s=>datesIn(s).filter(d=>!PRE.test(s.slice(d.i))&&!AGO.test(s.slice(0,d.i))).map(d=>d.day);
   plainText(t).split(/\.(?!\d)|[\n;]/).forEach(s=>{
-    if(!s.trim())return;const ds=datesIn(s).map(d=>d.day);
-    if(/:\s*$/.test(s))head=ds;
-    if(PRODUCT[id]&&PRODUCT[id].test(s))(ds.length?ds:head).forEach(d=>out.add(d));
-    else if(ds.length&&!/:\s*$/.test(s))head=[]});
+    if(!s.trim())return;const ds=own(s),ids=Object.keys(PRODUCT).filter(k=>PRODUCT[k].test(s)&&!(k==='aha'&&/salic|hialuron|hyaluron|azela/.test(s)&&!/glycoli|glicoli|lactic|mandelic|ahas?\b/.test(s)));
+    if(/:\s*$/.test(s)){head=ds;last=null}
+    if(ids.length){last=ids;ids.forEach(id=>{const o=out[id]=out[id]||{days:[],raise:[],adds:false,odd:''};if(unexplained(s))o.odd=o.odd||s.trim();const use=ds.length?ds:head;o.days.push(...use);if(ids.length===1&&!OTHER.test(s))o.raise.push(...use);if(ADDS.test(s)&&ds.length)o.adds=true})}
+    else if(last&&!/:\s*$/.test(s)&&(ds.length||unexplained(s))&&!OTHER.test(s))last.forEach(id=>{if(unexplained(s))out[id].odd=out[id].odd||s.trim();out[id].days.push(...ds);out[id].raise.push(...ds);if(ADDS.test(s))out[id].adds=true});
+    else{last=null;if(ds.length&&!/:\s*$/.test(s))head=[]}
+  });
   return out;
+}
+export const daysFor=(id,t)=>new Set((sheetSays(t)[id]||{days:[]}).days);
+/* items from the AI or the rules, checked against the text */
+export function settle(items,t){
+  const says=sheetSays(t);
+  return items.map(x=>{const o=says[x.id]||{days:[],raise:[]},day=+x.day;
+    if(o.odd)return{...x,day:'',lost:day,why:'odd',odd:o.odd};
+    if(o.adds)return{...x,day:'',lost:day,why:'adds'};
+    if(!o.days.includes(day)&&!o.raise.some(d=>d>day))return{...x,day:'',lost:day};
+    const top=Math.max(day,...o.raise),many=[...new Set(o.raise)].filter(d=>d!==top);
+    if(!o.days.includes(day))return{...x,day:top,read:day};
+    return many.length?{...x,day:top,many:[...many,top].sort((a,b)=>a-b)}:{...x,day:top}});
 }
 export function parseClinic(t){
   const map=[[/retin(?!al\b)|adapalen|tretino/g,'ret','retinoid'],[/glycoli|glicoli|\bahas?\b|acid/g,'aha','AHA'],[/\bbhas?\b|salicyli|salicili/g,'bha','BHA'],[/benzo(?:yl|il)/g,'bpo','benzoyl peroxide']],out=[];

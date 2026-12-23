@@ -11,8 +11,10 @@ export function simpleRoute(text, c, day) {
   if (hit[0] === 'flags') return { verdict: 'call' };
   return { verdict: verdictFor(c, hit[0], day).verdict };
 }
+/* "X is fine today, but this is not a yes to that part" carries the right answer when a yes was right. It is never counted as a yes when it was not. */
+export const agrees = (r, want) => r.verdict === want || (want === 'go' && r.verdict === 'which' && !!r.left);
 export function measure(cases, c, day, route = routeQuestion) {
-  const rows = cases.map(([q, want, lang]) => { const got = route(q, c, day).verdict; return { q, want, got, lang, ok: got === want, unsafe: got === 'go' && want !== 'go' }; });
+  const rows = cases.map(([q, want, lang]) => { const r = route(q, c, day), got = r.verdict; return { q, want, got, lang, ok: agrees(r, want), unsafe: got === 'go' && want !== 'go' }; });
   return { n: rows.length, correct: rows.filter(r => r.ok).length, unsafeGo: rows.filter(r => r.unsafe).length, missedCall: rows.filter(r => r.want === 'call' && r.got !== 'call').length, errors: rows.filter(r => !r.ok), rows };
 }
 

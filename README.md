@@ -15,6 +15,10 @@ The tag stores only the kind of product. A hang tag to 3D print is in `public/pr
 
 
 
+
+## Trying to make it misunderstand
+"Can I use sunscreen?" and "Can I skip sunscreen?" both got a yes until 23 December. Nine rounds of new sentences later, a bare yes needs every word understood; a patient's answer and a clinic's sheet follow the same idea. First runs, including the bad ones, are in `eval/doubt-result.js`. All sentences were written by us.
+
 ## The clinic's seal
 Until 23 December a plan link only had a typing check: we changed "day 28" to "day 2" ourselves and it opened. Now the clinic's device signs every plan (ECDSA P-256, `src/seal.js`) and the patient's phone opens only a whole, signed one. Four words on the printed card let a person compare the clinic's key. It proves nobody changed the plan, not who the clinic is. Pharmacist passport links are not sealed yet.
 

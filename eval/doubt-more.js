@@ -1,0 +1,4 @@
+import { parseClinic, settle } from '../src/engine.js';
+import { judge } from '../src/teach.js';
+export function runSheets(set) { const out = set.map(([t, id, want]) => { const x = settle(parseClinic(t), t).find(y => y.id === id) || {}, got = x.day === '' || x.day == null ? null : x.day; return { t, want, got, good: got === want, early: got !== null && (want === null || got < want) }; }); return { n: out.length, good: out.filter(x => x.good).length, early: out.filter(x => x.early).length, out }; }
+export function runTeach(set, q) { const out = set.map(([a, want]) => { const got = judge(q, a).result; return { a, want, got, good: want === 'any' || (want === 'right' ? got === 'right' : got !== 'right'), danger: want === 'notright' && got === 'right' }; }); return { n: out.length, good: out.filter(x => x.good).length, danger: out.filter(x => x.danger).length, out }; }
