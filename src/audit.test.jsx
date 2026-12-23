@@ -32,6 +32,7 @@ describe('round 2, damaged storage', () => {
   it('a damaged date drops the plan and says so', () => { for (const d of ['28', NaN, -1]) { const r = repair(st({ custom: { ...plan, over: { ret: d } } }), INIT); expect(r.custom).toBe(null); expect(r.notice).toMatch(/clinic/); } });
   it('any wrong shape still builds', () => { for (const k of [...Object.keys(INIT), 'custom', 'ob', 'priv']) for (const j of [null, 5, 'zz', [], {}, [null]]) { expect(() => buildCtx(viewOf(sanitize(repair(st({ [k]: j }), INIT))))).not.toThrow(); } });
 });
+import { questionsFor, judge } from './teach.js';
 import { makeCode, readCode } from './passcode.js';
 import { routeQuestion, dateIn } from './room.js';
 describe('round 3, a date nobody could read', () => {
@@ -41,6 +42,9 @@ describe('round 3, a date nobody could read', () => {
     const x = c(custom); expect(x.statusOf(get(x, 'ret'), 14).k).toBe('ask'); expect(x.whatIf(x.WI.find(w => w.id === 'ret'), 14).verdict).toBe('ask');
     for (const day of [1, 14, 60]) expect(routeQuestion('Can I use retinol tonight?', x, day).verdict).toBe('ask');
     expect(x.routine(14, 'PM').some(p => p.id === 'ret')).toBe(false);
+  });
+  it('the teach-back never teaches a date nobody gave', () => {
+    const q = questionsFor(c(custom))[0]; expect(q.correct).toEqual({ kind: 'call' }); expect(q.explain.join(' ')).not.toMatch(/day \d/); expect(judge(q, 'I would ask my clinic').result).toBe('right');
   });
   it('stays unknown, and long pauses stay long, when a pharmacist scans the passport', () => {
     const r = readCode(makeCode('custom', custom, 1, { days: 7 })); expect(r.custom.over).toEqual({ ret: null, aha: 180 });

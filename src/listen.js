@@ -46,12 +46,12 @@ function digits(t) {
 }
 
 const W = s => new RegExp(`(?<![\\p{L}\\p{N}'])(?:${s})(?![\\p{L}\\p{N}])`, 'iu');
-const CALL = W("call|calling|phone|contact|llam\\p{L}*|avis\\p{L}*|contact\\p{L}*");
+const CALL = W("call|calling|phone|contact|llam\\p{L}*|avis\\p{L}*|contact\\p{L}*|ask (?:my|the) (?:clinic|doctor|nurse)|pregunt\\p{L}* a (?:mi|la) (?:cl[ií]nica|doctora?)");
 const WAIT = W("wait|until|hold off|pause|later|esper\\p{L}*|hasta|todavía no|aún no|después");
 const USE = W("use|using|yes|go ahead|sure|uso|usar\\p{L}*|úsalo|sí|si|claro|puedo");
 const NEG_USE = W("(?:can't|cannot|won't|will not|don't|do not|no puedo|not)(?:\\s+(?:use|using|usar\\p{L}*|it|lo|la))*|no (?:la |lo )?(?:uso|usar\\p{L}*)|no la|no lo|nope|never");
 /* A call or a wait that is itself negated ("I won't call", "no need to wait", "no llamo") must never count as that answer. */
-const NEG_ACT = W("(?:won't|will not|don't|do not|not going to|no need to|no hace falta|no voy a|no)\\s+(?:call|phone|contact|wait|llam\\p{L}*|esper\\p{L}*|avis\\p{L}*)");
+const NEG_ACT = W("(?:won't|will not|don't|do not|not going to|no need to|no hace falta|no voy a|no)\\s+(?:call|phone|contact|ask|pregunt\\p{L}*|wait|llam\\p{L}*|esper\\p{L}*|avis\\p{L}*)");
 
 export function intentOf(text) {
   const t = digits(repair(text));

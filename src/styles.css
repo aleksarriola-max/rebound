@@ -659,4 +659,7 @@ html,.device .app{overflow-anchor:none}
 .bigqr .qrreal{width:min(260px,100%);height:auto;margin:6px auto}.bigqr .qrreal svg{width:100%;height:auto;display:block}
 .readings{margin:10px 0}.readings button{border-color:var(--me);font-weight:600}
 .guide{display:block;color:var(--mute);font-size:13px;margin-top:3px}.guide a{color:var(--me)}
-.app{overflow-wrap:anywhere}.twinhead>*{min-width:0}@media(max-width:374px){.twintile,.twintile:not(.live){width:112px;flex:0 1 112px}}
+.app{overflow-wrap:break-word}.bub,pre,.row .t{overflow-wrap:anywhere}.twinhead>*{min-width:0}@media(max-width:374px){.twintile,.twintile:not(.live){width:112px;flex:0 1 112px}}
+.src .st{padding:0;border:0}
+@media(prefers-color-scheme:dark){.bub.me{color:#06141A}}
+.seg2{flex:none}.seg2 button{white-space:nowrap}
