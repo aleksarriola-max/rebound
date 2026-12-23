@@ -17,7 +17,7 @@ it('Simple view never puts a paused product in the routine, for anyone, any day'
 });
 it('Simple view says to contact the clinic when a warning sign is ticked, and nothing else', () => {
   const h = html({ pid: 'samuel', day: 10, flagsBy: { 'samuel|10': ['Fever or feeling unwell'] } });
-  expect(h).toContain('Contact your clinic today'); expect(h).not.toContain('Put on');
+  expect(h).toContain('Contact your clinic today'); expect(h).not.toContain('in this order');
 });
 it('Simple view shows three steps and a way back', () => { const h = html({ pid: 'samuel', day: 10 }); expect(h).toContain('Leave closed'); expect(h).toMatch(/Azelaic acid \(ask your clinic first\)/); expect(h).toContain('Show everything'); });
 it('the audience section names its sources, and the price is what it says', () => {
