@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { readClinic, SRC_LABEL } from '../ai.js';
 import { PROCS, OSAMPLE } from '../data.js';
 import { planFrom, sealedPlan, shrink, readPhoto, validDay, missingDates } from '../paper.js';
@@ -25,7 +25,8 @@ export default function Paper({ exit, openPlan }) {
     catch (x) { setErr('The photo could not be read here. Paste the text instead.'); }
     setBusy(''); e.target.value = '';
   };
-  const readIt = async () => { setBusy('read'); setPlan(null); const r = await readClinic(text || OSAMPLE); if (!text) setText(OSAMPLE); setItems(r.items); setSrc(r.src); setBusy(''); };
+  const now = useRef(text); now.current = text;
+  const readIt = async () => { const t = text || OSAMPLE; if (!text) { setText(t); now.current = t; } setBusy('read'); setPlan(null); const r = await readClinic(t); if (now.current === t) { setItems(r.items); setSrc(r.src); } setBusy(''); }; // dates belong to the text they were read from
   const setDay = (id, v) => { setPlan(null); setItems(items.map(x => (x.id === id ? { ...x, day: v, lost: undefined, many: undefined } : x))); };
   return (
     <>
@@ -41,7 +42,7 @@ export default function Paper({ exit, openPlan }) {
           <label className="cta sec filebtn">{busy === 'photo' ? 'Reading the photo (about 15 s)…' : 'Take a photo of the sheet'}<input type="file" accept="image/*" capture="environment" onChange={onPhoto} disabled={!!busy} /></label>
           <button className="cta sec" onClick={() => { setText(OSAMPLE); setPhoto(''); setItems(null); setPlan(null); }}>Use a sample sheet</button>
         </div>
-        <textarea aria-label="Aftercare sheet text" placeholder="Or paste the text of your sheet here" value={text} onChange={e => { setText(e.target.value); setItems(null); setPlan(null); }} />
+        <textarea aria-label="Aftercare sheet text" readOnly={busy === 'photo'} placeholder="Or paste the text of your sheet here" value={text} onChange={e => { setText(e.target.value); setItems(null); setPlan(null); }} />
         {photo && <p className="note">{photo}</p>}
         {err && <p className="note" role="alert">{err}</p>}
         <p className="eyebrow" style={{ marginTop: 10 }}>Procedure</p>

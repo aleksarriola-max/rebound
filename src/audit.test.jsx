@@ -58,3 +58,6 @@ it('no screen ever prints a missing date as a word', () => {
     const h = open('#/custom/5/' + t, { ...INIT, pid: 'custom', custom }); expect([t, (h.replace(/<[^>]+>/g, ' ').match(/.{0,30}\b(null|undefined|NaN|Invalid Date|\[object)\b.{0,20}/) || [''])[0]]).toEqual([t, '']);
   }
 }, 20000);
+it('round 4: every screen with an address opens from that address', () => {
+  for (const [h, w] of [['#/pharmacy', 'Pharmacist counter'], ['#/setup', 'Set up my recovery'], ['#/clinic-setup', 'From paper to plan'], ['#/break', 'Try to break it']]) expect(open(h, null)).toContain(`<h1 class="sr">${w}`);
+});

@@ -7,7 +7,7 @@ export default function Onboard({ S, up, restart, finish }) {
   const o = S.ob, st = o.step, N = 6;
   const set = patch => up(s => ({ ob: { ...s.ob, ...patch } }));
   const [busy, setBusy] = useState(false);
-  const readIt = async () => { const t = o.instr || OSAMPLE; setBusy(true); const r = await readClinic(t); setBusy(false); set({ parsed: r.items, parsedSrc: r.src, instr: t }); };
+  const readIt = async () => { const t = o.instr || OSAMPLE; setBusy(true); set({ instr: t }); const r = await readClinic(t); setBusy(false); up(s => (s.ob.instr === t ? { ob: { ...s.ob, parsed: r.items, parsedSrc: r.src } } : {})); };
   const all = SHELF_T.map(x => x.id), owned = o.owned || all;
   return (
     <section className="card">

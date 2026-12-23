@@ -32,6 +32,7 @@ import { repair } from './state.js';
 
 const STORE = 'rebound.demo.v2';
 const TABS = ['today', 'whatif', 'shelf', 'checkin', 'more', 'timeline', 'passport', 'clinic', 'learn', 'understood', 'proof', 'rules', 'room', 'brief', 'talk', 'expect', 'report', 'brand', 'lab'];
+const SHARED = ['custom', 'doneBy', 'flagsBy', 'qBy', 'adjBy', 'teachBy', 'over', 'contacted', 'persona', 'mem', 'photoRef', 'labVotes', 'share', 'labWeek'];
 const SCREENS = ['start', 'onboard', 'app', 'pharm', 'paper', 'break', 'tap'];
 const INIT = {
   screen: 'start', tab: 'today', pid: 'maya', day: 14, metric: 'red', wi: 'ret', over: {}, ex: null, flags: [], questions: [], done: {},
@@ -91,8 +92,7 @@ function load() {
   const saved = loadSaved() || INIT, link = fromLink(), h = fromHash();
   if (link) { const { freshCustom, ...l } = link; return sanitize(freshCustom ? clearCustom(liveDay({ ...saved, ...l })) : { ...saved, ...l }); }
   if (h) return sanitize(liveDay({ ...saved, ...h }));
-  if (location.hash === '#/clinic-setup') return { ...saved, screen: 'paper' };
-  if (location.hash === '#/break' || new URLSearchParams(location.search).has('break')) return { ...saved, screen: 'break' };
+  if (new URLSearchParams(location.search).has('break')) return { ...saved, screen: 'break' };
   if (location.hash === '#/') return { ...saved, screen: 'start' };
   return saved;
 }
@@ -120,16 +120,18 @@ export function sanitize(s) {
   if (o.mem != null) o.mem = cleanMem(o.mem);
   return o;
 }
+const WAYS = { pharm: '#/pharmacy', onboard: '#/setup', paper: '#/clinic-setup', break: '#/break' };
 /* URL hash mirrors where you are, so Back works and every view has a link: #/maya/14/whatif */
 function fromHash() {
   if (location.hash === '#/judge') return { screen: 'start', judge: true };
+  const w = Object.keys(WAYS).find(k => WAYS[k] === location.hash); if (w) return { screen: w };
   const b = /^#\/bottle\/([a-z]+)$/.exec(location.hash || '');
   if (b) return { screen: 'tap', tapId: b[1] };
   const m = /^#\/(maya|jordan|samuel|custom)\/(\d{1,2})\/([a-z]+)$/.exec(location.hash || '');
   if (!m) return null;
   return { pid: m[1], day: +m[2], tab: m[3], screen: 'app', started: true };
 }
-const hashOf = s => s.screen === 'app' ? `#/${s.pid}/${s.day}/${s.tab}` : s.screen === 'pharm' ? '#/pharmacy' : s.screen === 'onboard' ? '#/setup' : s.screen === 'paper' ? '#/clinic-setup' : s.screen === 'break' ? '#/break' : s.screen === 'tap' ? `#/bottle/${s.tapId}` : '#/';
+const hashOf = s => s.screen === 'app' ? `#/${s.pid}/${s.day}/${s.tab}` : WAYS[s.screen] ? WAYS[s.screen] : s.screen === 'tap' ? `#/bottle/${s.tapId}` : '#/';
 
 /* Routine ticks, red flags and check-in adjustments belong to one person on one day; questions to one person.
    Views read and write plain done / flags / questions / adj; these map them to the scoped stores. */
@@ -200,6 +202,12 @@ export default function App() {
     const prev = fromHash(), sameView = prev && prev.pid === R.pid && prev.tab === R.tab && R.screen === 'app';
     history[sameView ? 'replaceState' : 'pushState'](null, '', h);
   }, [R.screen, R.pid, R.day, R.tab]);
+  /* Two tabs share one phone. What the person entered in the other tab is taken over here, so an old tab never writes back an old plan. */
+  useEffect(() => {
+    const on = e => { if (e.key !== STORE || !e.newValue) return; const o = loadSaved(); if (o) setS(s => sanitize({ ...s, ...Object.fromEntries(SHARED.map(k => [k, o[k]])) })); };
+    window.addEventListener('storage', on);
+    return () => window.removeEventListener('storage', on);
+  }, []);
   useEffect(() => {
     const on = () => { const h = fromHash(); if (h) setS(s => sanitize({ ...s, ...h })); else if (location.hash === '#/' || !location.hash) setS(s => ({ ...s, screen: 'start' })); else setS(s => { history.replaceState(null, '', hashOf(s)); return s; }); };
     window.addEventListener('popstate', on);
