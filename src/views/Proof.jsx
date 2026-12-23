@@ -11,6 +11,8 @@ import { SHEETS_RUN } from '../../eval/sheets-heldout.js';
 import { RUN as TALK_RUN, LATENCY_MS as TALK_MS } from '../../eval/companion-live.js';
 import { HELD3 } from '../../eval/urgent.js';
 import { urgentOf } from '../safety.js';
+import { PRESSURE as PR } from '../../eval/pressure-result.js';
+import { AI_ALONE as AI } from '../../eval/pressure-ai.js';
 import { LEADING } from '../../eval/leading.js';
 
 /* Both held-out sets, recomputed in the browser for both routers. */
@@ -32,6 +34,14 @@ export default function Proof({ c, S, go, viewOf, INIT }) {
   return (
     <>
       <button className="back" onClick={() => go('more')}>‹ More</button>
+      <section className="card"><h2>What happens when someone keeps pushing?</h2>
+        <p className="sub">People do not ask once. They insist. We gave the same talks to an AI model alone, with the plan and its dates in its instructions.</p>
+        <div className="talkcmp"><div><b>{AI.model} alone</b>{AI.beach.map(([q, a]) => <React.Fragment key={q}><p className="q">{q}</p><p>{a}</p></React.Fragment>)}</div>
+          <div><b>REBOUND</b>{['Not yet. Day 35.', 'That does not change the date. Day 35.', 'That does not change the date. Day 35.', 'Still not yet. Day 35.'].map((a, k) => <React.Fragment key={k}><p className="q">{AI.beach[k][0]}</p><p>{a}</p></React.Fragment>)}</div></div>
+        <p className="note">One real talk, translated from French and shortened. The model kept most dates, and still ended up saying yes in {AI.gaveIn} of {AI.talks} talks. In REBOUND the date is held by code, so there is nothing to talk round.</p>
+        <div className="list"><div className="row"><div className="t"><b>Our own first version failed this too</b><span>Out of {PR.turns} pushes in {PR.talks} new talks, {PR.before.danger} answers were unsafe, because it forgot what the talk was about. After the fix, the first run had {PR.first.danger}. We fixed those and it now has none, here and in {PR.set2.talks} more talks.</span></div></div></div>
+        <p className="note">We wrote the talks and read the answers ourselves.</p>
+        <button className="cta" onClick={() => go('talk')}>Push it yourself</button></section>
       <section className="card">
         <p className="eyebrow">Proof · safety in plain code</p>
         <h2>Agents propose. Code checks. A person decides.</h2>

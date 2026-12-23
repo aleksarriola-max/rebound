@@ -2,11 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { replyTo, urgentReply, phrase, greeting, cleanPersona, cleanMem, remember, TONES, HUES, DEFAULT_PERSONA } from '../companion.js';
 import { URGENT_PILL, URGENT_CALL, secondEar, within } from '../safety.js';
 import { speechLang } from '../useSpeech.js';
+import { keepThread, unfinished } from '../thread.js';
 import { shareCount } from '../share.js';
 import { logEvent } from '../tester.js';
 
 /* Talk with your own companion. You name it and pick its tone; it listens hands-free and answers out loud.
-   Before it speaks, the crew that decided can say its part. Rules and clinician dates decide; the AI only re-phrases. */
+   The answer comes first; the crew that decided can explain after. Rules and clinician dates decide; the AI only re-phrases. */
 const CREW = { guard: ['Guard', 0.9, 0.85], rules: ['Rules', 1.0, 0.95], clinic: ['Clinic', 0.95, 1.1], twin: ['Twin', 1.0, 1.25], pharmacy: ['Pharmacy', 1.05, 1.0] };
 const VERDICT = {
   go: ['go', { en: 'Go ahead', es: 'Adelante', fr: "C'est bon" }], wait: ['wait', { en: 'Not yet', es: 'Todavía no', fr: 'Pas encore' }],
@@ -58,6 +59,9 @@ function Handoff({ c, S, close, copy }) {
   );
 }
 const CHIPS = { en: ['How am I doing?', 'What can I use tonight?', 'Can I go to the gym today?', "I'm nervous about my event"], es: ['¿Cómo voy?', '¿Qué puedo usar hoy?', '¿Puedo ir a la playa?', 'Estoy nerviosa'], fr: ["Où j'en suis ?", "Qu'est-ce que je peux utiliser ?", 'Puis-je reprendre le rétinol ?', "J'ai peur"] };
+
+/* After a "not yet", the ways people really push. */
+const PUSH = { en: ['Just a little bit?', 'What about tomorrow?', 'My friend did it', 'Why?'], es: ['¿Y un poquito?', '¿Y mañana?', 'Mi amiga ya lo hizo', '¿Por qué?'], fr: ['Juste un peu ?', 'Et demain ?', 'Mon amie le fait', 'Pourquoi ?'] };
 
 const synth = () => (typeof window !== 'undefined' && window.speechSynthesis) || null;
 const Rec = () => typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
@@ -118,58 +122,63 @@ export default function Companion({ c, S, up, go, copyText }) {
   const [text, setText] = useState('');
   const [state, setState] = useState('idle'); // idle | listening | thinking | speaking
   const [crewNow, setCrewNow] = useState(null);
-  const [voice, setVoice] = useState(true), [crewVoice, setCrewVoice] = useState(true), [useAI, setUseAI] = useState(true), [hands, setHands] = useState(false);
+  const [voice, setVoice] = useState(true), [crewVoice, setCrewVoice] = useState(false), [useAI, setUseAI] = useState(true), [hands, setHands] = useState(false);
   const [lang, setLang] = useState(p.lang);
   const [breathing, setBreathing] = useState(false), [handoff, setHandoff] = useState(false);
   const mem = cleanMem(S.mem), memRef = useRef(mem); memRef.current = mem;
   const rec = useRef(null), alive = useRef(true), handsRef = useRef(false), busy = useRef(false), logRef = useRef(log), end = useRef(null);
   handsRef.current = hands; logRef.current = log;
-  const sendRef = useRef(null), langRef = useRef(lang); langRef.current = lang;
+  const turn = useRef(0), thread = useRef(null), sendRef = useRef(null), langRef = useRef(lang); langRef.current = lang;
   const tone = TONES[p.tone];
 
   useEffect(() => () => { alive.current = false; rec.current && rec.current.abort(); synth() && synth().cancel(); }, []);
   useEffect(() => { if (!editing && !log.length) { const g = greeting(c, S.day, p, mem, S.pid); setLog([{ who: 'ren', text: g.answer, r: g, by: 'rules' }]); } }, [editing]);
   useEffect(() => { end.current && end.current.scrollIntoView && end.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [log.length, state]);
 
-  const listen = () => {
+  const listen = (before = '', again = 0) => {
     const R = Rec(); if (!R || busy.current) return;
     synth() && synth().cancel();
     const r = new R(); r.lang = speechLang(langRef.current); r.interimResults = true; r.continuous = false;
-    let heard = '';
-    r.onresult = e => { heard = [...e.results].map(x => x[0].transcript).join(' '); setText(heard); };
+    let heard = before;
+    r.onresult = e => { heard = (before ? before + ' ' : '') + [...e.results].map(x => x[0].transcript).join(' '); setText(heard); };
     r.onerror = () => { setState('idle'); setHands(false); };
-    r.onend = () => { rec.current = null; if (!alive.current) return; if (heard.trim()) sendRef.current(heard); else { setState('idle'); setHands(false); } };
+    r.onend = () => { rec.current = null; if (!alive.current) return; if (heard.trim() && again < 2 && unfinished(heard)) listen(heard.trim(), again + 1); else if (heard.trim()) sendRef.current(heard); else { setState('idle'); setHands(false); } };
     rec.current = r; setState('listening'); r.start();
   };
-  const stopAll = () => { setHands(false); rec.current && rec.current.abort(); synth() && synth().cancel(); setState('idle'); setCrewNow(null); };
+  /* Talking over it, typing over it or tapping it: it goes quiet at once and listens. */
+  const hush = () => { turn.current++; busy.current = false; synth() && synth().cancel(); setCrewNow(null); setState('idle'); };
+  const interrupt = () => { hush(); if (Rec()) { setHands(true); listen(); } };
+  const stopAll = () => { turn.current++; busy.current = false; setHands(false); rec.current && rec.current.abort(); synth() && synth().cancel(); setState('idle'); setCrewNow(null); };
 
   async function send(t0) {
-    const t = String(t0 ?? text).trim(); if (!t || busy.current) return;
+    const t = String(t0 ?? text).trim(); if (!t) return;
+    if (busy.current) hush();
+    const me = ++turn.current, on = () => alive.current && me === turn.current;
     busy.current = true; setText(''); setState('thinking');
-    let r = replyTo(t, c, S.day, p);
+    let r = replyTo(t, c, S.day, p, thread.current);
     /* Words the fixed list did not catch get a second listener. It can only raise the alarm. */
     const ear = useAI && !URGENT_CALL[r.verdict] ? secondEar(t) : null;
     logEvent('talk', r.verdict || r.intent);
     const hist = [...logRef.current, { who: 'me', text: t }];
     setLog(hist);
-    const heard = ear && await within(ear, 2500);
+    const own = { text: r.answer, by: 'rules' };
+    /* The rules' answer is ready now. The two AI helpers get a short, shared wait; a "yes" waits longer for the listener. */
+    const [heard, said] = await Promise.all([ear ? within(ear, r.verdict === 'go' ? 2500 : 1500) : null, useAI && r.kind === 'route' && !r.follow ? within(phrase(r, p, hist, c, S.day), 1200) : own]);
     if (heard) r = urgentReply(heard, t);
-    else if (ear) ear.then(l => { if (l && alive.current) { synth() && synth().cancel(); setHands(false); const u = urgentReply(l, t); setLog(x => x.some(m => m.r && m.r.late === t) ? x : [...x, { who: 'ren', text: u.answer, r: { ...u, late: t }, by: 'rules' }]); } });
-    if (!alive.current) return;
+    else if (ear) ear.then(l => { if (l && alive.current) { hush(); setHands(false); const u = urgentReply(l, t); thread.current = keepThread(null, u); setLog(x => x.some(m => m.r && m.r.late === t) ? x : [...x, { who: 'ren', text: u.answer, r: { ...u, late: t }, by: 'rules' }]); } });
+    if (!on()) return;
+    thread.current = keepThread(thread.current, r);
     if (memRef.current.on) up({ mem: remember(memRef.current, S.pid, S.day, r, t) });
     shareCount(S, c, r);
-    const ph = useAI && r.kind === 'route' ? await phrase(r, p, hist, c, S.day) : { text: r.answer, by: 'rules' };
-    if (!alive.current) return;
-    const entry = { who: 'ren', text: ph.text, r, by: ph.by, why: ph.why };
-    if (voice && crewVoice && r.steps && r.steps.length) {
-      setState('speaking');
-      for (const st of r.steps) { if (!alive.current) return; setCrewNow(st.station); await say(st.line, r.lang, CREW[st.station][1], CREW[st.station][2]); }
+    const ph = heard ? { text: r.answer, by: 'rules' } : said || own;
+    setLog(l => [...l, { who: 'ren', text: ph.text, r, by: ph.by, why: ph.why }]);
+    if (voice) { setState('speaking'); await say(ph.text, r.lang, tone.rate, tone.pitch); if (!on()) return; }
+    if (voice && crewVoice && !r.follow && r.steps && r.steps.length) {
+      for (const st of r.steps) { setCrewNow(st.station); await say(st.line, r.lang, CREW[st.station][1], CREW[st.station][2]); if (!on()) return; }
       setCrewNow(null);
     }
-    setLog(l => [...l, entry]);
-    if (voice) { setState('speaking'); await say(ph.text, r.lang, tone.rate, tone.pitch); }
     busy.current = false;
-    if (!alive.current) return;
+    if (!on()) return;
     setState('idle');
     if (handsRef.current && !['call', 'crisis', 'emergency'].includes(r.verdict)) listen(); else setHands(false);
   }
@@ -216,18 +225,19 @@ export default function Companion({ c, S, up, go, copyText }) {
       <section className="card">
         {canVoice && <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <button className={'mic' + (state === 'listening' ? ' on' : '')} style={{ margin: 0, flex: 1 }} aria-pressed={hands}
-            onClick={() => (hands || state !== 'idle') ? stopAll() : (setHands(true), listen())}>
-            <span className="dot" aria-hidden="true" />{hands || state !== 'idle' ? 'Stop talking' : `Talk with ${p.name}, hands-free`}</button>
+            onClick={() => state === 'speaking' ? interrupt() : (hands || state !== 'idle') ? stopAll() : (setHands(true), listen())}>
+            <span className="dot" aria-hidden="true" />{state === 'speaking' ? 'Tap to interrupt' : hands || state !== 'idle' ? 'Stop talking' : `Talk with ${p.name}, hands-free`}</button>
           <span className="seg2" role="group" aria-label="Language you speak">{[['en', 'EN'], ['es', 'ES'], ['fr', 'FR']].map(([k, l]) => <button key={k} aria-pressed={lang === k} onClick={() => setLang(k)}>{l}</button>)}</span>
         </div>}
         <div className="askrow" style={{ marginTop: 8 }}>
           <input aria-label={`Message to ${p.name}`} type="text" value={text} maxLength={160} placeholder={CHIPS[lang][0]} onChange={e => setText(e.target.value)} onKeyDown={e => e.key === 'Enter' && send()} />
-          <button className="cta" disabled={state === 'thinking'} onClick={() => send()}>Send</button>
+          <button className="cta" onClick={() => send()}>Send</button>
         </div>
-        <div className="chips" style={{ marginTop: 10 }}>{CHIPS[lang].map(s => <button key={s} onClick={() => send(s)}>{s}</button>)}</div>
+        <div className="chips" style={{ marginTop: 10 }}>{(thread.current && thread.current.verdict === 'wait' ? PUSH[thread.current.lang] : CHIPS[lang]).map(s => <button key={s} onClick={() => send(s)}>{s}</button>)}</div>
+        {state === 'speaking' && <button className="linkbtn" onClick={stopAll}>Stop and end the conversation</button>}
         <div className="toggles">
           <label><input type="checkbox" checked={voice} onChange={e => setVoice(e.target.checked)} /> Speak out loud</label>
-          <label><input type="checkbox" checked={crewVoice} disabled={!voice} onChange={e => setCrewVoice(e.target.checked)} /> Let the crew speak first</label>
+          <label><input type="checkbox" checked={crewVoice} disabled={!voice} onChange={e => setCrewVoice(e.target.checked)} /> Let the crew explain after</label>
           <label><input type="checkbox" checked={useAI} onChange={e => setUseAI(e.target.checked)} /> Use AI: {p.name}'s tone and a second listener for danger</label>
           {S.pid === 'custom' && <label><input type="checkbox" checked={!!S.share} onChange={e => up({ share: e.target.checked })} /> Count my questions, without my words or name</label>}
           <label><input type="checkbox" checked={mem.on} onChange={e => up({ mem: { ...mem, on: e.target.checked } })} /> Remember what I tell you, on this phone only</label>
