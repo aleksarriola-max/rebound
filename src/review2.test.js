@@ -31,7 +31,7 @@ it('language detection does not mistake Spanish or English short words for Frenc
 it('a cleared or zero date never becomes "day 1" or "day 0"', () => {
   expect(planFrom('Microneedling', [{ id: 'ret', lab: 'retinoid', day: '' }, { id: 'aha', lab: 'AHA', day: '0' }]).over).toEqual({});
   const code = makeCode('custom', { base: 'maya', over: {} }, 1, { checkins: true, shelf: true, days: 7 }).replace(/(\.q\d)?-\w+$/, '.r0a21').replace(/$/, m => m);
-  expect(readCode(code + '-' + checkOf(code)).custom.over).toEqual({ aha: 21 });
+  expect(readCode(code + '-' + checkOf(code)).custom.over).toEqual({ ret: null, aha: 21 });
 });
 import { clearCustom } from './App.jsx';
 it('a new plan clears the old custom person\'s ticks, flags and questions, and keeps the demo people\'s', () => {

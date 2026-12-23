@@ -2,7 +2,7 @@
    an expiry and, for people who set up their own passport, their confirmed pause days. No names, ratings or photos.
    Format: p.day.flags.expiry[.overrides][.qN][.tDATE]-check   qN = procedure   tDATE = the day of the procedure   check = three characters, so a link cut
    short or mistyped is refused instead of read with another date.
-     p = m | j | cm | cj   overrides like r28a21b21p21 */
+     p = m | j | cm | cj   overrides like r28a21b21p21, 0 = named by the clinic but the date is not known */
 const PIDS = { maya: 'm', jordan: 'j', samuel: 's' };
 const BACK = { m: 'maya', j: 'jordan', s: 'samuel' };
 const OV = { ret: 'r', aha: 'a', bha: 'b', bpo: 'p' };
@@ -14,7 +14,7 @@ export function makeCode(pid, custom, day, priv, now = Date.now()) {
   const f = (priv.checkins ? 1 : 0) | (priv.shelf ? 2 : 0);
   const exp = Math.floor(now / 1000 + priv.days * 86400).toString(36);
   if (pid === 'custom' && custom) {
-    const ov = Object.entries(custom.over || {}).filter(([k, v]) => OV[k] && Number.isFinite(v)).map(([k, v]) => OV[k] + Math.round(v)).join('');
+    const ov = Object.entries(custom.over || {}).filter(([k, v]) => OV[k]).map(([k, v]) => OV[k] + (Number.isFinite(v) && v >= 1 ? Math.min(999, Math.round(v)) : 0)).join('');
     const q = PROCS.indexOf(custom.fields && custom.fields.proc);
     return seal(`c${PIDS[custom.base] || 'm'}.${day}.${f}.${exp}${ov ? '.' + ov : ''}${q >= 0 ? '.q' + q : ''}${/^\d{4}-\d\d-\d\d$/.test(custom.start || '') ? '.t' + (Date.parse(custom.start) / 864e5).toString(36) : ''}`);
   }
@@ -29,7 +29,7 @@ export function readCode(code, now = Date.now()) {
   const out = { ok: true, pid: BACK[m[2]], day, priv: { checkins: !!(f & 1), shelf: !!(f & 2) }, exp };
   if (m[1]) {
     const over = {};
-    for (const [, k, v] of (m[6] || '').matchAll(/([rabp])(\d{1,3})/g)) if (+v >= 1) over[VO[k]] = Math.min(120, +v);
+    for (const [, k, v] of (m[6] || '').matchAll(/([rabp])(\d{1,3})/g)) over[VO[k]] = +v || null;
     out.custom = { base: out.pid, over, ...(m[7] ? { proc: PROCS[+m[7]] } : {}), ...(m[8] ? { start: new Date(parseInt(m[8], 36) * 864e5).toISOString().slice(0, 10) } : {}) };
   }
   return out;

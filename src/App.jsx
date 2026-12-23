@@ -15,7 +15,7 @@ import Rules from './views/Rules.jsx';
 import Brief from './views/Brief.jsx';
 import Paper from './views/Paper.jsx';
 import Break from './views/Break.jsx';
-import { planPersona } from './paper.js';
+import { planPersona, noUntil, validDay } from './paper.js';
 import TesterBar from './components/Tester.jsx';
 import { activeTest, startTest, logEvent } from './tester.js';
 import { dropGhost } from './ghost.js';
@@ -28,6 +28,7 @@ import Lab from './views/Lab.jsx';
 import Brand from './views/Brand.jsx';
 import Companion from './views/Companion.jsx';
 import { cleanPersona, cleanMem } from './companion.js';
+import { repair } from './state.js';
 
 const STORE = 'rebound.demo.v2';
 const TABS = ['today', 'whatif', 'shelf', 'checkin', 'more', 'timeline', 'passport', 'clinic', 'learn', 'understood', 'proof', 'rules', 'room', 'brief', 'talk', 'expect', 'report', 'brand', 'lab'];
@@ -46,7 +47,7 @@ import { readCode } from './passcode.js';
 /* A scanned personal passport becomes a read-only persona for the pharmacist view only; it never replaces this device's own data. */
 const LABS = { ret: 'retinoid', aha: 'AHA', bha: 'BHA', bpo: 'benzoyl peroxide' };
 export function scannedPersona({ base, over }) {
-  const B = PERS[base], lines = Object.entries(over).map(([k, d]) => `No ${LABS[k]} until day ${d}.`);
+  const B = PERS[base], lines = Object.entries(over).map(([k, d]) => noUntil(LABS[k], d));
   return { base, over, fields: { id: 'custom', name: 'Passport holder', fitz: '', proc: B.proc, goal: 'their recovery', event: B.event, clinic: (lines.length ? lines : B.clinic.slice(0, 1)).concat(B.clinic.slice(1)) } };
 }
 /* A plan link is opened only if the clinic's seal is whole. Without a seal, or with a broken one, nothing changes on this phone. */
@@ -99,7 +100,7 @@ function loadSaved() {
   try {
     const s = JSON.parse(localStorage.getItem(STORE) || 'null');
     if (!s || typeof s !== 'object') return null;
-    return sanitize(liveDay({ ...INIT, ...s }));
+    return sanitize(liveDay(repair(s, INIT)));
   } catch (e) { return null; }
 }
 /* Never trust stored or linked state: unknown values fall back to safe defaults. */
@@ -149,7 +150,7 @@ export function applyPatch(s, patch) {
 }
 export { INIT };
 /* If one screen fails, show a way back instead of a blank page. */
-class Boundary extends React.Component {
+export class Boundary extends React.Component {
   constructor(p) { super(p); this.state = { err: null }; }
   static getDerivedStateFromError(err) { return { err }; }
   componentDidCatch(err) { console.error('REBOUND view error', err); }
@@ -223,8 +224,8 @@ export default function App() {
   const startOnboard = () => up({ screen: 'onboard', ob: { ...S.ob, step: 0 } });
   const finish = () => {
     const o = S.ob, base = o.proc === 'Fractional laser' ? 'jordan' : o.proc === 'Chemical peel' ? 'samuel' : 'maya', over = {};
-    (o.parsed || []).forEach(x => { over[x.id] = x.day; });
-    const clinic = (o.parsed && o.parsed.length ? o.parsed.map(x => `No ${x.lab} until day ${x.day}.`) : PERS[base].clinic.slice(0, 1)).concat(PERS[base].clinic.slice(1));
+    (o.parsed || []).forEach(x => { over[x.id] = validDay(x.day) ? +x.day : null; });
+    const clinic = (o.parsed && o.parsed.length ? o.parsed.map(x => noUntil(x.lab, over[x.id])) : PERS[base].clinic.slice(0, 1)).concat(PERS[base].clinic.slice(1));
     up({ custom: { start: startFor(14), base, over, fields: { id: 'custom', name: o.name.trim().slice(0, 30) || 'You', fitz: o.fitz, proc: o.proc, goal: 'your recovery', event: { day: 14 + o.evd, label: o.evl || 'Event' }, clinic } }, over: (({ custom, ...rest }) => rest)(S.over) });
     loadPersona('custom'); up({ tab: 'understood', teach: {} }); toast('Your Twin is ready. Four quick questions first.');
   };

@@ -5,7 +5,7 @@ const KEY = 'rebound-tests', LIVE = 'rebound-test-live';
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch (e) { return d; } };
 const write = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage blocked */ } };
 
-export const activeTest = () => read(LIVE, null);
+export const activeTest = () => { const t = read(LIVE, null); return t && Number.isFinite(t.t0) && Array.isArray(t.ev) ? t : null; };
 export function startTest(now = Date.now()) { const t = { t0: now, ev: [] }; write(LIVE, t); return t; }
 export function logEvent(kind, what, now = Date.now()) {
   note(kind, what);
@@ -24,7 +24,7 @@ export function finishTest(answers, now = Date.now()) {
   };
   write(KEY, [...loadTests(), r]); write(LIVE, null); return r;
 }
-export const loadTests = () => read(KEY, []);
+export const loadTests = () => { const r = read(KEY, []); return Array.isArray(r) ? r.filter(x => x && x.answers && typeof x.answers.stuck === 'string' && Array.isArray(x.events) && Array.isArray(x.screens)) : []; };
 export const cancelTest = () => write(LIVE, null);
 export const clearTests = () => write(KEY, null);
 export function summaryOf(rows) {

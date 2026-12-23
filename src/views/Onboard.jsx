@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { readClinic, SRC_LABEL } from '../ai.js';
 import { FZ, PROCS, SENS, SHELF_T, OSAMPLE } from '../data.js';
-import { parseClinic } from '../engine.js';
+import { validDay } from '../paper.js';
 
 export default function Onboard({ S, up, restart, finish }) {
   const o = S.ob, st = o.step, N = 6;
@@ -19,10 +19,10 @@ export default function Onboard({ S, up, restart, finish }) {
         <input type="text" id="ob-name" value={o.name} placeholder="Your first name" autoComplete="off" maxLength={30} onChange={e => set({ name: e.target.value })} />
         <p className="note">Demo: your Twin starts on day 14 so you can see a full curve.</p></>)}
       {st === 1 && (<><h2>Your clinician's instructions</h2><p className="sub">Paste them, or type the key dates. REBOUND reads them and you confirm.</p>
-        <textarea aria-label="Clinician instructions" placeholder={OSAMPLE} value={o.instr} onChange={e => set({ instr: e.target.value })} />
-        <div className="btns"><button className="cta sec" onClick={() => set({ instr: OSAMPLE })}>Use sample</button><button className="cta" disabled={busy} onClick={readIt}>{busy ? 'Reading…' : 'Read it'}</button></div>
+        <textarea aria-label="Clinician instructions" placeholder={OSAMPLE} value={o.instr} onChange={e => set({ instr: e.target.value, parsed: null })} />
+        <div className="btns"><button className="cta sec" onClick={() => set({ instr: OSAMPLE, parsed: null })}>Use sample</button><button className="cta" disabled={busy} onClick={readIt}>{busy ? 'Reading…' : 'Read it'}</button></div>
         {o.parsed && (<div style={{ marginTop: 10 }}><b style={{ fontSize: 13.5 }}>I found {o.parsed.length} date{o.parsed.length === 1 ? '' : 's'}. Confirm they are right:</b>
-          {o.parsed.map(x => <div className="row" key={x.id}><div className="t"><b>{x.lab}</b><span>Not before day {x.day}</span></div><button className="pill go chipx" aria-label={'Remove ' + x.lab} onClick={() => set({ parsed: o.parsed.filter(y => y.id !== x.id) })}>Clinician ×</button></div>)}
+          {o.parsed.map(x => <div className="row" key={x.id}><div className="t"><b>{x.lab}</b><span>Not before day <input className="dayin" type="number" min="1" max="999" value={x.day ?? ''} aria-label={`First day for ${x.lab}`} onChange={e => set({ parsed: o.parsed.map(y => (y.id === x.id ? { ...y, day: e.target.value } : y)) })} />{!validDay(x.day) && <em className="lost"> The date is not clear here. Type it, or leave it empty and REBOUND will say “ask your clinic”.</em>}</span></div><button className="pill go chipx" aria-label={'Remove ' + x.lab} onClick={() => set({ parsed: o.parsed.filter(y => y.id !== x.id) })}>Clinician ×</button></div>)}
           {o.parsedSrc && <p className="note">{SRC_LABEL[o.parsedSrc]}. Remove anything that is not in your instructions.</p>}
           {!o.parsed.length && <p className="sub">No dates found. Standard rules will apply.</p>}</div>)}</>)}
       {st === 2 && (<><h2>Skin tone</h2><p className="sub">The Fitzpatrick scale helps pick the right pigmentation guidance. You can skip it.</p>
@@ -36,7 +36,7 @@ export default function Onboard({ S, up, restart, finish }) {
         <label htmlFor="ob-evd" className="sub" style={{ display: 'block', marginTop: 8 }}>Days from now</label><input type="number" id="ob-evd" min="3" max="80" value={o.evd} onChange={e => set({ evd: Math.min(80, Math.max(3, +e.target.value || 21)) })} /></>)}
       <div className="btns" style={{ marginTop: 12 }}>
         {st > 0 ? <button className="cta sec" onClick={() => set({ step: st - 1 })}>Back</button> : <button className="cta sec" onClick={restart}>Cancel</button>}
-        {st < N - 1 ? <button className="cta" onClick={() => set({ step: st + 1, parsed: st === 1 && !o.parsed ? parseClinic(o.instr || '') : o.parsed })}>Next</button> : <button className="cta" onClick={finish}>Build my Twin</button>}
+        {st < N - 1 ? <button className="cta" disabled={busy} onClick={() => (st === 1 && !o.parsed && o.instr.trim() ? readIt() : set({ step: st + 1 }))}>Next</button> : <button className="cta" onClick={finish}>Build my Twin</button>}
       </div>
     </section>
   );

@@ -29,7 +29,7 @@ function clean(mode, o) {
     const seen = new Set(), items = [];
     for (const x of Array.isArray(o.items) ? o.items : []) {
       const day = Math.round(Number(x && x.day));
-      if (!x || !LAB[x.id] || seen.has(x.id) || !(day >= 1 && day <= 120)) continue;
+      if (!x || !LAB[x.id] || seen.has(x.id) || !(day >= 1 && day <= 999)) continue;
       seen.add(x.id); items.push({ id: x.id, lab: LAB[x.id], day });
     }
     return { items };
