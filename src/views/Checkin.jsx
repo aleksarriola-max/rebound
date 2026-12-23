@@ -8,11 +8,12 @@ import GhostCamera from '../components/GhostCamera.jsx';
 import { ghostOf, keepGhost, dropGhost, frameTo } from '../ghost.js';
 import { urgentOf, URGENT_SAY, URGENT_PILL, URGENT_CALL, secondEar } from '../safety.js';
 import { langOf } from '../room.js';
+import GotInTheWay from '../components/GotInTheWay.jsx';
 import Empty from '../components/Empty.jsx';
 
 const FL = ['Pain that is getting worse', 'Swelling that is spreading', 'Oozing, blisters or yellow crust', 'Fever or feeling unwell', 'Changes near my eyes or to my vision'];
 
-export default function Checkin({ c, S, up, copy, toast }) {
+export default function Checkin({ c, S, up, go, copy, toast }) {
   const { M, A, summaryText, DEEP, P, key } = c, day = S.day, ex = S.ex;
   const [text, setText] = useState(ex ? ex.text : '');
   const [photo, setPhoto] = useState(null);
@@ -84,6 +85,7 @@ export default function Checkin({ c, S, up, copy, toast }) {
         <div className="sl"><label htmlFor="s-com">Tightness</label><input type="range" id="s-com" min="0" max="10" step="0.1" value={cv} onChange={e => setCv(+e.target.value)} /><output>{r1(cv)}</output></div>
         <button className="cta" onClick={save}>Save to my curve</button>
       </section>
+      <GotInTheWay c={c} S={S} up={up} go={go} />
       <section className="card">
         <h2>Guided photo (optional)</h2>
         <p className="sub">Same window light, same distance, no filter, no makeup. Centre the area of your procedure in the frame. The photo is compared on this device and never uploaded. Only two numbers are kept, unless you choose to keep one as your guide.</p>

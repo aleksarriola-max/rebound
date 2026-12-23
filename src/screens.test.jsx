@@ -11,7 +11,7 @@ const at = hash => {
   const old = {}; for (const [k, v] of Object.entries({ window: win, location: loc, localStorage: ls, history: { replaceState() {} } })) { old[k] = Object.getOwnPropertyDescriptor(globalThis, k); Object.defineProperty(globalThis, k, { value: v, configurable: true, writable: true }); }
   try { return renderToString(<App />); } finally { for (const k in old) { if (old[k]) Object.defineProperty(globalThis, k, old[k]); else delete globalThis[k]; } }
 };
-const TABS = ['today', 'whatif', 'shelf', 'checkin', 'more', 'timeline', 'passport', 'clinic', 'learn', 'understood', 'proof', 'rules', 'room', 'brief', 'talk', 'expect', 'report', 'brand'];
+const TABS = ['today', 'whatif', 'shelf', 'checkin', 'more', 'timeline', 'passport', 'clinic', 'learn', 'understood', 'proof', 'rules', 'room', 'brief', 'talk', 'expect', 'report', 'brand', 'lab'];
 for (const pid of ['maya', 'jordan', 'samuel']) it(`every tab opens for ${pid}, with one name`, () => {
   for (const t of TABS) { const h = at(`#/${pid}/10/${t}`); expect(h, t).toMatch(/class="view"/); expect((h.match(/<h1/g) || []).length, t).toBe(1); expect(h, t).toContain(TITLES[t].replace("'", '&#x27;')); }
 }, 20000);
