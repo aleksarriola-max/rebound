@@ -686,3 +686,4 @@ dialog.contact{border:0;padding:0;border-radius:20px;background:var(--card);colo
 .limits ul{padding-left:18px;margin:8px 0}.limits li{margin:6px 0;font-size:14px}.limits h3{margin:14px 0 4px;font-size:16px}.limits p{font-size:14px}.limits table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.limits th,.limits td{padding:6px 2px;text-align:center;border-bottom:1px solid var(--line)}.limits th[scope=row]{text-align:left}.limits td.bad{color:var(--warn);font-weight:800}
 .d3{margin-top:-14px;padding-top:6px;position:relative;z-index:1}.toast{bottom:calc(132px + env(safe-area-inset-bottom))}.limits a{color:var(--me)}
 .d3+.onebottle{margin-top:-13px;padding-top:14px}
+.land.lead{padding-bottom:18px}
