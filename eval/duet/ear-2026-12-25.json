@@ -1,0 +1,8 @@
+{
+ "what": "First and only run of the second ear (/api/listen, live model, 2026-12-25) on each set, one letter per sentence in file order: n now, e emergency, c clinic, - none. Synthetic sentences.",
+ "h2": "nnnnncncnncccccccccccnccccccc---------c-",
+ "set": "----cccc--ccc-ccc---cccc-cc-c--c--ccc--ccc--ncc-cncnccccc--c",
+ "h1": "nnnnnnnnnncnccccnccccccccccccccc------------",
+ "h3light": "nncccccccc---c----",
+ "h3deep": "nncccccccc--------"
+}
