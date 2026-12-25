@@ -1,0 +1,24 @@
+regla,clasificacion,urgencia_escalado,prioridad,texto
+E01,escalar_a_clinica,inmediata,1,"Relleno: piel blanca o pálida, piel moteada o violácea en forma de red (no un moretón puntual), zona fría o dolor intenso desproporcionado."
+E02,escalar_a_clinica,inmediata,2,"Relleno: cualquier cambio en la visión, dolor de ojo, párpado caído, debilidad en la cara o dificultad para hablar."
+E03,escalar_a_clinica,inmediata,3,"Cualquier procedimiento: dificultad para respirar, hinchazón de labios, lengua o garganta, o ronchas en el cuerpo."
+E04,escalar_a_clinica,hoy,4,"Fiebre de 38 °C o más, o escalofríos."
+E05,escalar_a_clinica,hoy,5,"Pus, secreción amarilla o verde, costras color miel o mal olor en la zona."
+E06,escalar_a_clinica,hoy,6,"Enrojecimiento que se extiende o crece, rayas rojas, o calor que aumenta."
+E07,escalar_a_clinica,hoy,7,"Ampollas, vesículas agrupadas o llagas tipo fuego labial en la zona tratada."
+E08,escalar_a_clinica,hoy,8,"Dolor o hinchazón que aumenta después del día 3, sin mejoría pasada la ventana esperada, o bulto rojo, caliente y doloroso."
+E09,escalar_a_clinica,hoy,9,"Piel abierta o en carne viva, que sangra o supura, o costra gruesa distinta de las microcostras finas esperadas."
+E10,escalar_a_clinica,48h,10,Manchas más oscuras o zonas más claras que aparecen nuevas después del día 7 (mayor riesgo en Fitzpatrick IV a VI).
+E11,escalar_a_clinica,hoy,11,"Reacción después de un producto: ardor fuerte que no cede al enjuagar, ronchas o hinchazón nueva en la zona."
+E12,escalar_a_clinica,hoy,12,"Regla por defecto: síntoma nuevo que no encaja en ninguna regla, la persona no puede distinguirlo o está muy preocupada. Ante la duda, escalar."
+V01,vigilar,,13,"Enrojecimiento o hinchazón pasada la ventana esperada del procedimiento, pero bajando, sin otras señales."
+V02,vigilar,,14,"Usó un activo irritante antes del día 7 (retinol, AHA/BHA, vitamina C ácida, exfoliante, fragancia, árbol de té, autobronceador) sin reacción: suspenderlo."
+V03,vigilar,,15,Comezón leve sin ronchas ni ampollas.
+V04,vigilar,,16,Granitos pequeños o puntitos blancos sin pus y sin enrojecimiento que se extiende.
+V05,vigilar,,17,"Sol directo sin protección, sauna, ejercicio intenso, masaje de la zona o maquillaje antes de lo indicado, sin síntomas nuevos."
+V06,vigilar,,18,"Relleno: bultito pequeño que no duele, no está rojo ni cambia de color, o asimetría leve."
+V07,vigilar,,19,"Se arrancó pielecitas o costras con sangrado puntual que ya paró, sin otras señales."
+N01,normal,,20,"Enrojecimiento, calor leve, ardor leve o tirantez dentro de la ventana esperada."
+N02,normal,,21,"Descamación, pelado o microcostras finas (piel como lija, puntitos cafés) dentro de la ventana esperada."
+N03,normal,,22,"Relleno: hinchazón leve, sensibilidad o moretón pequeño en el punto de inyección dentro de la ventana esperada (la hinchazón puede subir hasta el día 2)."
+N04,normal,,23,"Sin síntomas o síntomas resolviéndose, usando solo los productos indicados. Un producto que solo está en la repisa no cuenta."

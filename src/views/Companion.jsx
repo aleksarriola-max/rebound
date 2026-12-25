@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { replyTo, urgentReply, phrase, greeting, cleanPersona, cleanMem, remember, TONES, HUES, DEFAULT_PERSONA } from '../companion.js';
+import { raises } from '../triage.js';
 import { URGENT_PILL, URGENT_CALL, secondEar, within } from '../safety.js';
 import { speechLang } from '../useSpeech.js';
 import { note } from '../run.js';
@@ -161,7 +162,7 @@ export default function Companion({ c, S, up, go, copyText }) {
     busy.current = true; setText(''); setState('thinking');
     let r = replyTo(t, c, S.day, p, thread.current);
     /* Words the fixed list did not catch get a second listener. It can only raise the alarm. */
-    const ear = useAI && !URGENT_CALL[r.verdict] ? secondEar(t) : null;
+    const ear = useAI && !URGENT_CALL[r.verdict] ? secondEar(t, { proc: c.P.proc, day: S.day }).then(l => (raises(l, r.verdict) ? l : null)) : null;
     logEvent('talk', r.verdict || r.intent);
     const hist = [...logRef.current, { who: 'me', text: t }];
     setLog(hist);

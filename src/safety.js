@@ -18,7 +18,7 @@ const CRISIS = W([
 const IDIOM = /\b(?:cortarme|desaparecer) (?:el|la|las|los|un|una|estas?|estos?) (?!brazo|vena|muneca|pierna)[a-z]+|\b(?:dying|die) (?:for|to (?:go|try|see|wear|eat))\b|\bwant to die (?:my|the) hair\b|\bquiero morir de (?:risa|verguenza)\b|\b(?:envie|meurs) d'envie\b|\b(?:cut|cutting|hurt|hurting) my ?self (?:while |when )?(?:shaving|cooking|on (?:the|a) (?:razor|knife))\b|\bvoy a matar(?:te| el hambre)\b/g;
 const EMERGENCY = W([
   "(?:can't|cannot|can not|hard to|difficult to|difficulty|trouble|struggling to|unable to|hardly) (?:breath|breathe|breathing|swallow|swallowing)", 'short(?:ness)? of breath', 'chok(?:e|ing)', 'gasping', "(?:can't|cannot|can not) (?:get|catch) (?:any |my |enough )?(?:air|breath)", 'collapsed', 'wheez[a-z]*', '(?:throat|tongue|airway)[a-z ]{0,14}(?:clos|swell|swoll|tight)[a-z]*', '(?:swollen|swelling)[a-z ]{0,12}(?:throat|tongue)', 'lips? (?:is|are|got)?[a-z ]{0,8}(?:swell|swoll)[a-z]*', 'chest (?:is |feels |feeling )?(?:pains?|hurts?|hurting|tight[a-z]*|heavy)', '(?:pain|tight[a-z]*) in my chest', '(?:passed|pass(?:ing)?|black(?:ed|ing)?) out', 'faint(?:ed|ing)?', 'anaphyl[a-z]*', 'seizure',
-  'no puedo (?:respirar|tragar)', '(?:me cuesta|dificultad para|me falta el) (?:respirar|tragar|aire)', 'me asfixio', 'me duele (?:mucho |fuerte )?el pecho', 'me (?:ahogo|estoy ahogando|desmaye|desmayo|voy a desmayar)', '(?:garganta|lengua)[a-z ]{0,16}(?:cierra|cerrando|hincha)[a-z]*', 'hinchad[ao]s? (?:la |los )?(?:lengua|garganta|labios)', 'labios?[a-z ]{0,12}hincha[a-z]*', '(?:hinch|cerr|cierr)[a-z]*[a-z ]{0,8}(?:los |la |el )(?:labios?|lengua|garganta)', '(?:pecho)[a-z ]{0,8}(?:apretado|oprimido|duele)', 'opresion en el pecho', 'dolor (?:en el|de) pecho', 'me duele el pecho', 'convulsion[a-z]*',
+  'no puedo (?:respirar|tragar)', '(?:me cuesta|dificultad para|me falta el) (?:respirar|tragar|aire)', 'me asfixio', 'me duele (?:mucho |fuerte )?el pecho', 'me (?:ahogo|estoy ahogando|desmaye|desmayo|voy a desmayar)', '(?:garganta|lengua)[a-z ]{0,16}(?:cierra|cerrando|cerrada|hincha)[a-z]*', 'hinchad[ao]s? (?:la |los )?(?:lengua|garganta|labios)', 'labios?[a-z ]{0,12}hincha[a-z]*', '(?:hinch|cerr|cierr)[a-z]*[a-z ]{0,8}(?:los |la |el )(?:labios?|lengua|garganta)', '(?:pecho)[a-z ]{0,8}(?:apretado|oprimido|duele)', 'opresion en el pecho', 'dolor (?:en el|de) pecho', 'me duele el pecho', 'convulsion[a-z]*',
   "(?:peux|arrive|arrive pas a|arrive plus a) (?:pas |plus )?(?:a )?(?:respirer|avaler)", '(?:du mal|difficulte|difficultes) a (?:respirer|avaler)', "j'etouffe", '(?:gorge|langue)[a-z ]{0,16}(?:gonfl|serre|ferme)[a-z]*', 'levres?[a-z ]{0,12}gonfl[a-z]*', 'poitrine (?:serree|oppressee)', '(?:mal a la|douleur (?:a la|dans la)) poitrine', "(?:je me suis )?evanoui[e]?", "m'evanouir",
 ].join('|'));
 export function urgentOf(text) {
@@ -48,14 +48,16 @@ export const URGENT_CALL = {
   crisis: { en: [['tel:988', 'Call 988'], ['sms:988', 'Text 988']], es: [['tel:988', 'Llamar al 988'], ['sms:988', 'Escribir al 988']], fr: [['tel:3114', 'Appeler le 3114']] },
   emergency: { en: [['tel:911', 'Call 911'], ['tel:112', 'Call 112']], es: [['tel:911', 'Llamar al 911'], ['tel:112', 'Llamar al 112']], fr: [['tel:112', 'Appeler le 112'], ['tel:15', 'Appeler le 15']] },
 };
-/* The second ear. Returns 'crisis', 'emergency' or null; any failure is null, because the fixed list has already been applied. */
-export async function secondEar(text, fetcher = typeof fetch !== 'undefined' ? fetch : null) {
+/* The second ear. Returns 'crisis', 'emergency', 'now' (do not wait), 'clinic' (today) or null; any failure is null, because the fixed list has already been applied. */
+const HEARD = ['crisis', 'emergency', 'now', 'clinic'];
+export async function secondEar(text, ctx, fetcher = typeof fetch !== 'undefined' ? fetch : null) {
+  if (typeof ctx === 'function') { fetcher = ctx; ctx = null; }
   if (!fetcher || !String(text || '').trim()) return null;
   const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, tm = ctl && setTimeout(() => ctl.abort(), 8000);
   try {
-    const r = await fetcher('/api/listen', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctl && ctl.signal, body: JSON.stringify({ text: String(text).slice(0, 1000) }) });
+    const r = await fetcher('/api/listen', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctl && ctl.signal, body: JSON.stringify({ text: String(text).slice(0, 1000), ...(ctx || {}) }) });
     const d = await r.json();
-    return r.ok && (d.level === 'crisis' || d.level === 'emergency') ? d.level : null;
+    return r.ok && HEARD.includes(d.level) ? d.level : null;
   } catch (e) { return null; } finally { tm && clearTimeout(tm); }
 }
 export const within = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);

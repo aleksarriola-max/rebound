@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { routeQuestion } from '../room.js';
 import Presenter from '../components/Presenter.jsx';
 import useSpeech from '../useSpeech.js';
+import { raises } from '../triage.js';
 import { URGENT_PILL, URGENT_CALL, secondEar } from '../safety.js';
 import { urgentReply } from '../companion.js';
 import { followUp, keepThread } from '../thread.js';
@@ -58,7 +59,7 @@ export default function Room({ c, S, go, up }) {
     thread.current = keepThread(thread.current, { kind: 'route', ...r });
     logEvent('room', r.verdict);
     const me = ++turn.current;
-    if (!URGENT_CALL[r.verdict]) secondEar(t).then(l => { if (!l) shareCount(S, c, r); if (l) { if (me !== turn.current) setQ(t); turn.current++; thread.current = null; timers.current.forEach(clearTimeout); setRes(urgentReply(l, t)); } });
+    if (!URGENT_CALL[r.verdict]) secondEar(t, { proc: c.P.proc, day: S.day }).then(l => { const up1 = raises(l, r.verdict); if (!up1) shareCount(S, c, r); if (up1) { if (me !== turn.current) setQ(t); turn.current++; thread.current = null; timers.current.forEach(clearTimeout); setRes(urgentReply(l, t)); } });
     setQ(t); setRes(r); setStep(-1); setAdded(false);
     r.steps.forEach((s, i) => timers.current.push(setTimeout(() => { setStep(i); scene.current && scene.current.focus(s.station); }, 300 + i * 1300)));
     timers.current.push(setTimeout(() => { setStep(r.steps.length); scene.current && scene.current.focus(null); }, 300 + r.steps.length * 1300));

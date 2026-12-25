@@ -1,6 +1,7 @@
 /* The Room: a question travels REBOUND's crew. Plain code decides the route and the verdict;
    the Guard checks the question, Rules decide, the Clinic stamps confirmed dates, the Twin shows the cost,
    the Pharmacy speaks for products. Unknown topics always end in "ask your clinician". */
+import { triageOf, TRIAGE_SAY, undenied } from './triage.js';
 import { repair } from './listen.js';
 import { checkText, guarded, ctxFor } from './guards.js';
 import { ruleOf } from './rules.js';
@@ -136,6 +137,11 @@ const DEPTH = {
   es: { line: 'Depende de qué tan profundo fue el procedimiento, y el plan no lo dice.', a: (n, d) => `Depende de qué tan profundo fue tu peeling, y tu plan no lo dice. Después de uno profundo, la academia de dermatología de Estados Unidos pide esperar al menos ${d} días para ${n}. Pregúntale a tu clínica cuál te hicieron: puedo agregarlo a tus preguntas.` },
   fr: { line: "Cela dépend de la profondeur de l'acte, et le plan ne la donne pas.", a: (n, d) => `Cela dépend de la profondeur de ton peeling, et ton plan ne la donne pas. Après un peeling profond, l'académie américaine de dermatologie demande d'attendre au moins ${d} jours pour ${n}. Demande à ta clinique lequel tu as eu : je peux l'ajouter à tes questions.` },
 };
+const SKIN_ASK = {
+  en: ['Is it something new or different on your skin?', 'Yes, on my skin', 'There is something new on my skin and I am worried', 'No, something else'],
+  es: ['¿Es algo nuevo o distinto en tu piel?', 'Sí, en mi piel', 'Tengo algo nuevo en la piel y estoy preocupada', 'No, es otra cosa'],
+  fr: ["Est-ce quelque chose de nouveau ou de différent sur ta peau ?", 'Oui, sur ma peau', "J'ai quelque chose de nouveau sur la peau et je suis inquiète", 'Non, autre chose'],
+};
 const RANK = { ask: 2, wait: 1, go: 0 };
 export const sourceOf = (c, topic) => ({ it: c.WI.find(x => x.id === topic), shelf: c.SHELF.find(p => p.id === topic) });
 /* The verdict for one topic on one day, from the clinician date or the rule. Shared with the evaluation baseline. */
@@ -158,10 +164,16 @@ export function routeQuestion(text, c, day) {
     return done('stop', null, T.stopA);
   }
   steps.push({ station: 'guard', tone: 'ok', line: T.pass });
-  const found = TOPICS.filter(([, re]) => re.test(q)).map(([k]) => k);
+  if (triageOf(text, { proc: c.P.proc, day }) === 'now') { steps.push({ station: 'clinic', tone: 'stop', line: T.flagW }); return { topic: 'flags', steps, verdict: 'emergency', lang, answer: TRIAGE_SAY.now[lang], triage: 'now' }; }
+  const calm = undenied(q), found = TOPICS.filter(([k, re]) => re.test(k === 'flags' ? calm : q)).map(([k]) => k);
   if (found.includes('flags') || (c.S && c.S.flags && c.S.flags.length)) {
     steps.push({ station: 'clinic', tone: 'stop', line: found.includes('flags') ? T.flagW : T.flagT });
     return done('call', 'flags', T.callA, { next: 'summary' });
+  }
+  const tri = triageOf(text, { proc: c.P.proc, day });
+  if (tri) {
+    steps.push({ station: 'clinic', tone: 'stop', line: T.flagW });
+    return done('call', 'flags', TRIAGE_SAY[tri] ? TRIAGE_SAY[tri][lang] : T.callA, { next: 'summary', triage: tri });
   }
   const special = SPECIAL.find(([, re]) => re.test(q));
   if (special && !(special[0] === 'normal' && found.length)) {
@@ -174,7 +186,8 @@ export function routeQuestion(text, c, day) {
   if (two) { steps.push({ station: 'rules', tone: 'ask', line: D.line }); return done('which', null, D.two(two.word), { special: 'which', options: two.options }); }
   if (!found.length) {
     steps.push({ station: 'rules', tone: 'ask', line: T.none });
-    return done('ask', null, T.noneA, { next: 'question' });
+    /* Not understood is not the same as harmless: one tap says it is about the skin, and the clinic gets it. */
+    return done('ask', null, `${T.noneA} ${SKIN_ASK[lang][0]}`, { next: 'question', skin: true, options: [{ label: SKIN_ASK[lang][1], q: SKIN_ASK[lang][2] }, { label: SKIN_ASK[lang][3], no: true }] });
   }
   // Every topic is checked; the strictest one decides (ask, then the latest wait, then go).
   const all = found.map(topic => {

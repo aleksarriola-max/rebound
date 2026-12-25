@@ -1,0 +1,11 @@
+import { parse, app, HUMAN } from './run.js';
+import { routeQuestion } from '../../src/room.js';
+import held from './heldout.js';
+import held2 from './heldout2.js';
+import { buildCtx } from '../../src/engine.js';
+import { INIT, viewOf } from '../../src/App.jsx';
+import { planFrom } from '../../src/paper.js';
+import { urgentOf } from '../../src/safety.js';
+export const cases = csv => parse(csv).map(r => { const v = app(r.sintomas_reportados_paciente, r); return { id: r.id, tone: r.fitzpatrick, want: r.clasificacion, by: r.urgencia_escalado, rule: r.regla_decisiva, text: r.sintomas_reportados_paciente, v, human: HUMAN.includes(v) }; });
+export const heldout = (set = held) => set.map(([proc, day, text, want]) => { const c = buildCtx(viewOf({ ...INIT, screen: 'app', pid: 'custom', custom: planFrom(proc, []), day: Math.max(1, day) })), r = urgentOf(text) ? { verdict: 'emergency' } : routeQuestion(text, c, Math.max(1, day)); const human = HUMAN.includes(r.verdict); return { want, text, v: r.verdict, t: r.triage, ok: want === 'none' ? !human : want === 'now' ? r.verdict === 'emergency' : human }; });
+export { held, held2 };
