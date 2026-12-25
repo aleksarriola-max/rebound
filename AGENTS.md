@@ -32,3 +32,5 @@ Tests written by us, not by patients. No dermatologist has reviewed the rules. T
 - Call a model before you rely on it: three fallbacks here had been retired, and a model page can outlive its model.
 - Two AIs that agree are not a check. On 60 sheets they made the same dangerous mistake 17 of 18 times; the check on the text caught all 18.
 - Screens in `VIEWS` (`src/App.jsx`) load after the first one. Add new secondary screens there.
+- Never report a result for all skin tones as one average. The photo check read 72% and hid a 0% on type VI (`eval/photo-tones.mjs`).
+- The check-in stays at three taps, and `Contact my clinic` stays on every screen inside the app.

@@ -2,16 +2,20 @@ import React from 'react';
 import Icon from '../components/Icon.jsx';
 import HealSequence from '../components/HealSequence.jsx';
 import OneBottle from '../components/OneBottle.jsx';
+import DayThree from '../components/DayThree.jsx';
+import Limits from '../components/Limits.jsx';
 import TheCall from '../components/TheCall.jsx';
 
-export default function Start({ onPush, startJudge, openLab, tapPlans, openTap, openBrand, loadPersona, startOnboard, openPharm, openPaper, sceneCtx, onAsk, onOpen }) {
+export default function Start({ onContact, onDay, day3, onPush, startJudge, openLab, tapPlans, openTap, openBrand, loadPersona, startOnboard, openPharm, openPaper, sceneCtx, onAsk, onOpen }) {
   const Entry = ({ i, t, s, onClick }) => <button className="entry" onClick={onClick}><i>{i}</i><div><b>{t}</b><span>{s}</span></div></button>;
   return (
     <>
-      <div className="land lead"><span className="wm">REBOUND</span><h1>The bottle that says “not yet.”</h1><p>After a skin procedure, strong creams have to wait. How long depends on the person.</p></div>
+      <div className="land lead"><span className="wm">REBOUND</span><h1>After a skin procedure: is this on track, and what can I use tonight?</h1></div>
+      {day3 && <DayThree c={day3} onContact={onContact} onOpen={onDay} />}
       {tapPlans && <OneBottle plans={tapPlans} onTry={openTap} onPush={onPush} />}
       <div className="land why"><HealSequence /><h2>Why wait? Under the surface, skin is still rebuilding.</h2><p style={{ fontSize: 12 }}>An illustration, not a medical image. Prototype with seeded demo data. Education and support only, never a medical assessment.</p></div>
       {startJudge && <section className="card judge-in"><button className="cta sec" onClick={startJudge}>Judging? Guide me, 90 seconds</button></section>}
+      <Limits />
       <details className="card fold roles"><summary><b>Everything else</b><span>Set up your own recovery, clinics, pharmacists, brand</span></summary>
       {sceneCtx && <TheCall c={sceneCtx} onAsk={onAsk} onOpen={onOpen} />}
       <section className="card"><p className="eyebrow">Start with a passport</p>

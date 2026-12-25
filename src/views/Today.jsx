@@ -3,10 +3,12 @@ import Chart from '../components/Chart.jsx';
 import PhaseRing from '../components/PhaseRing.jsx';
 import Empty from '../components/Empty.jsx';
 import TwinTile, { tintOf } from '../components/TwinTile.jsx';
+import QuickCheck from '../components/QuickCheck.jsx';
+import Order from '../components/Order.jsx';
 import Simple from './Simple.jsx';
 import { clamp } from '../engine.js';
 
-export default function Today({ c, S, up, go, copy }) {
+export default function Today({ c, S, up, go, copy, onContact, toast }) {
   const { P, M, SHELF, EVENT, UV, fmt, A, dir, phaseOf, gapText, changes, routine, DEEP } = c;
   const day = S.day, m = S.metric, ph = phaseOf(day), rev = dir('red', day) === 'reversing', uv = UV[day];
   const paused = SHELF.filter(p => p.ask || day < p.from);
@@ -18,30 +20,31 @@ export default function Today({ c, S, up, go, copy }) {
   const soon = SHELF.filter(p => !p.ask && p.from > day).sort((a, b) => a.from - b.from)[0];
   const slots = ['AM', 'PM'].map(sl => { const r = routine(day, sl); return [sl, r.filter(p => S.done[sl + p.id]).length, r.length]; });
   const status = rev ? ['warn', 'Trend changed'] : S.flags.length ? ['warn', 'Contact your clinic'] : d === 'settling' ? ['go', 'Settling'] : ['go', 'On track'];
-  const next = S.flags.length ? null : !checked ? ['Do your 30-second check-in', 'It keeps your Twin accurate and rewrites tomorrow.', () => go('checkin'), 'Check in now']
-    : slots[0][1] < slots[0][2] ? ['Finish your morning routine', `${slots[0][1]} of ${slots[0][2]} steps done.`, () => document.getElementById('routine')?.scrollIntoView({ behavior: 'smooth' }), 'See routine']
+  const quick = !checked || !!(S.feelBy && S.feelBy[`${c.key()}|${day}`]) || S.flags.length > 0;
+  const next = S.flags.length ? null : slots[0][1] < slots[0][2] ? ['Finish your morning routine', `${slots[0][1]} of ${slots[0][2]} steps done.`, () => document.getElementById('routine')?.scrollIntoView({ behavior: 'smooth' }), 'See routine']
     : ['You are done for now', soon ? `${soon.name} comes back on day ${soon.from} (${fmt(soon.from)}).` : 'Nothing else today.', () => go('whatif'), 'Ask a what-if'];
-  if (S.simple) return <Simple c={c} S={S} up={up} go={go} rev={rev} checked={checked} />;
+  if (S.simple) return <Simple c={c} S={S} up={up} go={go} rev={rev} checked={checked} onContact={onContact} />;
   return (
     <>
       <button className="linkbtn simple-on" onClick={() => up({ simple: true })}>Simple view: just tonight, in large text</button>
-      {rev && (
+      {rev && !S.flags.length && !(S.feelBy && S.feelBy[`${c.key()}|${day}`]) && (
         <section className="card alert">
           <h2>Your trend changed direction on day {day}</h2>
           <p className="sub" style={{ color: '#7A1C16' }}>REBOUND does not name causes. Send this summary to your clinic today.</p>
-          <div className="btns"><button className="cta" onClick={copy}>Copy clinic summary</button><button className="cta sec" onClick={() => go('checkin')}>Review</button></div>
+          <div className="btns"><button className="cta" onClick={onContact}>Contact my clinic</button><button className="cta sec" onClick={copy}>Copy summary</button></div>
         </section>
       )}
-      {!rev && (
+      {quick && <QuickCheck key={c.key() + day} c={c} S={S} up={up} toast={toast} onContact={onContact} onMore={() => go('checkin')} />}
+      {!rev && checked && !S.flags.length && (
         <section className="card hero">
           <div className="hero-top"><span className={'pill ' + status[0]}>{status[1]}</span><span className="uvchip" title="Seeded demo UV value">UV {uv} · {uv >= 6 ? 'SPF 50, reapply every 2 h' : 'SPF 50 this morning'}</span></div>
-          {next ? (<>
+          <>
             <h2>{next[0]}</h2>
             <p className="sub" style={{ margin: '2px 0 10px' }}>{next[1]}</p>
-            <button className="cta" onClick={next[2]}>{next[3]}</button></>)
-            : (<><h2>Contact your clinic today</h2><p className="sub" style={{ margin: '2px 0 10px' }}>You ticked a red-flag item. REBOUND does not interpret it.</p><button className="cta" onClick={copy}>Copy clinic summary</button></>)}
+            <button className="cta" onClick={next[2]}>{next[3]}</button></>
           <div className="prog">{slots.map(([sl, a, b]) => <span key={sl}><b>{sl}</b><i><em style={{ width: (b ? (a / b) * 100 : 0) + '%' }} /></i>{a}/{b}</span>)}</div>
         </section>)}
+      <Order />
       <section className="card">
         <div className="twinhead"><PhaseRing day={day} size={96} /><TwinTile value={tintOf(A(m, day))} day={day} fitz={c.P.fitz} /></div>
         <p className="eyebrow">My Healing Twin · day {day} of recovery</p>

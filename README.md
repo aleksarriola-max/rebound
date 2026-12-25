@@ -14,6 +14,11 @@ Built for L'Oréal Brandstorm 2027 (AI-powered skin health, with L'Oréal Dermat
 
 > Prototype with invented demo data. Education and support only, never a medical assessment. No clinical or validation claims are made. Nobody outside the team has tested it yet.
 
+## The first screen
+Maya, day 3: what was expected, what she says, and the next step. Press "What if tomorrow is worse?" and it sends her to her clinic. Inside, the daily check-in is three taps (feel, warning signs, save), works without a photo or a connection, and "Contact my clinic" is on every screen. **Your clinic decides, fixed rules follow, AI only explains.**
+
+**Where it failed:** our photo comparison saw 72% of small changes on average and 0% on Fitzpatrick VI (`node eval/photo-tones.mjs`, drawn patches, not people). We changed how it compares colour; both results are on the first page.
+
 ## The bottle
 The tag stores only the kind of product; the answer comes from the person's own plan. Open `/?tap=ret`, or put that address on any NFC sticker or QR code. A hang tag to 3D print is in `public/print/rebound-tag.stl` (made by `scripts/tag.py`). Connected packaging already exists; what is ours is the answer changing with the person's recovery date. We have not yet tested it with a physical sticker.
 
@@ -48,7 +53,7 @@ An agent for people who create products (`src/lab.js`, screen `#/maya/9/lab`). I
 
 For the brand: [What the brand sees](https://rebound-8xg.pages.dev/#/maya/9/brand), the questions people ask before they open a product. Simulated with 600 invented recoveries; real counts need each person's yes.
 
-More to try: [From paper to plan](https://rebound-8xg.pages.dev/#/clinic-setup) (a clinic photographs its aftercare sheet and gets a patient QR and a printable card), [Try to break it](https://rebound-8xg.pages.dev/#/break) (a live challenge for the room), and the federated-learning illustration in the brief. Silent tests with real people: open `/?test` (see docs/TESTING.md).
+More to try: [From paper to plan](https://rebound-8xg.pages.dev/#/clinic-setup) (a clinic photographs its aftercare sheet and gets a patient QR and a printable card), [Try to break it](https://rebound-8xg.pages.dev/#/break) (a live challenge for the room), and the federated-learning illustration in the brief. Script for five people, a patient and a dermatologist: [docs/TESTING.md](docs/TESTING.md) (not run yet). Team video storyboard: [docs/VIDEO.md](docs/VIDEO.md).
 
 Three demo people: Maya (24, Fitzpatrick V, microneedling), Jordan (34, II, fractional laser) and Samuel (61, VI, chemical peel). Every product shown is from L'Oréal Dermatological Beauty: La Roche-Posay, CeraVe, Vichy, SkinCeuticals and Skinbetter Science.
 
