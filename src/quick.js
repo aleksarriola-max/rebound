@@ -1,6 +1,8 @@
 /* The three-tap check-in: how it feels against yesterday, any warning sign, save. */
 export const FEEL = [['calm', 'Calmer', -0.6], ['same', 'Same', 0], ['worse', 'Worse', 0.9]];
-export const FLAGS = ['Pain that is getting worse', 'Swelling that is spreading', 'Oozing, blisters or yellow crust', 'Fever or feeling unwell', 'Changes near my eyes or to my vision'];
+export const FLAGS = ['Pain that is getting worse', 'Swelling that is spreading', 'Oozing, blisters or yellow crust', 'Fever or feeling unwell', 'Changes near my eyes or to my vision', 'Skin turning white, grey, mottled or cold', 'New darker or lighter marks', 'Something I cannot explain, and it worries me'];
+/* These two do not wait for a reply. */
+export const URGENT_FLAGS = [FLAGS[4], FLAGS[5]];
 const cap = x => Math.min(10, Math.max(0, Math.round(x * 10) / 10));
 /* The new rating starts from yesterday's, so "worse" always turns the curve up and "calmer" never does. */
 export function saveQuick(c, day, feel) {

@@ -5,6 +5,7 @@
 import { followUp } from './thread.js';
 import { routeQuestion, langOf, verdictFor } from './room.js';
 import { urgentOf, URGENT_SAY } from './safety.js';
+import { TRIAGE_SAY } from './triage.js';
 import { checkText, ctxFor } from './guards.js';
 
 export const TONES = {
@@ -95,7 +96,8 @@ export function greeting(c, day, persona, mem, pid) {
 }
 
 /* The fixed reply for something the second ear heard. */
-export const urgentReply = (level, text) => { const lang = langOf(text); return { kind: 'crisis', intent: null, verdict: level, topic: null, steps: [], lang, answer: URGENT_SAY[level][lang] }; };
+export const urgentReply = (level, text) => { const lang = langOf(text); const tri = { now: 'emergency', clinic: 'call' }[level]; if (tri) return { kind: 'crisis', intent: null, verdict: tri, topic: 'flags', steps: [], lang, answer: TRIAGE_SAY[level === 'now' ? 'now' : 'today'][lang], next: 'summary' };
+  return { kind: 'crisis', intent: null, verdict: level, topic: null, steps: [], lang, answer: URGENT_SAY[level][lang] }; };
 
 /* What changed today, from the person's own dates: what comes back today and tomorrow, and the days to their event. */
 const NEWS = {

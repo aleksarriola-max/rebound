@@ -76,7 +76,7 @@ export function followUp(text, prev, c, day) {
   /* An emergency or a crisis is never talked down: the same people to call, every time. */
   if (alert) { const l = langOf(text) === 'en' && prev.lang !== 'en' && !/\b(the|can|what|my|it|is|thanks|you)\b/i.test(text) ? prev.lang : langOf(text); return prev.verdict === 'emergency' && howOf(text) === 'contacted' ? { kind: 'route', follow: 'contacted', topic: 'flags', verdict: 'call', lang: l, answer: SAY[l].done, until: null, steps: [], settled: true } : { kind: 'route', follow: 'alert', topic: null, verdict: prev.verdict, lang: l, answer: URGENT_SAY[prev.verdict][l], until: null, steps: [] }; }
   /* We asked what they meant. A bare yes or no answers that; anything longer is read as a new question. */
-  if (prev.verdict === 'which') {
+  if (prev.verdict === 'which' || (prev.verdict === 'ask' && prev.options)) {
     if (words <= 4 && !r.topic && prev.options) {
       if (NO.test(text)) return { kind: 'route', follow: 'no', topic: null, verdict: 'ask', lang: prev.lang, answer: L[prev.lang].noneA, until: null, steps: [], next: 'question' };
       if (YES.test(text)) { const o = prev.options.length === 2 && prev.options[1].no ? prev.options[0] : null; if (o) return { kind: 'route', ...routeQuestion(o.q, c, day) }; return { kind: 'route', special: 'which', topic: null, verdict: 'which', lang: prev.lang, answer: WHICH[prev.lang].two(prev.word || '?'), options: prev.options, until: null, steps: [] }; }

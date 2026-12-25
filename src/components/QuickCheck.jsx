@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { FEEL, FLAGS, saveQuick, undoQuick } from '../quick.js';
+import { FEEL, FLAGS, URGENT_FLAGS, saveQuick, undoQuick } from '../quick.js';
 import useOnline from '../useOnline.js';
 
 /* Three taps from the first screen: feel, warning signs, save. No photo, no typing, no connection needed. */
@@ -7,9 +7,9 @@ export default function QuickCheck({ c, S, up, onContact, toast, said, onMore })
   const day = S.day, saved = S.feelBy && S.feelBy[`${c.key()}|${day}`];
   const [feel, setFeel] = useState(said || null), [signs, setSigns] = useState(S.flags.length ? 'yes' : null), online = useOnline();
   useEffect(() => { if (said) setFeel(said); }, [said]);
-  const flagged = S.flags.length > 0, worse = (saved || feel) === 'worse';
+  const now = S.flags.some(f => URGENT_FLAGS.includes(f)), flagged = S.flags.length > 0, worse = (saved || feel) === 'worse';
   const alert = (flagged || (saved && worse)) && (
-    <div className="qc-alert" role="alert"><h3>Contact your clinic today</h3><p>{flagged ? 'You ticked a warning sign.' : 'You said it feels worse than yesterday.'} REBOUND does not interpret it. A person should.</p><button className="cta" onClick={onContact}>Contact my clinic</button></div>);
+    <div className="qc-alert" role="alert"><h3>{now ? 'Contact your clinic now' : 'Contact your clinic today'}</h3><p>{now ? 'This cannot wait for a reply. If nobody answers at once, call 911 or 112.' : flagged ? 'You ticked a warning sign.' : 'You said it feels worse than yesterday.'} REBOUND does not interpret it. A person should.</p><button className="cta" onClick={onContact}>Contact my clinic</button></div>);
   if (saved && !flagged) return (
     <section className="card qc" aria-label="Today's check-in">
       <p className="eyebrow">Day {day} · check-in saved</p>
@@ -21,7 +21,7 @@ export default function QuickCheck({ c, S, up, onContact, toast, said, onMore })
       <p className="eyebrow">Day {day} · check-in in 3 taps</p>
       <h2 id="qc1">Compared with yesterday, my skin feels</h2>
       <div className="qc-row" role="group" aria-labelledby="qc1">{FEEL.map(([k, l]) => <button key={k} aria-pressed={feel === k} data-k={k} onClick={() => setFeel(k)}>{l}</button>)}</div>
-      <h2 id="qc2">Any warning sign? <small>Strong pain, spreading swelling, oozing, fever, eyes</small></h2>
+      <h2 id="qc2">Any warning sign? <small>Pain, heat or swelling that grows, oozing, fever, eyes, skin turning white, grey or purple</small></h2>
       <div className="qc-row two" role="group" aria-labelledby="qc2"><button aria-pressed={signs === 'no'} onClick={() => { setSigns('no'); up({ flags: [] }); }}>None</button><button aria-pressed={signs === 'yes'} data-k="worse" onClick={() => setSigns('yes')}>Yes, one of these</button></div>
       {signs === 'yes' && FLAGS.map(f => <label className="row qc-flag" key={f}><input type="checkbox" checked={S.flags.includes(f)} onChange={e => up({ flags: e.target.checked ? [...S.flags, f] : S.flags.filter(x => x !== f) })} /><span>{f}</span></label>)}
       {alert}

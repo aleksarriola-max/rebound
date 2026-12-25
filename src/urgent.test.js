@@ -30,6 +30,6 @@ it('questions a date cannot answer go to the clinic', () => {
   for (const t of ['I am pregnant, can I use retinol?', 'estoy embarazada, puedo usar glicólico', 'je suis enceinte, puis-je utiliser le rétinol']) expect(replyTo(t, c, 9, {}).verdict, t).toBe('ask');
   expect(replyTo('I used retinol by accident last night', c, 9, {}).answer).toMatch(/tell your clinic today/);
   expect(replyTo('hay pus en mi mejilla', c, 9, {}).lang).toBe('es');
-  expect(replyTo("I can't see well since this morning", c, 9, {}).verdict).toBe('call');
+  expect(replyTo("I can't see well since this morning", c, 9, {}).verdict).toBe('emergency'); // raised on Dec 25, 2026: it was 'call'
   expect(replyTo('hi, can my husband kiss me on the cheek', c, 9, {}).verdict).toBe('ask');
 });

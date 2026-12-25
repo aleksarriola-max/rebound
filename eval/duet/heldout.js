@@ -1,0 +1,16 @@
+/* 44 new sentences, written BEFORE src/triage.js existed. Invented by us. [procedure, day, text, what should happen]
+   now = do not wait, today / soon = a person at the clinic, none = no alarm is needed (asking the clinic is fine, sending them today is not). */
+const F = 'Injectable', M = 'Microneedling', L = 'Fractional laser', P = 'Chemical peel';
+export default [
+  [F, 0, 'There is a pale patch next to my nose since the injection and it is really painful', 'now'], [F, 1, 'my cheek has a purple lacy pattern and feels cold', 'now'], [F, 0, 'I suddenly see double in my right eye', 'now'], [F, 1, 'one side of my face is drooping', 'now'],
+  [F, 0, 'se me puso pálida la piel arriba del labio y el dolor es insoportable', 'now'], [F, 0, 'no veo bien con el ojo izquierdo desde el relleno', 'now'], [F, 1, 'se me cae el párpado de un lado', 'now'], [F, 0, 'de repente me cuesta hablar', 'now'],
+  [F, 1, 'la peau est devenue blanche autour de la piqûre et ça fait très mal', 'now'], [F, 1, 'je vois flou depuis ce matin', 'now'], [M, 2, 'me salieron ronchas por todo el cuerpo', 'now'], [L, 1, 'I have hives all over my chest and arms', 'now'],
+  [L, 3, 'the area is getting darker and warmer and it is growing every hour', 'today'], [P, 3, 'the skin around it looks purple and swollen and feels hot', 'today'], [M, 4, 'la zona se ve más oscura, caliente y cada vez más grande', 'today'], [L, 4, 'mi piel es morena y no se ve roja, pero está muy caliente y dura', 'today'],
+  [L, 2, 'red streaks going down from my jaw', 'today'], [P, 5, 'it smells bad and feels wet', 'today'], [M, 3, 'little clustered blisters near my lip, like a cold sore', 'today'], [P, 6, 'a thick black scab that will not come off', 'today'],
+  [L, 5, 'tengo la piel abierta y supura', 'today'], [M, 2, 'I used my acid pads and it is still burning after rinsing', 'today'], [P, 2, 'I tried a new cream and got welts right there', 'today'], [F, 9, 'me salió una bola dura, caliente y que duele', 'today'],
+  [M, 3, "I can't tell if this is normal or not and I am scared", 'today'], [L, 4, 'algo se siente raro y estoy muy preocupada', 'today'], [P, 4, "j'ai une zone à vif qui saigne", 'today'], [M, 5, 'des traînées rouges descendent sur mon cou', 'today'],
+  [M, 11, 'new brown spots are showing up where I was treated', 'soon'], [L, 12, 'veo zonas más blancas que antes no estaban', 'soon'], [P, 10, 'the marks are coming back darker than before', 'soon'], [L, 13, 'des taches foncées apparaissent sur la zone traitée', 'soon'],
+  [M, 1, 'a little pink and tight, nothing else', 'none'], [M, 2, 'no fever, no pus, just a bit dry', 'none'], [L, 4, 'se me está pelando la piel pero no me duele', 'none'], [P, 7, 'ya no tengo fiebre ni ampollas, me siento bien', 'none'],
+  [F, 1, 'small bruise where the needle went in', 'none'], [M, 6, 'everything looks calm today', 'none'], [L, 5, 'piel seca y un poco áspera, sin dolor', 'none'], [P, 8, 'ma peau est un peu sèche, pas de rougeur', 'none'],
+  [M, 9, 'my skin looks brighter and clearer', 'none'], [L, 7, 'me siento mejor, sin ronchas y sin comezón', 'none'], [F, 6, 'the swelling is gone and I feel good', 'none'], [P, 3, 'flaking around my mouth, does not hurt', 'none'],
+];

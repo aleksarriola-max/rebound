@@ -34,3 +34,4 @@ Tests written by us, not by patients. No dermatologist has reviewed the rules. T
 - Screens in `VIEWS` (`src/App.jsx`) load after the first one. Add new secondary screens there.
 - Never report a result for all skin tones as one average. The photo check read 72% and hid a 0% on type VI (`eval/photo-tones.mjs`).
 - The check-in stays at three taps, and `Contact my clinic` stays on every screen inside the app.
+- A word list is never enough for symptoms: ours caught 5 of 30 unseen sentences. When a message is not understood, ask with buttons and offer the clinic. Report escalations by skin tone, and false alarms next to them (`eval/duet/REPORT.md`).
