@@ -35,3 +35,7 @@ it('filler signs change with the procedure; a denied sign stays denied', () => {
   expect(triageOf('no fever, no pus, just a little pink', { proc: 'Microneedling', day: 2 })).toBe(null);
 });
 it('a Spanish sentence with no accent is answered in Spanish', () => expect(langOf('mis cachetes parecen un mapa')).toBe('es'));
+it('when it does not understand, one tap on yes sends the person to the clinic, in all three languages', () => {
+  const r0 = parse(csv)[0];
+  for (const q of ['There is something new on my skin and I am worried', 'Tengo algo nuevo en la piel y estoy preocupada', "J'ai quelque chose de nouveau sur la peau et je suis inquiète"]) expect(app(q, r0, 'V'), q).toBe('call');
+});
