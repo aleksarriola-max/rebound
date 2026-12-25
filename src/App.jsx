@@ -297,8 +297,8 @@ export default function App() {
     <button className="skip" onClick={() => mainRef.current && mainRef.current.focus()}>Skip to content</button>
     <aside className="side" aria-label="About this prototype">
       <span className="wm">REBOUND</span>
-      <p className="side-h">The bottle that says “not yet.”</p>
-      <p className="lede">After a skin procedure, strong creams have to wait. How long depends on the person. REBOUND puts each clinic's date where the mistake happens: on the bottle.</p>
+      <p className="side-h">After a skin procedure: is this on track, and what can I use tonight?</p>
+      <p className="lede">REBOUND compares a three-tap check-in with what was expected, follows the clinic's dates, and says the next step. If it turns the wrong way, the next step is the clinic.</p>
       <button className="cta" style={{ margin: '0 0 14px' }} onClick={() => { clearRun(); setS(s => ({ ...s, judge: true, screen: 'start' })); }}>I have 90 seconds</button>
             {[STEPS, EXTRA].map((list, k) => { const ol = <ol className="steps" key={k}>{list.map(([t, d, f, on], i) => <li key={i}><button onClick={f} aria-current={on() ? 'step' : undefined}><b>{t}</b><span>{d}</span></button></li>)}</ol>; return <details key={k}><summary>{k ? 'Everything else' : 'Five moments to see'}</summary>{ol}</details>; })}
       <div className="tiers small" aria-label="Who decides">
