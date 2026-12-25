@@ -13,7 +13,7 @@ import { urgentOf, URGENT_SAY } from './safety.js';
 
 /* How REBOUND talks: short, warm, second person. Lead with the answer, then the date, then what to do meanwhile.
    Never guess: no rule means "ask your clinic". The person's language is answered in kind (English or Spanish). */
-const ES_HINT = /[¿¡ñáíóú]|\b(puedo|tengo|hoy|esta noche|usar|playa|gimnasio|maquillaje|fiebre|me arde|hinchad\p{L}*|pelo|hay|estoy|quiero|cara|piel|mejilla|mi|muy|embarazada|ayer|anoche|garganta|labios|pecho|vivir|matar(?:me)?|me (?:falta|duele|siento|asfixio)|no puedo|siento|aire|respirar)\b/iu;
+const ES_HINT = /[¿¡ñáíóú]|\b(puedo|tengo|hoy|esta noche|usar|playa|gimnasio|maquillaje|fiebre|me arde|hinchad\p{L}*|pelo|hay|estoy|quiero|cara|piel|mejillas?|cachetes?|mi|mis|parecen?|muy|embarazada|ayer|anoche|garganta|labios|pecho|vivir|matar(?:me)?|me (?:falta|duele|siento|asfixio)|no puedo|siento|aire|respirar)\b/iu;
 const FR_HINT = /[àâçèêëîïôûùœ]|\b(je|j'|puis-je|est-ce|ce soir|aujourd'hui|peau|visage|plage|salle de sport|maquillage|fièvre|j'ai|j’ai|c'est|c’est|ça|demain|elle|joue|peux|dois|faut|gonfl\p{L}*|suinte\p{L}*)\b/iu;
 export const langOf = t => { t = t || ''; const fr = FR_HINT.test(t) && !/[¿¡ñ]/.test(t), es = ES_HINT.test(t); return fr && (!es || /[àâçèêëîïôûùœ]/i.test(t)) ? 'fr' : es ? 'es' : fr ? 'fr' : 'en'; };
 const LOCALE = { en: 'en-US', es: 'es-MX', fr: 'fr-FR' };

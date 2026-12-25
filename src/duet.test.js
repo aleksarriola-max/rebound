@@ -3,6 +3,7 @@ import { readFileSync } from 'fs';
 import { measure } from '../eval/duet/measure.js';
 import { parse, app } from '../eval/duet/run.js';
 import { raises, triageOf } from './triage.js';
+import { langOf } from './room.js';
 import { secondEar } from './safety.js';
 const csv = readFileSync('eval/duet/casos.csv', 'utf8'), ear = JSON.parse(readFileSync('eval/duet/ear-2026-12-25.json', 'utf8')), M = measure(csv, ear);
 /* Synthetic cases with labels made from the same rules. These tests keep the safety net from shrinking; they validate nothing clinical. */
@@ -33,3 +34,4 @@ it('filler signs change with the procedure; a denied sign stays denied', () => {
   expect(triageOf('se me puso blanca la piel y me duele muchisimo', { proc: 'Injectable', day: 0 })).toBe('now');
   expect(triageOf('no fever, no pus, just a little pink', { proc: 'Microneedling', day: 2 })).toBe(null);
 });
+it('a Spanish sentence with no accent is answered in Spanish', () => expect(langOf('mis cachetes parecen un mapa')).toBe('es'));
