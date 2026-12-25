@@ -26,6 +26,7 @@ export function repair(s, INIT) {
   if (!WI_T.some(x => x.id === o.wi)) o.wi = INIT.wi;
   if (o.custom != null && !validPlan(o.custom)) o.custom = null;
   if (had && !o.custom && s.pid === 'custom') { o.pid = 'maya'; o.screen = 'start'; o.notice = 'Your saved plan was damaged, so we did not use it. Open your clinic\'s link again.'; }
+  o.feelBy = vals(o.feelBy, v => ['calm', 'same', 'worse'].includes(v));
   for (const k of ['flagsBy', 'qBy']) o[k] = vals(o[k], strs);
   for (const k of ['doneBy', 'adjBy', 'teachBy', 'over']) o[k] = vals(o[k], v => v == null ? k === 'adjBy' : obj(v));
   return o;
