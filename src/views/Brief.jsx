@@ -17,7 +17,7 @@ export const BRIEF = {
 export const CRITERIA = [
   { k: 'Innovative', points: [
     { s: 'built', t: 'A Healing Twin: your daily check-ins drawn against the usual path for skin like yours, so you see direction, not a score.' },
-    { s: 'built', t: 'Rules decide, the AI only words the answer, and a live exam lets anyone try to make it say something unsafe.' },
+    { s: 'built', t: 'Rules decide. AI reads the clinic’s sheet and listens for warning signs; it can raise an alarm, never lower one, and a live exam lets anyone try to make it say something unsafe.' },
     { s: 'built', t: 'Ask the Room: a question travels the Guard, the Rules, the Clinic and the Twin in 3D, in English or Spanish.' } ] },
   { k: 'Sustainable', points: [
     { s: 'built', t: 'Check before you buy: a product that is still paused is stopped at the shelf and the pharmacy counter, so it is bought when it can be used.' },
@@ -69,7 +69,7 @@ const S_TONE = { built: 'go', fact: 'go', estimate: 'wait', designed: 'ask' };
 export const RESPONSIBLE = [
   { k: 'Skin tones, Fitzpatrick I to VI', built: true, how: 'Maya is Fitzpatrick V, Jordan II and Samuel VI. For deeper skin the app talks about warmth and tone, not only redness. The clinic list in the demo runs from II to VI.', tab: ['maya', 'today'], cta: "See Maya's words" },
   { k: 'Ages and genders', built: true, how: 'Three demo people: Maya, 24, a woman; Jordan, 34, non-binary; Samuel, 61, a man. The pilot still recruits across ages and genders and reports results for each group before any release.', tab: ['samuel', 'today'], cta: "See Samuel's plan" },
-  { k: 'Medical ethics', built: true, how: 'The clinician’s instructions always come first. Plain rules decide anything safety-related. The AI only puts the decision into words. Anything without a rule goes back to the clinic.', tab: ['maya', 'rules'], cta: 'See every rule and its source' },
+  { k: 'Medical ethics', built: true, how: 'The clinician’s instructions always come first. Plain rules decide anything safety-related. AI reads, listens and words the answer; it can raise an alarm, never lower one. Anything without a rule goes back to the clinic.', tab: ['maya', 'rules'], cta: 'See every rule and its source' },
   { k: 'Human oversight', built: true, how: 'A change in direction, or a ticked warning sign, sends one summary to the clinic. The person and the clinic decide; REBOUND never does.', tab: ['maya', 'clinic'], cta: 'See the clinic view' },
   { k: 'Data privacy', built: true, how: 'Face photos never leave the phone. A photo of an aftercare sheet or a product label is sent once, only to be typed out, and REBOUND does not save it. A shared link carries only the recovery day and what the person chose to share, with no name, ratings or photos, and it expires. Export and delete are designed for the production build.', tab: ['maya', 'passport'], cta: 'See sharing' },
   { k: 'Says it is an AI, with a crisis protocol', built: true, how: 'The companion opens every conversation by saying it is an AI, not a person or a professional, and names that claim a medical role are refused. Words about self-harm or a medical emergency get a fixed reply with a phone number, in English, Spanish or French. A fixed list listens first and an AI listens second; the AI can only raise an alarm, never lower one or write the reply. Built with California’s companion-chatbot law (SB 243) in mind.', tab: ['maya', 'talk'], cta: 'Talk to the companion' },

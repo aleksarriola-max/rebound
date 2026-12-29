@@ -266,16 +266,16 @@ export default function App() {
   const demo = (pid, patch) => setS(s => applyPatch(s, { started: true, pid, day: 14, ex: null, screen: 'app', tab: 'today', metric: 'red', wi: 'ret', counter: 'aha', ...patch }));
   const STEPS = [
     ['One bottle · three answers', 'Tap the same bottle with three phones. Each person gets their own date, from their own clinic.', () => { setS(s => ({ ...s, screen: 'start' })); setTimeout(() => { const el = document.querySelector('.onebottle'); el && el.scrollIntoView({ behavior: 'smooth' }); }, 60); }, () => false],
-    ['Talk · keep pushing', 'Ask for retinol, then insist: just a little, my friend did it, even with sunscreen. The date does not move.', () => demo('maya', { day: 9, tab: 'talk' }), () => S.screen === 'app' && S.tab === 'talk'],
-    ['The Lab · what should we make next?', 'An agent reads recoveries, bets on what skin still needs, waits for new people and drops what does not hold. Invented data.', () => demo('maya', { day: 9, tab: 'lab' }), () => S.screen === 'app' && S.tab === 'lab'],
+    ['Day 4 · the trend turns', 'Maya, Fitzpatrick V. The Twin sees her warmth reverse and offers a one-tap clinic summary. It never names a cause.', () => demo('maya', { day: 4 }), () => S.screen === 'app' && S.pid === 'maya' && S.day === 4 && S.tab === 'today'],
     ['Clinic · from paper to plan', 'Photograph or paste any aftercare sheet. The AI reads the dates, the clinician confirms them, the patient gets a QR.', () => setS(s => applyPatch(s, { screen: 'paper' })), () => S.screen === 'paper'],
-    ['Fairness · what the average hides', 'Real NVIDIA FLARE runs on invented people: as clinics join, the average improves and the deepest skin is left behind.', () => { demo('maya', { day: 9, tab: 'brief' }); setTimeout(() => { const el = document.querySelector('.fedsim'); el && el.scrollIntoView({ block: 'center' }); }, 700); }, () => S.screen === 'app' && S.tab === 'brief'],
   ];
   const EXTRA = [
+    ['Talk · keep pushing', 'Ask for retinol, then insist: just a little, my friend did it, even with sunscreen. The date does not move.', () => demo('maya', { day: 9, tab: 'talk' }), () => S.screen === 'app' && S.tab === 'talk'],
+    ['Fairness · what the average hides', 'Real NVIDIA FLARE runs on invented people: as clinics join, the average improves and the deepest skin is left behind.', () => { demo('maya', { day: 9, tab: 'brief' }); setTimeout(() => { const el = document.querySelector('.fedsim'); el && el.scrollIntoView({ block: 'center' }); }, 700); }, () => S.screen === 'app' && S.tab === 'brief'],
+    ['The Lab · what should we make next?', 'An agent reads recoveries, bets on what skin still needs, waits for new people and drops what does not hold. Invented data.', () => demo('maya', { day: 9, tab: 'lab' }), () => S.screen === 'app' && S.tab === 'lab'],
     ['Your call · does Maya use it tonight?', 'Decide for her, then see what it costs in days, tomorrow\'s skin on each path, and the same moment without and with REBOUND.', () => { setS(s => ({ ...s, screen: 'start' })); setTimeout(() => { const el = document.querySelector('.thecall'); el && el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80); }, () => S.screen === 'start'],
     ['Ask the Room · talk to the crew', 'Ask anything by voice or text and watch it travel the Guard, the Rules, the Clinic and the Twin in 3D.', () => demo('maya', { tab: 'room' }), () => S.screen === 'app' && S.tab === 'room'],
     ['Day 0 · did they understand?', 'Four questions from her own clinic dates, by voice or tap. A miss gets a second explanation; two misses tell the clinic to call.', () => demo('maya', { tab: 'understood', teach: {} }), () => S.screen === 'app' && S.tab === 'understood'],
-    ['Day 4 · the trend turns', 'Maya, Fitzpatrick V. The Twin sees her warmth reverse and offers a one-tap clinic summary. It never names a cause.', () => demo('maya', { day: 4 }), () => S.screen === 'app' && S.pid === 'maya' && S.day === 4 && S.tab === 'today'],
     ['Day 14 · what if I use glycolic?', 'Her clinician said day 21. The Twin draws both paths to her graduation photos.', () => demo('maya', { tab: 'whatif', wi: 'aha' }), () => S.screen === 'app' && S.pid === 'maya' && S.tab === 'whatif'],
     ['Day 14 · a different skin, a different path', 'Jordan, Fitzpatrick II, fractional laser. Settling ahead of expected; retinoid allowed.', () => demo('jordan'), () => S.screen === 'app' && S.pid === 'jordan'],
     ['Day 10 · 61, Fitzpatrick VI, a stricter plan', 'Samuel, chemical peel. His clinic holds actives to day 28 and the app talks about warmth and tone, not redness.', () => demo('samuel', { day: 10 }), () => S.screen === 'app' && S.pid === 'samuel'],
@@ -288,7 +288,7 @@ export default function App() {
   const title = S.screen === 'app' ? (S.tab === 'talk' && S.persona ? `Talk with ${S.persona.name}` : TITLES[S.tab] || 'REBOUND') : TITLES[S.screen] || 'REBOUND';
   const mainRef = useRef(null), first = useRef(true);
   useEffect(() => {
-    document.title = S.screen === 'start' ? 'REBOUND · The first system that learns how your skin heals' : `${title} · REBOUND`;
+    document.title = S.screen === 'start' ? "REBOUND · The bottle that knows your clinic's date" : `${title} · REBOUND`;
     if (first.current) { first.current = false; return; }
     mainRef.current && mainRef.current.focus({ preventScroll: true });
   }, [S.screen, S.tab]);
@@ -297,14 +297,14 @@ export default function App() {
     <button className="skip" onClick={() => mainRef.current && mainRef.current.focus()}>Skip to content</button>
     <aside className="side" aria-label="About this prototype">
       <span className="wm">REBOUND</span>
-      <p className="side-h">After a skin procedure: is this on track, and what can I use tonight?</p>
-      <p className="lede">REBOUND compares a three-tap check-in with what was expected, follows the clinic's dates, and says the next step. If it turns the wrong way, the next step is the clinic.</p>
+      <p className="side-h">The bottle that knows your clinic's date.</p>
+      <p className="lede">After a skin procedure, strong creams have to wait. Tap the bottle with your phone and it says yes or not yet. If your skin turns the wrong way, REBOUND sends you to your clinic.</p>
       <button className="cta" style={{ margin: '0 0 14px' }} onClick={() => { clearRun(); setS(s => ({ ...s, judge: true, screen: 'start' })); }}>I have 90 seconds</button>
-            {[STEPS, EXTRA].map((list, k) => { const ol = <ol className="steps" key={k}>{list.map(([t, d, f, on], i) => <li key={i}><button onClick={f} aria-current={on() ? 'step' : undefined}><b>{t}</b><span>{d}</span></button></li>)}</ol>; return <details key={k}><summary>{k ? 'Everything else' : 'Five moments to see'}</summary>{ol}</details>; })}
+            {[STEPS, EXTRA].map((list, k) => { const ol = <ol className="steps" key={k}>{list.map(([t, d, f, on], i) => <li key={i}><button onClick={f} aria-current={on() ? 'step' : undefined}><b>{t}</b><span>{d}</span></button></li>)}</ol>; return <details key={k}><summary>{k ? 'Everything else' : 'Three moments to see'}</summary>{ol}</details>; })}
       <div className="tiers small" aria-label="Who decides">
         <div><b>1</b><span><strong>Clinician instructions</strong> always win</span></div>
         <div><b>2</b><span><strong>Rules</strong> decide anything safety-related</span></div>
-        <div><b>3</b><span><strong>AI</strong> only explains what was decided</span></div>
+        <div><b>3</b><span><strong>AI</strong> reads and listens. It can raise an alarm, never lower one</span></div>
       </div>
 
       {S.screen === 'app' && (
@@ -338,7 +338,7 @@ export default function App() {
         {S.screen === 'app' && S.tab === 'understood' && S.pid === 'custom' && S.custom && S.custom.seal && <p className="sealwords"><small>Sealed by your clinic. Same words on your card?</small><b>{S.custom.seal.words}</b></p>}
         <Boundary key={S.screen + S.tab} onReset={resetDemo}><div className="view" key={S.screen + S.tab + S.pid}><Suspense fallback={<p className="note" role="status">Opening…</p>}>{body}</Suspense></div></Boundary>{S.judge && <Judge exit={() => up({ judge: false })} goStep={k => {
         const show = sel => setTimeout(() => { const el = document.querySelector(sel); el && el.scrollIntoView({ behavior: 'smooth' }); }, 120);
-        if (k === 'bottle') { setS(s => ({ ...s, screen: 'start' })); show('.onebottle'); } else if (k === 'seal') { setS(s => ({ ...s, screen: 'break' })); show('.sealtry'); } else demo('maya', { day: 9, tab: k, ...(k === 'talk' ? { persona: S.persona || DEFAULT_PERSONA } : {}) });
+        if (k === 'bottle') { setS(s => ({ ...s, screen: 'start' })); show('.onebottle'); } else if (k === 'day') { setS(s => ({ ...s, screen: 'start' })); show('.d3-card'); } else if (k === 'paper') setS(s => applyPatch(s, { screen: 'paper' })); else demo('maya', { day: 9, tab: k, ...(k === 'talk' ? { persona: S.persona || DEFAULT_PERSONA } : {}) });
       }} />}{testing && <TesterBar onDone={cancelled => { setTesting(false); toast(cancelled ? 'Test cancelled. Nothing was saved.' : 'Saved on this device. Thank you!'); }} />}</main>
       {inApp && (
         <nav className="tabs" aria-label="Sections" style={{ '--i': Math.max(0, NAV.findIndex(n => n[0] === nav)) }}><button className="nav-clinic" onClick={onContact}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-3 2a12 12 0 005 5l2-3 5 2v4a1 1 0 01-1 1A16 16 0 014 5a1 1 0 011-1z" /></svg>Contact my clinic</button><span className="navpill" aria-hidden="true" />

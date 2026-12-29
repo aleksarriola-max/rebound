@@ -10,9 +10,10 @@ export default function Start({ onContact, onDay, day3, onPush, startJudge, open
   const Entry = ({ i, t, s, onClick }) => <button className="entry" onClick={onClick}><i>{i}</i><div><b>{t}</b><span>{s}</span></div></button>;
   return (
     <>
-      <div className="land lead"><span className="wm">REBOUND</span><h1>After a skin procedure: is this on track, and what can I use tonight?</h1></div>
-      {day3 && <DayThree c={day3} onContact={onContact} onOpen={onDay} />}
+      <div className="land lead"><span className="wm">REBOUND</span><h1>The bottle that knows your clinic's date</h1><p>After a skin procedure, tap a cream with your phone. It says yes or not yet.</p></div>
       {tapPlans && <OneBottle plans={tapPlans} onTry={openTap} onPush={onPush} />}
+      {day3 && <DayThree c={day3} onContact={onContact} onOpen={onDay} />}
+      <section className="fromsheet"><h2>Where does the date come from?</h2><p>From the clinic's own sheet. AI reads it, fixed rules check every number, and a clinician confirms before the patient gets a plan.</p><button className="cta sec" onClick={openPaper}>Turn a clinic sheet into a plan</button></section>
       <div className="land why"><HealSequence /><h2>Why wait? Under the surface, skin is still rebuilding.</h2><p style={{ fontSize: 12 }}>An illustration, not a medical image. Prototype with seeded demo data. Education and support only, never a medical assessment.</p></div>
       {startJudge && <section className="card judge-in"><button className="cta sec" onClick={startJudge}>Judging? Guide me, 90 seconds</button></section>}
       <Limits />

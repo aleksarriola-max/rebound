@@ -1,4 +1,4 @@
-# REBOUND: the bottle that says "not yet"
+# REBOUND: the bottle that knows your clinic's date
 
 After a skin procedure, strong creams have to wait, and how long depends on the person. REBOUND puts each clinic's date on the bottle: tap it with your phone and it says yes or not yet.
 
@@ -10,12 +10,12 @@ After a skin procedure, strong creams have to wait, and how long depends on the 
 - Two AI readers misread the same aftercare sheets: 17 of the 18 dangerous readings were the same mistake in both. Plain code stopped all 18. It also left 12 good readings blank for the clinic to confirm.
 - In NVIDIA FLARE, going from 6 to 96 clinics made the average better and the deepest skin 8 times worse at round 20. We wrote an aggregator that holds it steady. [Repeat both](nvidia/MEDIDO.md)
 
-Built for L'Oréal Brandstorm 2027 (AI-powered skin health, with L'Oréal Dermatological Beauty and NVIDIA). Tagline: "The first system that learns how your skin heals."
+Built for L'Oréal Brandstorm 2027 (AI-powered skin health, with L'Oréal Dermatological Beauty and NVIDIA). Tagline: "The bottle that knows your clinic's date."
 
 > Prototype with invented demo data. Education and support only, never a medical assessment. No clinical or validation claims are made. Nobody outside the team has tested it yet.
 
 ## The first screen
-Maya, day 3: what was expected, what she says, and the next step. Press "What if tomorrow is worse?" and it sends her to her clinic. Inside, the daily check-in is three taps (feel, warning signs, save), works without a photo or a connection, and "Contact my clinic" is on every screen. **Your clinic decides, fixed rules follow, AI only explains.**
+The bottle and three phones. Below it, Maya on day 3: what was expected, what she says, and the next step. Press "What if tomorrow is worse?" and it sends her to her clinic. Inside, the daily check-in is three taps (feel, warning signs, save), works without a photo or a connection, and "Contact my clinic" is on every screen. **Your clinic decides, fixed rules follow, AI reads and listens. It can raise an alarm, never lower one.**
 
 **Where it failed:** our photo comparison saw 72% of small changes on average and 0% on Fitzpatrick VI (`node eval/photo-tones.mjs`, drawn patches, not people). We changed how it compares colour; both results are on the first page.
 
@@ -29,7 +29,7 @@ The tag stores only the kind of product; the answer comes from the person's own 
 Until 23 December a plan link only had a typing check: we changed "day 28" to "day 2" ourselves and it opened. Now the clinic's device signs every plan (ECDSA P-256, `src/seal.js`) and the patient's phone opens only a whole, signed one. Four words on the printed card let a person compare the clinic's key. It proves nobody changed the plan, not who the clinic is. Pharmacist passport links are not sealed yet.
 
 ## For judges: 90 seconds
-Open `/#/judge`. Four things to do, then a list of what really ran in your visit.
+Open `/#/judge`. Three things to do (the bottle, a worse day, a clinic's sheet), then a list of what really ran in your visit.
 
 ## Holding a "not yet" when someone keeps pushing
 `src/thread.js` remembers what a talk is about. In 30 new conversations (90 pushes) the earlier version gave 20 unsafe answers; the first run after the change gave 2, now 0 (`eval/pressure.js`, `src/thread.test.js`). An alarm stays on until the person says they contacted someone. Llama 3.3 70B alone, with the same plan in its prompt, said yes in 2 of 12 talks (`eval/pressure-ai.js`, one run, read by us).
@@ -62,7 +62,7 @@ Three demo people: Maya (24, Fitzpatrick V, microneedling), Jordan (34, II, frac
 
 ## Added on 22 and 23 December 2026
 
-- **Companion**: a voice the person names. Rules decide, AI only re-says it, and each reply is checked before it is spoken.
+- **Companion**: a voice the person names. Rules decide, AI re-says it, and each reply is checked before it is spoken.
 - **Danger first**: fixed replies with phone numbers for self-harm and medical emergencies, in English, Spanish and French. Not reviewed by a clinician yet.
 - **Any label**: the ingredient list of any product, checked against the person's own dates.
 - **Reminders** in the phone's calendar, a message for someone who helps, a guided camera, and a Simple view in large text.

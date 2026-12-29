@@ -13,7 +13,7 @@ import { run } from '../eval/photo-tones.mjs';
 const html = x => renderToString(x).replace(/<!-- -->/g, ''), st = (pid, day, x) => ({ ...INIT, screen: 'app', pid, day, ...x }), ctx = s => buildCtx(viewOf(s));
 
 it('the first screen shows expected, real, next step and who decides, and says the person is invented', () => {
-  const h = html(<DayThree c={ctx(st('maya', 3))} />); for (const t of ['Expected', 'Maya says', 'not until day 21', 'Your clinic', 'Fixed rules', 'AI only explains', 'Not a medical assessment', 'Invented person']) expect(h).toContain(t);
+  const h = html(<DayThree c={ctx(st('maya', 3))} />); for (const t of ['Expected', 'Maya says', 'not until day 21', 'Your clinic', 'Fixed rules', 'AI reads and listens', 'never lower one', 'Not a medical assessment', 'Invented person']) expect(h).toContain(t);
 });
 describe('three-tap check-in', () => {
   it('worse always turns the curve up and calmer never does, for every person and day', () => {
