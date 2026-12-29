@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { shelfLines, onRequestPost } from '../functions/api/sheet.js';
+import { shelfLines, readShelf, onRequestPost } from '../functions/api/sheet.js';
 import { onRequestGet } from '../functions/api/barcode.js';
 import { race } from '../server/race.js';
 import { mend, blank } from './pass.js';
@@ -8,8 +8,11 @@ const rq = b => new Request('https://x.test/api/sheet', { method: 'POST', header
 describe('reading a shelf without guessing', () => {
   it('keeps a line only with a brand, a name and what the pack looks like', () => { expect(shelfLines('CeraVe | Moisturizing Cream | white\n2. CeraVe | CeraVe PM Lotion | white\nOrigins |  | green\nNARS | not visible | black\nVichy\nLAB SERIES | LAB SERIES | white\nCeraVe | Moisturizing Cream | blue')).toBe('CeraVe Moisturizing Cream\nCeraVe PM Lotion'); });
   it('throws away the long list a model writes when it cannot see: found with a real photo of a mesh pouch, Dec 29', () => { const brands = ['LAB SERIES', 'The Face Shop', 'Dr. Jart+', 'NO7', 'Pixi', 'NARS', 'Origins', 'Garnier', 'Vichy', 'Skinfood', 'Neutrogena', 'Olay', 'Clinique', 'Caudalie', 'Lancome']; expect(shelfLines(brands.map(b => b + ' | Cream | white').join('\n'))).toBe(null); expect(shelfLines(brands.join('\n'))).toBe(null); expect(shelfLines('NO_TEXT')).toBe(null); });
-  it('the server says it could not read instead of passing guesses on', async () => { const r = await onRequestPost({ request: rq({ image: IMG, kind: 'shelf' }), env: { AI: { run: async () => ({ response: 'Vichy\nNARS\nOrigins' }) } } }); expect(r.status).toBe(502); });
-  it('a second try asks the other model first', async () => { const seen = []; const env = { AI: { run: async m => { seen.push(m); return { response: 'CeraVe | Moisturizing Cream | white' }; } } }; await onRequestPost({ request: rq({ image: IMG, kind: 'shelf' }), env }); await onRequestPost({ request: rq({ image: IMG, kind: 'shelf', again: true }), env }); expect(seen.length).toBe(2); expect(seen[0]).not.toBe(seen[1]); });
+  const G = 'google/gemma', Q = 'qwen', ai = (g, q, sure) => ({ run: async (m, o) => { if (m.includes('clef')) { if (sure === 'down') throw new Error('x'); return { answers: Object.fromEntries(Object.entries(o.questions).map(([k, v]) => [k, { type: 'noul', noul: sure(v.instructions) }])) }; } const v = m.includes(G) ? g : m.includes(Q) ? q : ''; if (v instanceof Error) throw v; return { choices: [{ message: { content: v } }] }; } });
+  it('the witness decides: what it cannot see in the photo never gets in', async () => { const r = await readShelf(ai('LAB SERIES | Face Wash | white\nNIVEA | Men Sensitive | white', 'Cetaphil | Lotion | white', t => (/NIVEA/.test(t) ? .25 : .9)), IMG); expect(r.text).toBe('LAB SERIES Face Wash\nCetaphil Lotion'); expect(r.dropped).toBe(1); });
+  it('the same pack read by both counts once, and two of a kind stay two', async () => { const r = await readShelf(ai('Neutrogena | Ultra Sheer SPF 30 | white\nNeutrogena | Ultra Sheer SPF 70 | white', 'Neutrogena | UltraSheer SPF 30 | white', () => 1), IMG); expect(r.text.split('\n').length).toBe(2); });
+  it('without the witness, both readers have to agree', async () => { const r = await readShelf(ai('CeraVe | Moisturizing Cream | white\nOlay | Regenerist | red', 'CeraVe | Moisturizing Cream | blue', 'down'), IMG); expect(r.text).toBe('CeraVe Moisturizing Cream'); });
+  it('says it is unclear, or that it failed, and never the other way round', async () => { const env = a => ({ AI: a }), go = a => onRequestPost({ request: rq({ image: IMG, kind: 'shelf' }), env: env(a) }); expect((await go(ai('NO_TEXT', 'NO_TEXT', () => 1))).status).toBe(422); expect((await go(ai('NIVEA | Men | white', 'NO_TEXT', () => .1))).status).toBe(422); expect((await go(ai(new Error('a'), new Error('b'), () => 1))).status).toBe(502); expect((await (await go(ai(new Error('a'), 'CeraVe | Moisturizing Cream | white', () => 1))).json()).text).toBe('CeraVe Moisturizing Cream'); });
 });
 describe('a slow model does not make a person wait', () => {
   const later = (v, ms) => () => new Promise(r => setTimeout(() => r(v), ms));
