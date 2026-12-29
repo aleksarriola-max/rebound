@@ -33,8 +33,8 @@ it('a date the AI got wrong is replaced by the later one in the sheet and flagge
 });
 it('a fast second tap on a new button does not count; the same button does', () => { const a = { at: 0, x: 5, y: 5, what: 1, says: 'Send' }; expect(slipped(a, { ...a, at: 200, what: 2, says: 'Delete' })).toBe(true); expect(slipped(a, { ...a, at: 200 })).toBe(false); expect(slipped(a, { ...a, at: 900, what: 2 })).toBe(false); });
 it('the guide moves only on what was really done', () => {
-  const e = (kind, what = '', ms) => ({ kind, what, ms }); expect(progress([])).toEqual([false, false, false, false]);
-  const all = [e('bottle', 'maya'), e('bottle', 'jordan'), e('bottle', 'samuel'), e('push'), e('push'), e('seal', 'broken'), e('lab', 'play'), e('ai', 'used', 900), e('ai', 'thrown', 700)];
-  expect(progress(all)).toEqual([true, true, true, true]); expect(progress(all.slice(0, 2))[0]).toBe(false); expect(summary(all)).toMatchObject({ bottle: 3, pushes: 2, broken: 1, aiUsed: 1, aiThrown: 1, aiMs: 900 });
+  const e = (kind, what = '', ms) => ({ kind, what, ms }); expect(progress([])).toEqual([false, false, false]);
+  const all = [e('bottle', 'maya'), e('bottle', 'jordan'), e('bottle', 'samuel'), e('push'), e('push'), e('seal', 'broken'), e('worse'), e('paper'), e('ai', 'used', 900), e('ai', 'thrown', 700)];
+  expect(progress(all)).toEqual([true, true, true]); expect(progress(all.slice(0, 2))[0]).toBe(false); expect(summary(all)).toMatchObject({ bottle: 3, pushes: 2, broken: 1, aiUsed: 1, aiThrown: 1, aiMs: 900 });
 });
 it('the secret check finds a key and a real email, and ignores examples', () => { expect(check('x = "gsk_' + 'a'.repeat(30) + '"').length).toBe(1); expect(check('write to ana' + '@gmail.com')).toEqual(['1: email of a real domain']); expect(check('a@example.com')).toEqual([]); });

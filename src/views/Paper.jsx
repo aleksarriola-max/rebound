@@ -7,6 +7,7 @@ import { gapsIn } from '../coverage.js';
 import { QR } from './Tools.jsx';
 import SealTry from '../components/SealTry.jsx';
 import { printCard } from '../card.js';
+import { note } from '../run.js';
 
 /* For clinics: an aftercare sheet, pasted or photographed, becomes a patient's plan and a QR in seconds.
    The AI reads; the clinician confirms every date before anything is made. */
@@ -26,7 +27,7 @@ export default function Paper({ exit, openPlan }) {
     setBusy(''); e.target.value = '';
   };
   const now = useRef(text); now.current = text;
-  const readIt = async () => { const t = text || OSAMPLE; if (!text) { setText(t); now.current = t; } setBusy('read'); setPlan(null); const r = await readClinic(t); if (now.current === t) { setItems(r.items); setSrc(r.src); } setBusy(''); }; // dates belong to the text they were read from
+  const readIt = async () => { const t = text || OSAMPLE; if (!text) { setText(t); now.current = t; } setBusy('read'); setPlan(null); const r = await readClinic(t); if (now.current === t) { setItems(r.items); setSrc(r.src); note('paper'); setTimeout(() => { const e = document.getElementById('sheet-dates'); e && e.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, 80); } setBusy(''); }; // dates belong to the text they were read from
   const setDay = (id, v) => { setPlan(null); setItems(items.map(x => (x.id === id ? { ...x, day: v, lost: undefined, many: undefined } : x))); };
   return (
     <>
@@ -51,7 +52,7 @@ export default function Paper({ exit, openPlan }) {
         <button className="cta" disabled={!!busy} onClick={readIt}>{busy === 'read' ? 'Reading…' : 'Read the dates'}</button>
       </section>
       {items && (
-        <section className="card">
+        <section className="card" id="sheet-dates">
           <h2>2 · Confirm the dates</h2>
           {items.length ? items.map(x => (
             <div className="row" key={x.id}><div className="t"><b>{x.lab}</b><span>Not before day <input className="dayin" type="number" min="1" max="999" value={x.day} aria-label={`First day for ${x.lab}`} onChange={e => setDay(x.id, e.target.value)} />{x.lost ? <em className="lost"> {x.why === 'odd' ? `I am not sure about “${x.odd}”, so I will not guess. Type the first safe day.` : x.why === 'adds' ? `Your sheet adds one wait to another, so day ${x.lost} may be too early. Type the total.` : `I read day ${x.lost}, but your sheet does not say it for this product. Type the right one.`}</em> : x.read ? <em className="lost"> The AI read day {x.read}; your sheet says day {x.day}. Is that right?</em> : x.many ? <em className="lost"> Your sheet gives {x.many.map(d => 'day ' + d).join(' and ')}. I kept the later one. Is that right?</em> : null}</span></div>

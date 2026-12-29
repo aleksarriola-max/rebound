@@ -13,7 +13,7 @@ export default function OneBottle({ plans, initial = null, onTry, onPush }) {
   return (
     <section className="onebottle" aria-labelledby="ob-h">
       <h2 id="ob-h">Same bottle. Three people.</h2>
-      <p>All three had a procedure {TAP_DAY} days ago. Who can open it tonight? <b>Pick a phone.</b></p>
+      <p>All three had a procedure {TAP_DAY} days ago. Who can open it tonight? <b>Pick a phone.</b> <em>Invented people</em></p>
       <div className="ob-stage">
         <Bottle st={t && t.st} near={near} />
         <div className="ob-phone" data-st={t ? t.st : 'idle'} aria-live="polite" key={who || 'none'}>
