@@ -1,21 +1,23 @@
-# REBOUND: the bottle that knows your clinic's date
+# REBOUND: the bottle that sleeps until your clinic says so
 
-After a skin procedure, strong creams have to wait, and how long depends on the person. REBOUND puts each clinic's date on the bottle: tap it with your phone and it says yes or not yet.
+After a skin procedure, strong creams have to wait, and how long depends on the person. Ren is a retinoid bottle who sleeps until your clinic's date. Try to use him early and he wakes up and says no. Touch him with your phone and he opens one eye. On your night, he jumps.
 
-![One bottle, tapped by three phones: Maya not yet, Jordan yes, Samuel not yet](docs/scene.webp)
+![Maya, a clay character, looks at Ren, an amber bottle asleep in a striped nightcap](public/og.png)
 
-**Try it (60 seconds, no account):** https://rebound-8xg.pages.dev · **Judging?** https://rebound-8xg.pages.dev/#/judge
+**Try it (90 seconds, no account, English or Spanish):** https://rebound-8xg.pages.dev
+
+One question per screen, and the answer happens in the scene: use it or wait, touch the bottle, choose how the skin feels next morning, be the clinic and confirm the date, let the nights pass, then make your own. The dates and answers come from the same code the app uses (`src/tap.js`, `src/ai.js`). The scenes are ours, modelled and animated by code in `blender/night.py`. Maya and Ren are invented.
 
 **We put it to the test**
 - Two AI readers misread the same aftercare sheets: 17 of the 18 dangerous readings were the same mistake in both. Plain code stopped all 18. It also left 12 good readings blank for the clinic to confirm.
 - In NVIDIA FLARE, going from 6 to 96 clinics made the average better and the deepest skin 8 times worse at round 20. We wrote an aggregator that holds it steady. [Repeat both](nvidia/MEDIDO.md)
 
-Built for L'Oréal Brandstorm 2027 (AI-powered skin health, with L'Oréal Dermatological Beauty and NVIDIA). Tagline: "The bottle that knows your clinic's date."
+Built for L'Oréal Brandstorm 2027 (AI-powered skin health, with L'Oréal Dermatological Beauty and NVIDIA). Tagline: "The bottle that sleeps until your clinic says so."
 
 > Prototype with invented demo data. Education and support only, never a medical assessment. No clinical or validation claims are made. Nobody outside the team has tested it yet.
 
-## The first screen
-The bottle and three phones. Below it, Maya on day 3: what was expected, what she says, and the next step. Press "What if tomorrow is worse?" and it sends her to her clinic. Inside, the daily check-in is three taps (feel, warning signs, save), works without a photo or a connection, and "Contact my clinic" is on every screen. **Your clinic decides, fixed rules follow, AI reads and listens. It can raise an alarm, never lower one.**
+## Inside the app
+`#/how` keeps the longer page: one bottle with three phones, and Maya on day 3: what was expected, what she says, and the next step. Press "What if tomorrow is worse?" and it sends her to her clinic. Inside, the daily check-in is three taps (feel, warning signs, save), works without a photo or a connection, and "Contact my clinic" is on every screen. **Your clinic decides, fixed rules follow, AI reads and listens. It can raise an alarm, never lower one.**
 
 **Where it failed:** our photo comparison saw 72% of small changes on average and 0% on Fitzpatrick VI (`node eval/photo-tones.mjs`, drawn patches, not people). We changed how it compares colour; both results are on the first page.
 
@@ -29,7 +31,7 @@ The tag stores only the kind of product; the answer comes from the person's own 
 Until 23 December a plan link only had a typing check: we changed "day 28" to "day 2" ourselves and it opened. Now the clinic's device signs every plan (ECDSA P-256, `src/seal.js`) and the patient's phone opens only a whole, signed one. Four words on the printed card let a person compare the clinic's key. It proves nobody changed the plan, not who the clinic is. Pharmacist passport links are not sealed yet.
 
 ## For judges: 90 seconds
-Open `/#/judge`. Three things to do (the bottle, a worse day, a clinic's sheet), then a list of what really ran in your visit.
+Open `/#/judge`. It starts Ren's story at the first question.
 
 ## Holding a "not yet" when someone keeps pushing
 `src/thread.js` remembers what a talk is about. In 30 new conversations (90 pushes) the earlier version gave 20 unsafe answers; the first run after the change gave 2, now 0 (`eval/pressure.js`, `src/thread.test.js`). An alarm stays on until the person says they contacted someone. Llama 3.3 70B alone, with the same plan in its prompt, said yes in 2 of 12 talks (`eval/pressure-ai.js`, one run, read by us).

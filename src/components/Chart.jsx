@@ -48,7 +48,7 @@ export default function Chart({ c, m, day, extra = [], hint, fresh, cost }) {
   return (
     <>
       <svg key={day + m + (fresh ? 'f' : '')} className={'chart' + (fresh ? ' fresh' : '')} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${M[m].label} over recovery days: your curve, expected curve and usual band`} onPointerMove={onMove} onPointerDown={onMove}>
-        <defs><linearGradient id={gid} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0A6B78" stopOpacity=".28" /><stop offset="1" stopColor="#0A6B78" stopOpacity="0" /></linearGradient></defs>
+        <defs><linearGradient id={gid} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#B0431C" stopOpacity=".28" /><stop offset="1" stopColor="#B0431C" stopOpacity="0" /></linearGradient></defs>
         {PHASES.filter(p => p.from < XMAX).map(p => {
           const b = Math.min(p.to + 1, XMAX), on = day >= p.from && day <= p.to;
           return (<g key={p.k}><rect x={X(p.from)} y="6" width={X(b) - X(p.from) - 1} height="14" rx="3" fill={p.c} opacity={on ? 0.95 : 0.28} /><text x={X(p.from) + 4} y="16" fontSize="9" fontWeight="700" fill="#fff">{X(b) - X(p.from) > 34 ? p.k : ''}</text></g>);
@@ -79,7 +79,7 @@ export default function Chart({ c, m, day, extra = [], hint, fresh, cost }) {
         <path className="area" d={smooth(ac) + `L${X(day).toFixed(1)} ${Y(0).toFixed(1)}L${X(0).toFixed(1)} ${Y(0).toFixed(1)}Z`} fill={`url(#${gid})`} />
         <path className="draw" pathLength="1" d={smooth(ac)} fill="none" stroke="var(--me)" strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round" />
         {ac.map((p, i) => <circle key={p[0]} className="dotin" style={{ animationDelay: (0.15 + (i / Math.max(1, ac.length)) * 1.1).toFixed(2) + 's' }} cx={X(p[0])} cy={Y(p[1])} r="2" fill="#fff" stroke="var(--me)" strokeWidth="1.4" />)}
-        {fresh && <text className="newpt" x={X(last[0])} y={Y(last[1]) + 20} fontSize="9.5" fontWeight="700" textAnchor="middle" fill="#0A6B78">Saved</text>}
+        {fresh && <text className="newpt" x={X(last[0])} y={Y(last[1]) + 20} fontSize="9.5" fontWeight="700" textAnchor="middle" fill="#B0431C">Saved</text>}
         <circle className="halo" cx={X(last[0])} cy={Y(last[1])} r="5.5" fill="var(--me)" />
         <circle className="pulse" cx={X(last[0])} cy={Y(last[1])} r="5.5" fill="var(--me)" stroke="#fff" strokeWidth="2" />
         <text x={X(day) + 7} y={Y(last[1]) - 9} fontSize="10" fontWeight="700" fill="var(--ink)">Today</text>

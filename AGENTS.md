@@ -35,5 +35,7 @@ Tests written by us, not by patients. No dermatologist has reviewed the rules. T
 - Never report a result for all skin tones as one average. The photo check read 72% and hid a 0% on type VI (`eval/photo-tones.mjs`).
 - The check-in stays at three taps, and `Contact my clinic` stays on every screen inside the app.
 - A word list is never enough for symptoms: ours caught 5 of 30 unseen sentences. When a message is not understood, ask with buttons and offer the clinic. Report escalations by skin tone, and false alarms next to them (`eval/duet/REPORT.md`).
-- One promise everywhere: "The bottle that knows your clinic's date". Three moments lead (bottle, a worse day, a clinic's sheet); everything else stays under "Everything else". Say what the AI does: it reads and listens, rules decide, it can raise an alarm and never lower one.
+- One promise everywhere: "The bottle that sleeps until your clinic says so". Three moments lead (bottle, a worse day, a clinic's sheet); everything else stays under "Everything else". Say what the AI does: it reads and listens, rules decide, it can raise an alarm and never lower one.
 - Before publishing, press like a finger at 390x664, 1024x768, 1366x650 and 1440x900 (`eval/press-checkin.mjs`). Instant clicks in tests miss covered buttons.
+- The start is a story, not a page to read: a character, one question per screen, and the answer happens in the scene (`src/views/Story.jsx`). One main button at a time. New ideas go inside the story or under "More", never on the first screen. Aleks rejected the text-first version on Dec 28, 2026.
+- On deeper skin, warmth is drawn darker, never red. Scenes: `blender/night.py`, then `blender/night_pack.sh`.
