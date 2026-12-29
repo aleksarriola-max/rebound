@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import App, { Boundary } from './App.jsx';
 import { steadyHands } from './steady.js';
 import './styles.css';
+import './pass.css';
 steadyHands(document);
 createRoot(document.getElementById('root')).render(<Boundary onReset={() => { try { localStorage.removeItem('rebound.demo.v2'); } catch (e) { /* storage blocked */ } location.replace(location.pathname); }}><App /></Boundary>);
 

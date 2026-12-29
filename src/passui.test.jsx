@@ -1,0 +1,18 @@
+import React from 'react';
+import { it, expect } from 'vitest';
+import { renderToString } from 'react-dom/server';
+import { existsSync } from 'fs';
+import Pass, { Counter, Accept, louder } from './views/Pass.jsx';
+import { PT } from './passText.js';
+import { KEYS, demo, share, suggest, add } from './pass.js';
+const T = '2026-12-28', h = e => renderToString(e).replace(/<!-- -->/g, '');
+const shape = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' && !Array.isArray(v) ? shape(v, p + k + '.') : [p + k + ':' + (Array.isArray(v) ? v.length : typeof v)])).sort();
+it('both languages say the same things', () => expect(shape(PT.es).filter(x => !/^fit|^v\./.test(x))).toEqual(shape(PT.en).filter(x => !/^fit|^v\./.test(x))));
+it('no banned word in the passport', () => { const all = JSON.stringify(PT, (k, v) => (typeof v === 'function' ? String(v) : v)); expect(all).not.toMatch(/diagnos|infecci|infection|severity|predict|treat(?!y)|\bcur(e|a)\b|tratamiento/i); });
+it('every kind has a face awake and asleep', () => { for (const k of KEYS) for (const z of ['', '-z']) expect(existsSync(`public/face/${k}${z}.webp`), k + z).toBe(true); });
+it('the three tabs draw, and the demo says it is invented', () => { for (const s of ['today', 'mine', 'pass']) { const x = h(<Pass start={s} demoOn today={T} />); expect(x).toContain('Invented data'); expect(x).toContain('Hydrating Facial Cleanser'.slice(0, s === 'pass' ? 0 : 30)); } });
+it('a product waiting its turn sleeps on today’s page', () => expect(h(<Pass demoOn today={T} />)).toMatch(/Effaclar Adapalene.*Its turn/));
+it('an empty passport asks what is on the shelf', () => expect(h(<Pass today={T} />)).toContain('What’s on your shelf?'));
+it('the clinic sees products, and a broken or old code says so', () => { const c = share(demo(T), T, { feel: false }); expect(h(<Counter code={c} today={T} />)).toContain('chose not to share'); expect(h(<Counter code={c + 'x'} today={T} />)).toContain('can’t be opened'); expect(h(<Counter code={c} today={add(T, 30)} />)).toContain('expired'); });
+it('a suggestion runs the person’s own rules again', () => { const x = h(<Accept code={suggest({ kind: 'ret', name: 'Some retinoid' }, T)} demoOn today={T} />); expect(x).toContain('Some retinoid'); expect(x).toContain('Put it next in line'); expect(h(<Accept code="zz" demoOn today={T} />)).toContain('can’t be opened'); });
+it('a second alarm can raise the first, never lower it', () => { expect(louder(null, 'today')).toBe('today'); expect(louder('today', 'emergency')).toBe('emergency'); expect(louder('crisis', 'today')).toBe('crisis'); });

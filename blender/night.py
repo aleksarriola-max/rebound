@@ -6,7 +6,7 @@ from mathutils import Vector
 A = sys.argv[1:] if "--" not in sys.argv else sys.argv[sys.argv.index("--") + 1:]
 O = {A[i][2:]: A[i + 1] for i in range(0, len(A) - 1, 2)}
 pi, sin, cos = math.pi, math.sin, math.cos
-FPS, LEN = 24, {"sleep": 96, "no": 72, "wait": 72, "tap": 60, "wake": 84, "worse": 72, "calm": 72}
+FPS, LEN = 24, {"sleep": 96, "no": 72, "wait": 72, "tap": 60, "wake": 84, "worse": 72, "calm": 72, "stamp": 72}
 
 def hexc(h):
     h = h.lstrip("#"); c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
@@ -239,6 +239,12 @@ def build(clip):
     c = bpy.data.cameras.new("c"); cam = link(bpy.data.objects.new("c", c)); s.camera = cam; c.lens = 50; c.dof.use_dof = True; c.dof.aperture_fstop = 5.6
     def camera(loc, to, dist=None): cam.location = loc; cam.rotation_euler = (Vector(loc) - Vector(to)).to_track_quat("Z", "Y").to_euler(); c.dof.focus_distance = dist or (Vector(loc) - Vector((0, -.3, 1.2))).length
     N = LEN[clip]
+    book = stampo = None
+    if clip == "stamp":
+        book = empty((-.40, -1.05, .02)); box(-.62, .62, -.42, .42, 0, .07, mat("cover", "#7c2f3e", .5, coat=.4), .03, book); box(-.585, .585, -.385, .385, .05, .10, mat("page", "#fff8ea", .7), .02, book); box(-.012, .012, -.385, .385, .098, .108, mat("fold", "#d9c5a8", .8), 0, book)
+        for x, y, ik in ((-.38, .16, "#4fa3a0"), (-.18, -.12, "#d9702a"), (-.42, -.18, "#7f62c4"), (.18, .18, "#e0596b")): r = lathe([(.085, .112), (.115, .112)], mat("ink" + ik, ik, .7), book, (x, y, 0)); lathe([(0, .112), (.05, .112)], mat("ink" + ik, ik, .7), book, (x, y, 0))
+        fresh = [lathe([(.125, .114), (.165, .114)], mat("freshink", "#b0431c", .6), book, (.30, -.10, 0)), lathe([(0, .114), (.075, .114)], mat("freshink", "#b0431c", .6), book, (.30, -.10, 0))]
+        stampo = empty((0, 0, 0)); lathe(smoothp([(0, 0), (.17, 0), (.18, .03), (.18, .10), (.07, .15), (.055, .26), (.10, .36), (.09, .45), (0, .48)], 6), mat("wood", "#c98a4b", .4, coat=.5), stampo)
     def frame(f):
         t = f / FPS; loop = 2 * pi * f / N; br = .5 - .5 * cos(loop * 2); blink = 0 if (f % 60) in (40, 41, 42) else 1
         wide = ((0.15, -11.2, 2.35), (0.15, 0, 1.52)); on_r = ((.45, -9.3, 2.2), (.28, 0, 1.66)); on_m = ((-.45, -9.0, 2.3), (-.50, 0, 1.90)); hide = True
@@ -260,6 +266,12 @@ def build(clip):
             o = spring(f, 20, 14); fly = seg(f, 24, 44); j = abs(sin((f - 26) * .26)) * (1 - seg(f, 70, 84)) if f > 26 else 0; ren.pose(z=.42 * j, squash=-.10 * j + .05 * (1 - j) * (f > 26), turn=.16 * sin((f - 26) * .26) * (f > 26), hat=1 - seg(f, 38, 46), hatz=1.9 * fly, hatr=2.6 * fly, L=(-.72 - .06 * o, -.26, .42 + 1.0 * o), R=(.72 + .06 * o, -.26, .42 + 1.0 * o), tag=.4 * j); ren.face.set(min(1.1, o * 1.1) if f > 20 else 0, smile=1.7, talk=.85 * seg(f, 26, 32), brow=1.0, look=(-.1, .2)); g = seg(f, 34, 46); may.pose(turn=.35, heat=.05, L=(-.72 - .1 * g, -.5 - .1 * g, -.72 + 1.6 * g), R=(.72 - .1 * g, -.5 - .3 * g, -.72 + 1.2 * g), bob=.06 * j); may.face.set(blink if f < 34 else 0, look=(.7, -.3), smile=1.7, brow=.6); jar.pose(z=.16 * abs(sin((f - 30) * .26)) * (f > 30) * (1 - seg(f, 70, 84))); k = seg(f, 20, 44); a, b = on_r, wide; camera(tuple(a[0][i] + (b[0][i] - a[0][i]) * k for i in range(3)), tuple(a[1][i] + (b[1][i] - a[1][i]) * k for i in range(3)))
         if clip == "worse":
             g = seg(f, 10, 26); q = seg(f, 36, 50); ren.pose(squash=.03 * br); ren.face.set(seg(f, 30, 36), look=(-.9, .3), smile=-.3, brow=.8, worry=.7); L = (-.72 + .20 * g, -.5 - .36 * g, -.72 + 1.95 * g); R = (.72 + .22 * q, -.5 - .22 * q, -.72 + 2.18 * q); may.pose(turn=-.12 * g + .1 * q, tilt=-.10 * g, heat=.2 + .8 * seg(f, 2, 30), L=L, R=R, phone=q > .15); may.face.set(blink, look=(-.5 * g + .6 * q, -.2), smile=-.9 * g + .5 * q, talk=.5 * abs(sin(f * .4)) if f > 54 else 0, brow=.9, worry=.9 * g - .4 * q); camera(*on_m)
+        if clip == "stamp":
+            up = seg(f, 0, 16); dn = 1 if f >= 24 else max(0, (f - 19) / 5) ** 2 if f > 19 else 0; off = seg(f, 32, 46); hit = max(0, 1 - abs(f - 25) / 7) if f >= 24 else 0
+            z = .16 + .95 * up * (1 - dn) + .85 * off; px, py = -.10 + .06 * off, -1.15 + .1 * off; stampo.location = (px, py, z); H = (px + 1.35, py - 1.05 + .04, z + .36 - .62); may.pose(turn=.20, nod=.10 * (1 - off), heat=.12, L=(.10, -1.95, -.42), R=H, bob=-.03 * hit); may.face.set(blink if f < 40 else 0, look=(.5, -.9), smile=.5 + .9 * off, brow=.3 + .5 * up)
+            for q in fresh: q.hide_render = f < 24
+            j = abs(sin((f - 25) * .32)) * (1 - seg(f, 50, 66)) if f > 25 else 0; ren.pose(z=.10 * hit, squash=.05 * hit + .03 * br); ren.face.set(0, smile=1.2 if f > 26 else .5); jar.pose(z=.26 * j, sq=-.06 * j, x=.0); jar.face.set(1.05 if f > 24 else blink, look=(-.8, -.4 if f < 26 else .4), smile=1.6, talk=.6 * seg(f, 26, 32) * (1 - seg(f, 54, 62)))
+            k = seg(f, 0, 18); a, b = wide, ((.25, -8.6, 2.9), (.15, 0, 1.25)); camera(tuple(a[0][i] + (b[0][i] - a[0][i]) * k for i in range(3)), tuple(a[1][i] + (b[1][i] - a[1][i]) * k for i in range(3)))
         if clip == "calm":
             g = seg(f, 6, 24); ren.pose(squash=.035 * br); ren.face.set(0, smile=1.1); may.pose(turn=.22 * sin(loop), tilt=.05 * sin(loop), heat=.22 * (1 - g), L=(-.72 + .2 * g, -.5 - .36 * g, -.72 + 1.95 * g)); may.face.set(blink if f < 24 or f > 60 else 0, smile=1.3, brow=.5, look=(0, 0)); jar.face.set(blink, smile=1.6, look=(-.8, .5)); camera(*on_m)
         for q in ph.children: q.hide_render = hide

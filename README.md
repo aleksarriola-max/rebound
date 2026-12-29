@@ -1,22 +1,28 @@
-# REBOUND: the bottle that sleeps until your clinic says so
+# REBOUND: a passport for your skin
 
-After a skin procedure, strong creams have to wait, and how long depends on the person. Ren is a retinoid bottle who sleeps until your clinic's date. Try to use him early and he wakes up and says no. Touch him with your phone and he opens one eye. On your night, he jumps.
+You put on a product and stamp it. The passport remembers what you use, says whether your skin has felt calmer since you started, and says so when nobody can tell. One QR shows it at any clinic or pharmacy, and what they suggest is checked against what you already have. If you had a procedure, strong products sleep until your clinic's day.
 
-![Maya, a clay character, looks at Ren, an amber bottle asleep in a striped nightcap](public/og.png)
+![Maya, a clay character, next to Ren, an amber bottle asleep in a striped nightcap](public/og.png)
 
-**Try it (90 seconds, no account, English or Spanish):** https://rebound-8xg.pages.dev
+**Try it (no account, English or Spanish):** https://rebound-8xg.pages.dev · **Go straight to a full passport:** https://rebound-8xg.pages.dev/#/maya-passport (Maya's 40 days are invented)
 
-One question per screen, and the answer happens in the scene: use it or wait, touch the bottle, choose how the skin feels next morning, be the clinic and confirm the date, let the nights pass, then make your own. The dates and answers come from the same code the app uses (`src/tap.js`, `src/ai.js`). The scenes are ours, modelled and animated by code in `blender/night.py`. Maya and Ren are invented.
+**How it works**
+- **Today:** press a product and an ink stamp lands on it. Five faces for how the skin feels. A bad day asks about warning signs first and offers the clinic.
+- **My products:** each one has a verdict in words. "Calmer since" needs 10 uses and 5 notes before and after. If you started two things the same week, it says "can't tell" (`src/pass.js`). These numbers are our demo rules, not clinical ones.
+- **Passport:** a QR with the products and, if you want, the last notes. No name. It expires in 7 days. The clinic picks a kind of product, sees whether it fits, clashes or repeats, and answers with another QR. The person's own rules run again before accepting.
+- **AI:** reads a product label from a photo and sorts a spoken or written sentence ("I put on the cream and it stings"). It never stamps without a yes, never writes an answer about the skin, and may raise an alarm but not lower one (`functions/api/pass.js`, `src/passSay.js`).
+
+The start is Ren's story: one question per screen, and the answer happens in the scene. The scenes and the 13 product characters are ours, modelled and animated by code (`blender/night.py`, `blender/faces.py`). Maya and Ren are invented
 
 **We put it to the test**
 - Two AI readers misread the same aftercare sheets: 17 of the 18 dangerous readings were the same mistake in both. Plain code stopped all 18. It also left 12 good readings blank for the clinic to confirm.
 - In NVIDIA FLARE, going from 6 to 96 clinics made the average better and the deepest skin 8 times worse at round 20. We wrote an aggregator that holds it steady. [Repeat both](nvidia/MEDIDO.md)
 
-Built for L'Oréal Brandstorm 2027 (AI-powered skin health, with L'Oréal Dermatological Beauty and NVIDIA). Tagline: "The bottle that sleeps until your clinic says so."
+Built for L'Oréal Brandstorm 2027 (AI-powered skin health, with L'Oréal Dermatological Beauty and NVIDIA). Tagline: "A passport for your skin."
 
 > Prototype with invented demo data. Education and support only, never a medical assessment. No clinical or validation claims are made. Nobody outside the team has tested it yet.
 
-## Inside the app
+## Inside the recovery chapter
 `#/how` keeps the longer page: one bottle with three phones, and Maya on day 3: what was expected, what she says, and the next step. Press "What if tomorrow is worse?" and it sends her to her clinic. Inside, the daily check-in is three taps (feel, warning signs, save), works without a photo or a connection, and "Contact my clinic" is on every screen. **Your clinic decides, fixed rules follow, AI reads and listens. It can raise an alarm, never lower one.**
 
 **Where it failed:** our photo comparison saw 72% of small changes on average and 0% on Fitzpatrick VI (`node eval/photo-tones.mjs`, drawn patches, not people). We changed how it compares colour; both results are on the first page.
