@@ -18,7 +18,7 @@ export default function Brand({ viewOf, INIT, go }) {
   const today = new Date(), us = addBusinessDays(today, 15), eu = new Date(today.getTime() + 20 * 864e5);
   return (<>
     <button className="back" onClick={() => go('more')}>‹ More</button>
-    <section className="card" style={{ background: '#0E1B2B', color: '#fff', border: 0 }}><p className="eyebrow" style={{ color: '#9FB0C3' }}>Simulation · for L'Oréal's teams</p><h2 style={{ color: '#fff' }}>What the brand sees</h2>
+    <section className="card" style={{ background: '#2A1730', color: '#fff', border: 0 }}><p className="eyebrow" style={{ color: '#9FB0C3' }}>Simulation · for L'Oréal's teams</p><h2 style={{ color: '#fff' }}>What the brand sees</h2>
       <p className="sub" style={{ color: '#B9C6D6', margin: 0 }}>Reviews arrive after someone has bought. These are the questions people ask before they open the bottle. Counts only: no names, no photos, no messages.</p></section>
     <section className="card"><p className="note" style={{ marginTop: 0 }}><b>600 invented recoveries.</b> We wrote the questions and how often they come up; the app's real rules answered them. The shape is an example, not a finding.</p>
       <div className="chips" role="group" aria-label="Procedure"><button aria-pressed={proc === 'all'} onClick={() => setProc('all')}>All</button>{Object.entries(PROC_OF).map(([k, l]) => <button key={k} aria-pressed={proc === k} onClick={() => setProc(k)}>{l}</button>)}</div>

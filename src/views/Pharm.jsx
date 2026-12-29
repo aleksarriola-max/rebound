@@ -27,8 +27,8 @@ export default function Pharm({ c, S, up, exit }) {
       <p className="sub">{sc.bad === 'expired' ? 'The owner chose an expiry date and it has passed. Ask them to share a new link.' : 'Ask the customer to open their passport and show the code again.'}</p></section>);
   return (
     <>
-      <section className="card" style={{ background: '#0E1B2B', color: '#fff', border: 0 }}>
-        <button className="back" onClick={exit} style={{ color: '#5FD0DC' }}>‹ Back</button>
+      <section className="card" style={{ background: '#2A1730', color: '#fff', border: 0 }}>
+        <button className="back" onClick={exit} style={{ color: '#FFC65C' }}>‹ Back</button>
         <p className="eyebrow" style={{ color: '#9FB0C3', marginTop: 8 }}>Pharmacist counter · demo{sc && sc.priv ? ' · opened from a QR' : ''}</p>
         <h2 style={{ color: '#fff' }}>Passport scanned</h2>
         <p className="sub" style={{ color: '#B9C6D6', margin: 0 }}>{P.name.slice(0, 1)}. · {P.proc} · day {day} · {phaseOf(day).k}</p>

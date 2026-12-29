@@ -31,8 +31,8 @@ export default function Paper({ exit, openPlan }) {
   const setDay = (id, v) => { setPlan(null); setItems(items.map(x => (x.id === id ? { ...x, day: v, lost: undefined, many: undefined } : x))); };
   return (
     <>
-      <section className="card" style={{ background: '#0E1B2B', color: '#fff', border: 0 }}>
-        <button className="back" onClick={exit} style={{ color: '#5FD0DC' }}>‹ Back</button>
+      <section className="card" style={{ background: '#2A1730', color: '#fff', border: 0 }}>
+        <button className="back" onClick={exit} style={{ color: '#FFC65C' }}>‹ Back</button>
         <p className="eyebrow" style={{ color: '#9FB0C3', marginTop: 8 }}>For clinics</p>
         <h2 style={{ color: '#fff' }}>From paper to plan</h2>
         <p className="sub" style={{ color: '#B9C6D6', margin: 0 }}>Your aftercare sheet becomes your patient's daily plan and a QR, in under a minute. You confirm every date.</p>

@@ -13,7 +13,7 @@ export default function Bottle({ st = null, near = false }) {
       <path d="M40 104q0-17 13-22v128q-13 0-13-12z" fill="#fff" opacity=".16" />
       <rect x="44" y="122" width="62" height="78" rx="3" fill="#F3EDE4" /><path d="M54 178h42M54 185h30" stroke="#8D7F6E" strokeWidth="2" /><text x="75" y="145" textAnchor="middle" fontSize="12" fontWeight="700" fill="#33271B">retinoid</text><text x="75" y="160" textAnchor="middle" fontSize="12" fill="#33271B">night gel</text>
       <path d="M90 66q22 4 26 26" fill="none" stroke="#E6D9C6" strokeWidth="2" />
-      <g className="bt-tag"><circle cx="118" cy="110" r="21" fill="#0E1B2B" stroke="#E6D9C6" strokeWidth="2" /><circle className="bt-ring" cx="118" cy="110" r="14" fill="none" strokeWidth="4" /><circle className="bt-wave" cx="118" cy="110" r="21" fill="none" strokeWidth="2" /></g>
+      <g className="bt-tag"><circle cx="118" cy="110" r="21" fill="#2A1730" stroke="#E6D9C6" strokeWidth="2" /><circle className="bt-ring" cx="118" cy="110" r="14" fill="none" strokeWidth="4" /><circle className="bt-wave" cx="118" cy="110" r="21" fill="none" strokeWidth="2" /></g>
     </svg>
   );
 }

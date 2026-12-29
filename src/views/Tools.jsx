@@ -63,7 +63,7 @@ export function Timeline({ c, S, up, go, copyText, toast }) {
         <div className="tabs2">{[14, 30, 90].map(r => <button key={r} aria-pressed={R === r} onClick={() => up({ tl: r })}>{r} days</button>)}</div>
         <div className="track">
           {PHASES.filter(p => p.from < R).map(p => { const w = (Math.min(p.to + 1, R) - p.from) / R * 100; return <span key={p.k} style={{ width: w + '%', color: day >= p.from && day <= p.to ? 'var(--on-phase, #fff)' : 'var(--ink)', background: day >= p.from && day <= p.to ? p.c : `color-mix(in srgb, ${p.c} 22%, var(--card))` }}>{w > 14 ? p.k : ''}</span>; })}
-          {day <= R && <div className="mk" style={{ left: day / R * 100 + '%', color: '#0E1B2B' }}>Today D{day}</div>}
+          {day <= R && <div className="mk" style={{ left: day / R * 100 + '%', color: '#2A1730' }}>Today D{day}</div>}
           {EVENT.day <= R && <div className="mk" style={{ left: EVENT.day / R * 100 + '%', color: '#C9455E' }}>Event D{EVENT.day}</div>}
         </div></section>
       <section className="card"><h2>Milestones</h2>
@@ -76,7 +76,7 @@ export function Timeline({ c, S, up, go, copyText, toast }) {
 
 export function QR({ text }) {
   const [svg, setSvg] = React.useState('');
-  React.useEffect(() => { let on = true; QRCode.toString(text, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#0E1B2B', light: '#FFFFFF' } }).then(x => on && setSvg(x)); return () => { on = false; }; }, [text]);
+  React.useEffect(() => { let on = true; QRCode.toString(text, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#2A1730', light: '#FFFFFF' } }).then(x => on && setSvg(x)); return () => { on = false; }; }, [text]);
   return <div className="qrreal" role="img" aria-label="Scannable passport QR code" dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 export function Passport({ c, S, up, go, copyLink, copy }) {

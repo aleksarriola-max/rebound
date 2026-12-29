@@ -10,7 +10,7 @@ import Start from './views/Start.jsx';
 import Onboard from './views/Onboard.jsx';
 import { More, Timeline, Passport, Clinic, Learn } from './views/Tools.jsx';
 import Understood from './views/Understood.jsx';
-import { planPersona, noUntil, validDay } from './paper.js';
+import { planPersona, planFrom, noUntil, validDay } from './paper.js';
 import TesterBar from './components/Tester.jsx';
 import { activeTest, startTest, logEvent } from './tester.js';
 import { dropGhost } from './ghost.js';
@@ -30,9 +30,9 @@ const { './views/Proof.jsx': Proof, './views/Rules.jsx': Rules, './views/Brief.j
 const STORE = 'rebound.demo.v2';
 const TABS = ['today', 'whatif', 'shelf', 'checkin', 'more', 'timeline', 'passport', 'clinic', 'learn', 'understood', 'proof', 'rules', 'room', 'brief', 'talk', 'expect', 'report', 'brand', 'lab'];
 const SHARED = ['custom', 'clinicTel', 'feelBy', 'doneBy', 'flagsBy', 'qBy', 'adjBy', 'teachBy', 'over', 'contacted', 'persona', 'mem', 'photoRef', 'labVotes', 'share', 'labWeek'];
-const SCREENS = ['start', 'onboard', 'app', 'pharm', 'paper', 'break', 'tap'];
+const SCREENS = ['start', 'how', 'onboard', 'app', 'pharm', 'paper', 'break', 'tap'];
 const INIT = {
-  screen: 'start', tab: 'today', pid: 'maya', day: 14, metric: 'red', wi: 'ret', over: {}, ex: null, flags: [], questions: [], done: {},
+  screen: 'start', seen: {}, tab: 'today', pid: 'maya', day: 14, metric: 'red', wi: 'ret', over: {}, ex: null, flags: [], questions: [], done: {},
   ob: { step: 0, proc: 'Microneedling', name: '', fitz: 'V', instr: '', parsed: null, sens: [], evd: 21, evl: 'Wedding', owned: null },
   custom: null, clinicTel: '', feelBy: {}, doneBy: {}, flagsBy: {}, qBy: {}, adjBy: {}, teachBy: {}, tl: 30, learn: 'all', open: {}, priv: { checkins: true, shelf: true, photos: false, days: 7 }, counter: 'aha', contacted: {}, clinicOpen: null, started: false
 };
@@ -41,7 +41,8 @@ const NAV = [['today', 'Today', 'M3 17l5-6 4 3 4-7 5 5M3 21h18'], ['whatif', 'Wh
 import { openSeal } from './seal.js';
 import { note, clearRun } from './run.js';
 import Contact from './components/Contact.jsx';
-import Judge from './components/Judge.jsx';
+import Story from './views/Story.jsx';
+import { RenGuide, GUIDE } from './components/Ren.jsx';
 import { readCode } from './passcode.js';
 /* A scanned personal passport becomes a read-only persona for the pharmacist view only; it never replaces this device's own data. */
 const LABS = { ret: 'retinoid', aha: 'AHA', bha: 'BHA', bpo: 'benzoyl peroxide' };
@@ -98,7 +99,7 @@ function loadSaved() {
   try {
     const s = JSON.parse(localStorage.getItem(STORE) || 'null');
     if (!s || typeof s !== 'object') return null;
-    return sanitize(liveDay(repair(s, INIT)));
+    delete s.begin; return sanitize(liveDay(repair(s, INIT)));
   } catch (e) { return null; }
 }
 /* Never trust stored or linked state: unknown values fall back to safe defaults. */
@@ -111,17 +112,17 @@ export function sanitize(s) {
   if (!SCREENS.includes(o.screen)) o.screen = 'start';
   for (const k of ['doneBy', 'flagsBy', 'qBy', 'adjBy', 'teachBy', 'metBy', 'labVotes', 'over', 'open', 'contacted']) if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = {};
   if (o.persona != null) o.persona = cleanPersona(o.persona);
-  o.judge = o.judge === true;
+  if (!o.seen || typeof o.seen !== 'object' || Array.isArray(o.seen)) o.seen = {};
   o.share = o.share === true;
   if (!Number.isInteger(o.labWeek)) o.labWeek = null;
   if (!Object.hasOwn(TAPS, o.tapId)) o.tapId = 'ret';
   if (o.mem != null) o.mem = cleanMem(o.mem);
   return o;
 }
-const WAYS = { pharm: '#/pharmacy', onboard: '#/setup', paper: '#/clinic-setup', break: '#/break' };
+const WAYS = { how: '#/how', pharm: '#/pharmacy', onboard: '#/setup', paper: '#/clinic-setup', break: '#/break' };
 /* URL hash mirrors where you are, so Back works and every view has a link: #/maya/14/whatif */
 function fromHash() {
-  if (location.hash === '#/judge') return { screen: 'start', judge: true };
+  if (location.hash === '#/judge') return { screen: 'start', begin: true };
   const w = Object.keys(WAYS).find(k => WAYS[k] === location.hash); if (w) return { screen: w };
   const b = /^#\/bottle\/([a-z]+)$/.exec(location.hash || '');
   if (b) return { screen: 'tap', tapId: b[1] };
@@ -160,7 +161,9 @@ export class Boundary extends React.Component {
       <button className="cta" onClick={this.props.onReset}>Reset demo</button></section>);
   }
 }
-export const TITLES = { app: 'Today', onboard: 'Set up my recovery', pharm: 'Pharmacist counter', paper: 'From paper to plan', break: 'Try to break it', tap: 'The bottle that answers you', lab: 'The Lab', today: 'Today', whatif: 'What if', shelf: 'My shelf', checkin: 'Check-in', more: 'More', timeline: 'Timeline and reminders', passport: 'Passport', clinic: 'Clinic triage', learn: 'Learn', understood: 'Did I understand?', proof: 'Proof', rules: 'Rules', room: 'Ask the Room', brief: 'Built for Brandstorm 2027', talk: 'Talk with my companion', expect: 'What guides describe', report: 'A problem with a product', brand: 'What the brand sees' };
+export const TITLES = { app: 'Today', onboard: 'Set up my recovery', pharm: 'Pharmacist counter', paper: 'From paper to plan', break: 'Try to break it', tap: 'The bottle that answers you', lab: 'The Lab', today: 'Today', whatif: 'What if', shelf: 'My shelf', checkin: 'Check-in', more: 'More', how: 'How it works', timeline: 'Timeline and reminders', passport: 'Passport', clinic: 'Clinic triage', learn: 'Learn', understood: 'Did I understand?', proof: 'Proof', rules: 'Rules', room: 'Ask the Room', brief: 'Built for Brandstorm 2027', talk: 'Talk with my companion', expect: 'What guides describe', report: 'A problem with a product', brand: 'What the brand sees' };
+/* Someone who does not know the date gets none: Ren stays asleep and says to ask the clinic. */
+export const minePlan = m => { const p = planFrom(m.proc, m.know ? [{ id: 'ret', day: m.until }] : [], startFor(m.ago)); return m.know ? p : { ...p, over: { ...p.over, ret: null } }; };
 export default function App() {
   const [R, setS] = useState(() => {
     /* ?test starts a silent test with a real person: fresh start screen, nothing from earlier demos. */
@@ -250,7 +253,7 @@ export default function App() {
   const inApp = S.screen === 'app', day = S.day, { P, PHASES, fmt } = c;
   const props = { c, S, up, go, copy, copyText, toast };
   let body;
-  if (S.screen === 'start') body = <Start day3={day3} onContact={onContact} onDay={d => demo('maya', { day: d })} startJudge={S.judge ? null : () => { clearRun(); up({ judge: true }); window.scrollTo(0, 0); }} openLab={() => demo('maya', { day: 9, tab: 'lab' })} tapPlans={tapPlans} openTap={() => up({ screen: 'tap', tapId: 'ret' })} openBrand={() => demo('maya', { day: 9, tab: 'brand' })} loadPersona={loadPersona} startOnboard={startOnboard} openPharm={openPharm} openPaper={() => up({ screen: 'paper' })} sceneCtx={sceneCtx} onPush={() => demo('maya', { day: 14, tab: 'talk', persona: S.persona || DEFAULT_PERSONA })} onAsk={() => demo('maya', { day: 9, tab: 'room' })} onOpen={() => demo('maya', { day: 9 })} />;
+  if (S.screen === 'how') body = <><button className="linkbtn how-back" onClick={() => setS(s => ({ ...s, begin: false, screen: 'start' }))}>‹ Back to Ren</button><Start day3={day3} onContact={onContact} onDay={d => demo('maya', { day: d })} startJudge={() => { clearRun(); setS(s => ({ ...s, begin: true, screen: 'start' })); }} openLab={() => demo('maya', { day: 9, tab: 'lab' })} tapPlans={tapPlans} openTap={() => up({ screen: 'tap', tapId: 'ret' })} openBrand={() => demo('maya', { day: 9, tab: 'brand' })} loadPersona={loadPersona} startOnboard={startOnboard} openPharm={openPharm} openPaper={() => up({ screen: 'paper' })} sceneCtx={sceneCtx} onPush={() => demo('maya', { day: 14, tab: 'talk', persona: S.persona || DEFAULT_PERSONA })} onAsk={() => demo('maya', { day: 9, tab: 'room' })} onOpen={() => demo('maya', { day: 9 })} /></>;
   else if (S.screen === 'onboard') body = <Onboard S={S} up={up} restart={restart} finish={finish} />;
   else if (S.screen === 'pharm') body = <Pharm c={c} S={S} up={up} exit={exitPharm} />;
   else if (S.screen === 'break') body = <Break c={sceneBreak} exit={() => up({ screen: S.started ? 'app' : 'start' })} />;
@@ -265,7 +268,7 @@ export default function App() {
   })[S.tab];
   const demo = (pid, patch) => setS(s => applyPatch(s, { started: true, pid, day: 14, ex: null, screen: 'app', tab: 'today', metric: 'red', wi: 'ret', counter: 'aha', ...patch }));
   const STEPS = [
-    ['One bottle · three answers', 'Tap the same bottle with three phones. Each person gets their own date, from their own clinic.', () => { setS(s => ({ ...s, screen: 'start' })); setTimeout(() => { const el = document.querySelector('.onebottle'); el && el.scrollIntoView({ behavior: 'smooth' }); }, 60); }, () => false],
+    ['One bottle · three answers', 'Tap the same bottle with three phones. Each person gets their own date, from their own clinic.', () => { setS(s => ({ ...s, screen: 'how' })); setTimeout(() => { const el = document.querySelector('.onebottle'); el && el.scrollIntoView({ behavior: 'smooth' }); }, 60); }, () => false],
     ['Day 4 · the trend turns', 'Maya, Fitzpatrick V. The Twin sees her warmth reverse and offers a one-tap clinic summary. It never names a cause.', () => demo('maya', { day: 4 }), () => S.screen === 'app' && S.pid === 'maya' && S.day === 4 && S.tab === 'today'],
     ['Clinic · from paper to plan', 'Photograph or paste any aftercare sheet. The AI reads the dates, the clinician confirms them, the patient gets a QR.', () => setS(s => applyPatch(s, { screen: 'paper' })), () => S.screen === 'paper'],
   ];
@@ -273,7 +276,7 @@ export default function App() {
     ['Talk · keep pushing', 'Ask for retinol, then insist: just a little, my friend did it, even with sunscreen. The date does not move.', () => demo('maya', { day: 9, tab: 'talk' }), () => S.screen === 'app' && S.tab === 'talk'],
     ['Fairness · what the average hides', 'Real NVIDIA FLARE runs on invented people: as clinics join, the average improves and the deepest skin is left behind.', () => { demo('maya', { day: 9, tab: 'brief' }); setTimeout(() => { const el = document.querySelector('.fedsim'); el && el.scrollIntoView({ block: 'center' }); }, 700); }, () => S.screen === 'app' && S.tab === 'brief'],
     ['The Lab · what should we make next?', 'An agent reads recoveries, bets on what skin still needs, waits for new people and drops what does not hold. Invented data.', () => demo('maya', { day: 9, tab: 'lab' }), () => S.screen === 'app' && S.tab === 'lab'],
-    ['Your call · does Maya use it tonight?', 'Decide for her, then see what it costs in days, tomorrow\'s skin on each path, and the same moment without and with REBOUND.', () => { setS(s => ({ ...s, screen: 'start' })); setTimeout(() => { const el = document.querySelector('.thecall'); el && el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80); }, () => S.screen === 'start'],
+    ['Your call · does Maya use it tonight?', 'Decide for her, then see what it costs in days, tomorrow\'s skin on each path, and the same moment without and with REBOUND.', () => { setS(s => ({ ...s, screen: 'how' })); setTimeout(() => { const el = document.querySelector('.thecall'); el && el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80); }, () => S.screen === 'start'],
     ['Ask the Room · talk to the crew', 'Ask anything by voice or text and watch it travel the Guard, the Rules, the Clinic and the Twin in 3D.', () => demo('maya', { tab: 'room' }), () => S.screen === 'app' && S.tab === 'room'],
     ['Day 0 · did they understand?', 'Four questions from her own clinic dates, by voice or tap. A miss gets a second explanation; two misses tell the clinic to call.', () => demo('maya', { tab: 'understood', teach: {} }), () => S.screen === 'app' && S.tab === 'understood'],
     ['Day 14 · what if I use glycolic?', 'Her clinician said day 21. The Twin draws both paths to her graduation photos.', () => demo('maya', { tab: 'whatif', wi: 'aha' }), () => S.screen === 'app' && S.pid === 'maya' && S.tab === 'whatif'],
@@ -288,24 +291,24 @@ export default function App() {
   const title = S.screen === 'app' ? (S.tab === 'talk' && S.persona ? `Talk with ${S.persona.name}` : TITLES[S.tab] || 'REBOUND') : TITLES[S.screen] || 'REBOUND';
   const mainRef = useRef(null), first = useRef(true);
   useEffect(() => {
-    document.title = S.screen === 'start' ? "REBOUND · The bottle that knows your clinic's date" : `${title} · REBOUND`;
+    document.title = S.screen === 'start' ? "REBOUND · The bottle that sleeps until your clinic says so" : `${title} · REBOUND`;
     if (first.current) { first.current = false; return; }
     mainRef.current && mainRef.current.focus({ preventScroll: true });
   }, [S.screen, S.tab]);
+  if (S.screen === 'start' && !gate) return (
+    <><main className="story-main" ref={mainRef} tabIndex={-1} aria-label="REBOUND"><Story key={S.begin ? 'b' : 'a'} begin={S.begin} plans={tapPlans} day3={day3} onContact={onContact} onLook={() => demo('maya', { day: 9 })} onHow={() => up({ screen: 'how' })} onClinic={() => up({ screen: 'paper' })} onBreak={() => up({ screen: 'break' })}
+      onMine={m => { const plan = minePlan(m); setS(s => applyPatch(clearCustom(s), { custom: plan, pid: 'custom', started: true, screen: 'app', tab: 'today', day: Math.min(14, Math.max(1, m.ago)) })); }} /></main>
+    {contact && <Contact c={day3} S={S} up={up} summary={day3.summaryText(4)} copy={() => copyText(day3.summaryText(4), 'Summary copied')} onClose={() => setContact(false)} />}
+    {testing && <TesterBar onDone={cancelled => { setTesting(false); toast(cancelled ? 'Test cancelled. Nothing was saved.' : 'Saved on this device. Thank you!'); }} />}{msg && <div className="toast" role="status" key={msg}>{msg}</div>}</>);
   return (
     <div className="stage">
     <button className="skip" onClick={() => mainRef.current && mainRef.current.focus()}>Skip to content</button>
     <aside className="side" aria-label="About this prototype">
-      <span className="wm">REBOUND</span>
-      <p className="side-h">The bottle that knows your clinic's date.</p>
-      <p className="lede">After a skin procedure, strong creams have to wait. Tap the bottle with your phone and it says yes or not yet. If your skin turns the wrong way, REBOUND sends you to your clinic.</p>
-      <button className="cta" style={{ margin: '0 0 14px' }} onClick={() => { clearRun(); setS(s => ({ ...s, judge: true, screen: 'start' })); }}>I have 90 seconds</button>
-            {[STEPS, EXTRA].map((list, k) => { const ol = <ol className="steps" key={k}>{list.map(([t, d, f, on], i) => <li key={i}><button onClick={f} aria-current={on() ? 'step' : undefined}><b>{t}</b><span>{d}</span></button></li>)}</ol>; return <details key={k}><summary>{k ? 'Everything else' : 'Three moments to see'}</summary>{ol}</details>; })}
-      <div className="tiers small" aria-label="Who decides">
-        <div><b>1</b><span><strong>Clinician instructions</strong> always win</span></div>
-        <div><b>2</b><span><strong>Rules</strong> decide anything safety-related</span></div>
-        <div><b>3</b><span><strong>AI</strong> reads and listens. It can raise an alarm, never lower one</span></div>
-      </div>
+      <button className="wm wm-b" onClick={() => setS(s => ({ ...s, begin: false, screen: 'start' }))}>REBOUND</button>
+      <div className="side-now"><img src="/night/face-awake.webp" alt="" width="104" height="104" /><p className="side-h">{inApp && GUIDE[S.tab] ? GUIDE[S.tab][0] : title}</p></div>
+      <p className="lede">{inApp && GUIDE[S.tab] ? GUIDE[S.tab][1] : 'A clinic sets the dates, fixed rules follow them, and AI reads and listens. It can raise an alarm, never lower one.'}</p>
+      <button className="cta" style={{ margin: '0 0 14px' }} onClick={() => { clearRun(); setS(s => ({ ...s, begin: true, screen: 'start' })); }}>Watch Ren’s story, 90 seconds</button>
+      <details><summary>Everything else we built</summary><ol className="steps">{[...STEPS, ...EXTRA].map(([t, d, f, on], i) => <li key={i}><button onClick={f} aria-current={on() ? 'step' : undefined}><b>{t}</b><span>{d}</span></button></li>)}</ol></details>
 
       {S.screen === 'app' && (
         <div className="live-sum" aria-live="polite">
@@ -336,16 +339,13 @@ export default function App() {
       <main ref={mainRef} tabIndex={-1} aria-label={title}>{S.screen !== 'start' && <h1 className="sr">{title}</h1>}{gate && <section className="card gate" role="alert"><h2>{gate.no ? 'We did not open this plan' : 'A different clinic seal'}</h2><p>{gate.no || `Your last plan had another seal. This one says: ${gate.plan.seal.words}. Do these four words match the card your clinic gave you?`}</p>
           {gate.no ? <button className="cta" onClick={() => setGate(null)}>OK</button> : <div className="btns"><button className="cta" onClick={() => openSealed(gate.plan)}>Yes, they match</button><button className="cta sec" onClick={() => setGate(null)}>No, keep my plan</button></div>}</section>}
         {S.screen === 'app' && S.tab === 'understood' && S.pid === 'custom' && S.custom && S.custom.seal && <p className="sealwords"><small>Sealed by your clinic. Same words on your card?</small><b>{S.custom.seal.words}</b></p>}
-        <Boundary key={S.screen + S.tab} onReset={resetDemo}><div className="view" key={S.screen + S.tab + S.pid}><Suspense fallback={<p className="note" role="status">Opening…</p>}>{body}</Suspense></div></Boundary>{S.judge && <Judge exit={() => up({ judge: false })} goStep={k => {
-        const show = sel => setTimeout(() => { const el = document.querySelector(sel); el && el.scrollIntoView({ behavior: 'smooth' }); }, 120);
-        if (k === 'bottle') { setS(s => ({ ...s, screen: 'start' })); show('.onebottle'); } else if (k === 'day') { setS(s => ({ ...s, screen: 'start' })); show('.d3-card'); } else if (k === 'paper') setS(s => applyPatch(s, { screen: 'paper' })); else demo('maya', { day: 9, tab: k, ...(k === 'talk' ? { persona: S.persona || DEFAULT_PERSONA } : {}) });
-      }} />}{testing && <TesterBar onDone={cancelled => { setTesting(false); toast(cancelled ? 'Test cancelled. Nothing was saved.' : 'Saved on this device. Thank you!'); }} />}</main>
+        {inApp && <RenGuide tab={S.tab} seen={S.seen && S.seen[S.tab]} onOk={() => up({ seen: { ...S.seen, [S.tab]: true } })} />}<Boundary key={S.screen + S.tab} onReset={resetDemo}><div className="view" key={S.screen + S.tab + S.pid}><Suspense fallback={<p className="note" role="status">Opening…</p>}>{body}</Suspense></div></Boundary>{testing && <TesterBar onDone={cancelled => { setTesting(false); toast(cancelled ? 'Test cancelled. Nothing was saved.' : 'Saved on this device. Thank you!'); }} />}</main>
       {inApp && (
         <nav className="tabs" aria-label="Sections" style={{ '--i': Math.max(0, NAV.findIndex(n => n[0] === nav)) }}><button className="nav-clinic" onClick={onContact}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-3 2a12 12 0 005 5l2-3 5 2v4a1 1 0 01-1 1A16 16 0 014 5a1 1 0 011-1z" /></svg>Contact my clinic</button><span className="navpill" aria-hidden="true" />
           {NAV.map(([k, t, d]) => (<button key={k} aria-current={nav === k ? 'page' : undefined} onClick={() => go(k)}><svg viewBox="0 0 24 24"><path d={d} /></svg>{t}</button>))}
         </nav>)}
       {contact && (() => { const k = S.screen === 'app' ? c : day3, d = S.screen === 'app' ? S.day : 4; return <Contact c={k} S={S} up={up} summary={k.summaryText(d)} copy={() => copyText(k.summaryText(d), 'Summary copied')} onClose={() => setContact(false)} />; })()}
-      {msg && <div className="toast" role="status" key={msg}><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style={{ verticalAlign: -3, marginRight: 6 }}><path className="tick" d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#5FD0DC" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>{msg}</div>}
+      {msg && <div className="toast" role="status" key={msg}><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style={{ verticalAlign: -3, marginRight: 6 }}><path className="tick" d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#FFC65C" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>{msg}</div>}
     </div>
     </div>
     </div>

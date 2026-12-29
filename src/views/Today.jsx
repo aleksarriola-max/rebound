@@ -4,6 +4,7 @@ import PhaseRing from '../components/PhaseRing.jsx';
 import Empty from '../components/Empty.jsx';
 import TwinTile, { tintOf } from '../components/TwinTile.jsx';
 import QuickCheck from '../components/QuickCheck.jsx';
+import { RenCard } from '../components/Ren.jsx';
 import Order from '../components/Order.jsx';
 import Simple from './Simple.jsx';
 import { clamp } from '../engine.js';
@@ -26,7 +27,7 @@ export default function Today({ c, S, up, go, copy, onContact, toast }) {
   if (S.simple) return <Simple c={c} S={S} up={up} go={go} rev={rev} checked={checked} onContact={onContact} />;
   return (
     <>
-      <button className="linkbtn simple-on" onClick={() => up({ simple: true })}>Simple view: just tonight, in large text</button>
+      <RenCard c={c} day={day} onShelf={() => go('shelf')} />
       {rev && !S.flags.length && !(S.feelBy && S.feelBy[`${c.key()}|${day}`]) && (
         <section className="card alert">
           <h2>Your trend changed direction on day {day}</h2>
@@ -44,7 +45,28 @@ export default function Today({ c, S, up, go, copy, onContact, toast }) {
             <button className="cta" onClick={next[2]}>{next[3]}</button></>
           <div className="prog">{slots.map(([sl, a, b]) => <span key={sl}><b>{sl}</b><i><em style={{ width: (b ? (a / b) * 100 : 0) + '%' }} /></i>{a}/{b}</span>)}</div>
         </section>)}
-      <Order />
+      <section className="card" id="routine">
+        <h2>Today's routine</h2>
+        <p className="sub">Built from your shelf, your phase and your clinician's dates.</p>
+        {S.adj && (S.adj.itch || S.adj.sun || S.adj.gym || S.adj.missed) && <div className="adj"><b>Adjusted from today's check-in</b><ul>
+          {S.adj.itch && <li>Vitamin C is skipped today because you mentioned itching.</li>}
+          {S.adj.sun && <li>Reapply SPF at lunchtime; second layer of Cicaplast tonight.</li>}
+          {S.adj.gym && <li>After exercise: cool rinse, then Cicaplast and SPF.</li>}
+          {S.adj.missed && <li>Pick the routine back up tonight. Nothing is doubled.</li>}</ul></div>}
+        <div className="list">
+          {['AM', 'PM'].map((slot, i) => (
+            <div className="row" key={slot} style={{ borderTop: i ? '1px solid var(--line)' : 0 }}>
+              <span className="slot">{slot}</span>
+              <div className="t">{routine(day, slot).map(p => (
+                <label key={p.id} style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '3px 0' }}>
+                  <input type="checkbox" checked={!!S.done[slot + p.id]} onChange={e => up({ done: { ...S.done, [slot + p.id]: e.target.checked } })} style={{ width: 17, height: 17, accentColor: 'var(--me)' }} />
+                  <span><b style={{ display: 'inline', fontSize: 14 }}>{p.name}</b> <span style={{ color: 'var(--mute)', fontSize: 12 }}>{p.brand}</span></span>
+                </label>))}</div>
+            </div>))}
+        </div>
+      </section>
+      <details className="card fold big-fold"><summary><b>My curve and the details</b><span>How day {day} compares, what is paused, who decides</span></summary>
+      <button className="linkbtn simple-on" onClick={() => up({ simple: true })}>Simple view: just tonight, in large text</button>
       <section className="card">
         <div className="twinhead"><PhaseRing day={day} size={96} /><TwinTile value={tintOf(A(m, day))} day={day} fitz={c.P.fitz} /></div>
         <p className="eyebrow">My Healing Twin · day {day} of recovery</p>
@@ -71,26 +93,6 @@ export default function Today({ c, S, up, go, copy, onContact, toast }) {
           </ul>
         </div>
         <p className="note">Demo model: the expected curve and band are illustrative seeded values for Fitzpatrick {P.fitz} after {P.proc.toLowerCase()}. They are not clinical references. In production they start from clinician protocol templates and personalise as you check in.{DEEP(P.fitz) ? ' Warmth, tightness and darkening are tracked because redness is harder to see on deeper skin tones.' : ''}</p>
-      </section>
-      <section className="card" id="routine">
-        <h2>Today's routine</h2>
-        <p className="sub">Built from your shelf, your phase and your clinician's dates.</p>
-        {S.adj && (S.adj.itch || S.adj.sun || S.adj.gym || S.adj.missed) && <div className="adj"><b>Adjusted from today's check-in</b><ul>
-          {S.adj.itch && <li>Vitamin C is skipped today because you mentioned itching.</li>}
-          {S.adj.sun && <li>Reapply SPF at lunchtime; second layer of Cicaplast tonight.</li>}
-          {S.adj.gym && <li>After exercise: cool rinse, then Cicaplast and SPF.</li>}
-          {S.adj.missed && <li>Pick the routine back up tonight. Nothing is doubled.</li>}</ul></div>}
-        <div className="list">
-          {['AM', 'PM'].map((slot, i) => (
-            <div className="row" key={slot} style={{ borderTop: i ? '1px solid var(--line)' : 0 }}>
-              <span className="slot">{slot}</span>
-              <div className="t">{routine(day, slot).map(p => (
-                <label key={p.id} style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '3px 0' }}>
-                  <input type="checkbox" checked={!!S.done[slot + p.id]} onChange={e => up({ done: { ...S.done, [slot + p.id]: e.target.checked } })} style={{ width: 17, height: 17, accentColor: 'var(--me)' }} />
-                  <span><b style={{ display: 'inline', fontSize: 14 }}>{p.name}</b> <span style={{ color: 'var(--mute)', fontSize: 12 }}>{p.brand}</span></span>
-                </label>))}</div>
-            </div>))}
-        </div>
       </section>
       <details className="card fold">
         <summary><b>Paused for you · {paused.length}</b><span>{soon ? `Next back: ${soon.name}, day ${soon.from}` : 'Nothing paused'}</span></summary>
@@ -128,6 +130,8 @@ export default function Today({ c, S, up, go, copy, onContact, toast }) {
         <p className="sub">{fmt(EVENT.day)} · day {EVENT.day}. See how the next days line up.</p>
         <div className="btns"><button className="cta" onClick={() => go('whatif')}>Try a what-if</button><button className="cta sec" onClick={() => go('timeline')}>Reminders and timeline</button></div>
       </section>
+      </details>
+      <Order />
     </>
   );
 }
