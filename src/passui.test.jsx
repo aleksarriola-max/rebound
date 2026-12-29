@@ -2,7 +2,7 @@ import React from 'react';
 import { it, expect } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { existsSync } from 'fs';
-import Pass, { Counter, Accept } from './views/Pass.jsx';
+import Pass, { Counter, Accept, louder } from './views/Pass.jsx';
 import { PT } from './passText.js';
 import { KEYS, demo, share, suggest, add } from './pass.js';
 const T = '2026-12-28', h = e => renderToString(e).replace(/<!-- -->/g, '');
@@ -15,3 +15,4 @@ it('a product waiting its turn sleeps on today’s page', () => expect(h(<Pass d
 it('an empty passport asks what is on the shelf', () => expect(h(<Pass today={T} />)).toContain('What’s on your shelf?'));
 it('the clinic sees products, and a broken or old code says so', () => { const c = share(demo(T), T, { feel: false }); expect(h(<Counter code={c} today={T} />)).toContain('chose not to share'); expect(h(<Counter code={c + 'x'} today={T} />)).toContain('can’t be opened'); expect(h(<Counter code={c} today={add(T, 30)} />)).toContain('expired'); });
 it('a suggestion runs the person’s own rules again', () => { const x = h(<Accept code={suggest({ kind: 'ret', name: 'Some retinoid' }, T)} demoOn today={T} />); expect(x).toContain('Some retinoid'); expect(x).toContain('Put it next in line'); expect(h(<Accept code="zz" demoOn today={T} />)).toContain('can’t be opened'); });
+it('a second alarm can raise the first, never lower it', () => { expect(louder(null, 'today')).toBe('today'); expect(louder('today', 'emergency')).toBe('emergency'); expect(louder('crisis', 'today')).toBe('crisis'); });
