@@ -1,0 +1,9 @@
+import { chromium } from 'playwright';
+const [w,h]=(process.argv[2]||'390x664').split('x').map(Number),lang=process.argv[3]||'es';const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const c=await b.newContext({viewport:{width:w,height:h}});await c.addInitScript(l=>localStorage.setItem('rebound.lang',l),lang);const p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));let n=0;
+const shot=async f=>{await p.waitForTimeout(900);await p.screenshot({path:`b-${w}-${n++}.png`,fullPage:!!f});const o=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);if(o>0)console.log(n-1,'overflow',o)};
+const press=async(sel,i=0)=>{const l=p.locator(sel).nth(i);await l.waitFor({timeout:5000});await l.scrollIntoViewIfNeeded();await p.waitForTimeout(700);const r=await l.boundingBox(),x=r.x+r.width/2,y=r.y+r.height/2;const ok=await l.evaluate((e,[x,y])=>{const t=document.elementFromPoint(x,y);return !!t&&(e===t||e.contains(t))},[x,y]);if(!ok)console.log(w,'COVERED',sel,i);await p.mouse.move(x,y);await p.mouse.down();await p.waitForTimeout(120);await p.mouse.up();await p.waitForTimeout(500)};
+await p.goto('http://localhost:4199/#/passport');await shot();await press('.bg-empty .big');await shot();for(const i of [0,1,9])await press('.bg-row',i);await p.fill('#bg-q','ferulic');await press('.bg-row');await shot();await press('.bg-put .big');await shot(1);
+await press('.bg-alt button');await shot();await press('.bg-nudge .st-ghost',0);await shot(1);
+await p.goto('http://localhost:4199/#/maya-passport');await p.reload();await press('.ps-tabs button',1);await shot(1);await press('.ps-card');await shot();await press('.ps-sheet .st-ghost',0);await shot(1);
+await p.goto('http://localhost:4199/#/maya-passport');await press('.ps-tabs button',1);await press('.ps-list .big');await shot();await press('.ps-sheet .big');await shot(1);await press('.bg-alt button');await shot();
+await b.close()
