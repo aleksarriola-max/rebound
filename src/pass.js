@@ -8,6 +8,7 @@ export const KINDS = {
   vc: { en: 'Vitamin C', es: 'Vitamina C', slot: ['AM'], c: '#F58B3C', active: 1 }, nia: { en: 'Niacinamide', es: 'Niacinamida', slot: ['AM', 'PM'], c: '#A98BE0', active: 1 },
   ret: { en: 'Retinoid', es: 'Retinoide', slot: ['PM'], c: '#D9702A', active: 1 }, aha: { en: 'AHA acid', es: 'Ácido AHA', slot: ['PM'], c: '#8DBB4C', active: 1 }, bha: { en: 'Salicylic acid', es: 'Ácido salicílico', slot: ['PM'], c: '#4FA3A0', active: 1 },
   bpo: { en: 'Benzoyl peroxide', es: 'Peróxido de benzoilo', slot: ['PM'], c: '#E0596B', active: 1 }, mask: { en: 'Mask or scrub', es: 'Mascarilla o exfoliante', slot: ['PM'], c: '#B78A66', active: 1 }, other: { en: 'Something else', es: 'Otro', slot: ['PM'], c: '#A99AA5', active: 1 },
+  eye: { en: 'Eye cream', es: 'Contorno de ojos', slot: ['PM'], c: '#B79BEA', active: 1 }, toner: { en: 'Toner or mist', es: 'Tónico o bruma', slot: ['AM', 'PM'], c: '#79BFCB', active: 1 }, lip: { en: 'Lip balm', es: 'Bálsamo labial', slot: ['AM', 'PM'], c: '#E27C7C' },
 };
 export const KEYS = Object.keys(KINDS), MIN_USES = 10, MIN_NOTES = 5, ALONE = 14, QUIET = 28;
 const DAY = 864e5, p2 = n => String(n).padStart(2, '0');
@@ -32,6 +33,8 @@ export function mend(x) {
   for (const [d, s] of Object.entries(x.stamps && typeof x.stamps === 'object' ? x.stamps : {})) if (isDay(d) && s && typeof s === 'object') { const r = {}; for (const k of ['AM', 'PM']) { const l = (Array.isArray(s[k]) ? s[k] : []).filter(i => ids.has(i)); if (l.length) r[k] = [...new Set(l)]; } if (Object.keys(r).length) o.stamps[d] = r; }
   for (const [d, v] of Object.entries(x.feel && typeof x.feel === 'object' ? x.feel : {})) if (isDay(d) && Number.isInteger(v) && v >= 1 && v <= 5) o.feel[d] = v;
   const no = Object.entries(x.no && typeof x.no === 'object' ? x.no : {}).filter(([k, d]) => KINDS[k] && isDay(d)); if (no.length) o.no = Object.fromEntries(no);
+  const refs = l => (Array.isArray(l) ? l : []).filter(i => typeof i === 'string' && /^[a-z0-9-]{3,20}$/.test(i)).slice(0, 12), cart = [...new Set(refs(x.cart))]; if (cart.length) o.cart = cart;
+  const orders = (Array.isArray(x.orders) ? x.orders : []).filter(q => q && isDay(q.day) && refs(q.items).length).slice(-10).map(q => ({ day: q.day, items: refs(q.items), ...(q.in === true ? { in: true } : {}) })); if (orders.length) o.orders = orders;
   const p = x.proc; if (p && isDay(p.on) && typeof p.name === 'string') o.proc = { name: clean(p.name), on: p.on, until: Object.fromEntries(Object.entries(p.until && typeof p.until === 'object' ? p.until : {}).filter(([k, v]) => KINDS[k] && Number.isInteger(v) && v >= 1 && v <= 365)) };
   return o;
 }

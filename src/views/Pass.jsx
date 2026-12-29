@@ -3,8 +3,8 @@ import { KINDS, KEYS, iso, pageDay, add, gap, blank, mend, addItem, using, queue
 import { alarm, answer, hear, kindOf } from '../passSay.js';
 import { PT } from '../passText.js';
 import { langNow } from '../storyText.js';
-import { STORE as SHOP, find, facts, next, shareBag, openBag } from '../store.js';
-import { BagScene, Steps, FillBag, Nudge } from './Bag.jsx';
+import { STORE as SHOP, byId, find, facts, next, shareBag, openBag } from '../store.js';
+import { BagScene, Steps, FillBag, Nudge, Order, BoxScene } from './Bag.jsx';
 import { secondEar, URGENT_SAY } from '../safety.js';
 import { raises, TRIAGE_SAY } from '../triage.js';
 import { shrink } from '../paper.js';
@@ -83,8 +83,8 @@ function Say({ p, day, t, lang, slot, onLog, onAlarm }) {
 }
 
 export default function Pass({ gift, start, demoOn, onHome, onContact, onDetails, openCounter, openProduct, onMakeMine, today: T0 }) {
-  const [today, setToday] = useState(T0 || pageDay), [lang, setLang] = useState(langNow), [p, setP] = useState(() => { const q = demoOn ? demo(T0 || pageDay()) : loadPass() || blank(); return demoOn && gift ? addItem(q, gift, T0 || pageDay(), gift.go) : q; }), [tab, setTab] = useState(start || 'today'), t = PT[lang];
-  const [slot, setSlot] = useState(() => (demoOn || new Date().getHours() >= 15 || new Date().getHours() < 4 ? 'PM' : 'AM')), [pop, setPop] = useState(null), [open, setOpen] = useState(null), [bad, setBad] = useState(null), [al, setAl] = useState(() => (demoOn ? null : loadAlarm())), [fresh, setFresh] = useState(''), [show, setShow] = useState(false), main = useRef(null), first = useRef(true);
+  const [today, setToday] = useState(T0 || pageDay), [lang, setLang] = useState(langNow), [p, setP] = useState(() => { const q = demoOn ? demo(T0 || pageDay()) : loadPass() || blank(); return !demoOn || !gift ? q : gift.cart ? { ...q, cart: [gift.cart] } : addItem(q, gift, T0 || pageDay(), gift.go); }), [tab, setTab] = useState(start || 'today'), t = PT[lang];
+  const [slot, setSlot] = useState(() => (demoOn || new Date().getHours() >= 15 || new Date().getHours() < 4 ? 'PM' : 'AM')), [pop, setPop] = useState(null), [open, setOpen] = useState(null), [bad, setBad] = useState(null), [al, setAl] = useState(() => (demoOn ? null : loadAlarm())), [fresh, setFresh] = useState(''), [show, setShow] = useState(false), [cart, setCart] = useState(!!(gift && gift.cart)), main = useRef(null), first = useRef(true);
   const put = f => setP(q => { const n = f(q); if (!demoOn) savePass(n); return n; }), pick = l => { setLang(l); try { localStorage.setItem('rebound.lang', l); } catch (e) { /* storage blocked */ } };
   const ring = a => { const n = louder(al, RANK.includes(a) ? a : 'today'); setAl(n); if (!demoOn) try { localStorage.setItem(ALARM, n); } catch (e) { /* storage blocked */ } window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const reached = () => { play('soft'); setAl(null); setBad(null); if (!demoOn) try { localStorage.removeItem(ALARM); } catch (e) { /* storage blocked */ } };
@@ -114,12 +114,15 @@ export default function Pass({ gift, start, demoOn, onHome, onContact, onDetails
       {tab === 'mine' && <><section className="ps-list bg-top"><div className="ps-lh"><div><h1>{t.bag.h}</h1><p className="ps-sub">{t.bag.s(using(p).length + queued(p).length)}</p></div><button className="ps-go" onClick={() => setPop('fill')}>+ {t.bag.fill}</button></div>
         <BagScene key={p.items.length} p={p} day={today} onPick={setOpen} label={t.bag.h} /><Steps p={p} t={t} />{using(p).length > 0 && <button className="big" onClick={() => { play('pop'); setShow(true); }}>{t.bag.open}</button>}
         </section>
-        <div className="ps-side bg-side"><Nudge p={p} day={today} t={t} onOwn={x => put(q => addItem(q, { name: x.name, kind: x.kind, had: true }, today, true))} onNo={k => put(q => ({ ...q, no: { ...q.no, [k]: today } }))} /></div>
+        <div className="ps-side bg-side">{(p.cart || []).length > 0 && <button className="bg-cart" onClick={() => { play('pop'); setCart(true); }}>{t.order.n(p.cart.length)}<span>{p.cart.slice(0, 4).map(byId).filter(Boolean).map(x => <Face key={x.id} kind={x.kind} size={38} />)}</span></button>}
+          {(p.orders || []).map((o, n) => !o.in && <section key={n} className="bg-way"><h2>{t.order.way}</h2><BoxScene items={o.items.map(byId).filter(Boolean)} /><button className="big" onClick={() => { play('wake'); put(q => ({ ...o.items.map(byId).filter(Boolean).reduce((a, x) => (a.items.some(i => !i.end && i.name === x.name) ? a : addItem(a, { name: x.name, kind: x.kind }, today, fit(a, x.kind, today).v === 'fits')), q), orders: q.orders.map((y, m) => (m === n ? { ...y, in: true } : y)) })); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>{t.order.got}</button></section>)}
+          <Nudge p={p} day={today} t={t} onOrder={id => { put(q => ({ ...q, cart: [...new Set([...(q.cart || []), id])] })); setCart(true); }} onOwn={x => put(q => addItem(q, { name: x.name, kind: x.kind, had: true }, today, true))} onNo={k => put(q => ({ ...q, no: { ...q.no, [k]: today } }))} /></div>
         <section className="ps-list bg-list"><h2>{t.bag.list}</h2><div className="ps-cards">{[...using(p), ...queued(p)].map((i, n) => { const s = st(i), k = find(i.name); return (<button key={i.id} className={'ps-card' + (s.st !== 'ok' || !i.since ? ' v-zz' : '')} onClick={() => { play('pop'); setOpen(i.id); }} style={{ animationDelay: `${n * .05}s` }}><Face kind={i.kind} zz={s.st !== 'ok' || !i.since} size={64} /><span><b>{i.name}</b><small>{k ? `${k.brand} · ${k.line}` : KINDS[i.kind][lang]}</small><em>{s.st === 'sleep' ? t.sleep(s.left) : s.st === 'ask' ? t.ask : !i.since ? t.next : usesOf(p, i.id) ? t.uses(usesOf(p, i.id)) : i.had ? t.bag.before : t.bag.fresh}</em></span></button>); })}</div>
         {p.items.some(i => i.end) && <><h2>{t.bag.done}</h2><ul className="bg-done">{p.items.filter(i => i.end).map(i => <li key={i.id}><Face kind={i.kind} zz size={40} />{i.name}{i.again && <em>{i.again === 'yes' ? t.bag.rep : t.bag.norep}</em>}</li>)}</ul></>}</section></>}
       {tab === 'pass' && <PassTab {...{ p, put, t, lang, today, row, onDetails, openCounter, onHome, demoOn, setP }} />}
     </main>
     {pop === 'fill' && <FillBag p={p} day={today} t={t} lang={lang} onClose={() => setPop(v => (v === 'fill' ? null : v))} onWrite={() => setPop('add')} onSave={l => { play('wake'); put(q => l.reduce((n, x) => addItem(n, x, today, true), q)); setPop(null); setTab('mine'); }} />}
+    {cart && <Order ids={p.cart || []} t={t} onClose={() => { setCart(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }} onRemove={id => put(q => ({ ...q, cart: (q.cart || []).filter(x => x !== id) }))} onPay={ids => put(q => ({ ...q, cart: [], orders: [...(q.orders || []), { day: today, items: ids }] }))} />}
     {show && <ShowBag p={p} t={t} today={today} openCounter={openCounter} onClose={() => setShow(false)} />}
     {pop === 'add' && <AddProduct p={p} day={today} t={t} lang={lang} onClose={() => setPop(null)} onSave={(x, d, go) => { play('wake'); put(q => addItem(q, x, d, go)); setPop(null); if (!go) setTab('mine'); else if (!x.slot.includes(slot)) setSlot(x.slot[0]); }} />}
     {pop && pop.w && <Sheet onClose={() => setPop(null)} label={pop.i.name}><div className="ps-new"><Face kind={pop.i.kind} zz size={130} /><h2>{pop.w.v === 'fits' ? t.nextS : speak(t.fit[pop.w.v][1])(pop.w)}</h2></div>{pop.w.v !== 'fits' && <p className="ps-sub">{t.nextS}</p>}<button className="big" onClick={() => setPop(null)}>{t.ok}</button>{pop.w.v === 'fits' && <button className="st-ghost" onClick={() => { play('wake'); put(q => ({ ...q, items: q.items.map(x => (x.id === pop.i.id ? { ...x, since: today } : x)) })); setPop(null); }}>{t.start}</button>}</Sheet>}

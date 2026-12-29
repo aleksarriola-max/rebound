@@ -6,7 +6,7 @@ import { urgentOf, within } from './safety.js';
 import { triageOf } from './triage.js';
 import { readLabel } from './label.js';
 export const norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9+% ]+/g, ' ').replace(/\s+/g, ' ').trim();
-const CALLED = { cleanser: /\b(cleanser|face wash|limpiador|limpiadora|jabon|nettoyant)\b/, moist: /\b(moisturi[sz]er|moisturi[sz]ing|hidratante|creme hydratante)\b/, calm: /\b(calming|soothing|balm|calmante|balsamo|baume|cicaplast)\b/, spf: /\b(sunscreen|sun ?block|spf|bloqueador|protector|solaire)\b/, ha: /\b(hyaluronic|hialuronico|hydrating serum)\b/, vc: /\b(vitamin c|vitamina c|vitamine c)\b/, nia: /\b(niacinamide|niacinamida)\b/, ret: /\b(retinol|retinoid|retinoide|adapalene|adapaleno|tretinoin|tretinoina)\b/, aha: /\b(aha|glycolic|glicolico|lactic|lactico)\b/, bha: /\b(bha|salicylic|salicilico)\b/, bpo: /\b(benzoyl|benzoilo)\b/, mask: /\b(mask|scrub|mascarilla|exfoliante)\b/ };
+const CALLED = { cleanser: /\b(cleanser|face wash|limpiador|limpiadora|jabon|nettoyant)\b/, moist: /\b(moisturi[sz]er|moisturi[sz]ing|hidratante|creme hydratante)\b/, calm: /\b(calming|soothing|balm|calmante|balsamo|baume|cicaplast)\b/, spf: /\b(sunscreen|sun ?block|spf|bloqueador|protector|solaire)\b/, ha: /\b(hyaluronic|hialuronico|hydrating serum)\b/, vc: /\b(vitamin c|vitamina c|vitamine c)\b/, nia: /\b(niacinamide|niacinamida)\b/, ret: /\b(retinol|retinoid|retinoide|adapalene|adapaleno|tretinoin|tretinoina)\b/, aha: /\b(aha|glycolic|glicolico|lactic|lactico)\b/, bha: /\b(bha|salicylic|salicilico)\b/, bpo: /\b(benzoyl|benzoilo)\b/, mask: /\b(mask|scrub|mascarilla|exfoliante)\b/, eye: /\b(eye cream|eye gel|eye serum|eye balm|contorno de ojos)\b/, toner: /\b(toner|face mist|tonico|bruma)\b/, lip: /\b(lip balm|lip repair|lips|balsamo labial)\b/ };
 const COMMON = new Set('the and for with cream crema serum suero gel spf face skin piel cara de la el para con night day noche dia daily facial hydrating moisturizing gentle double repair'.split(' '));
 export function named(p, text) {
   const t = ` ${norm(text)} `, hit = p.items.filter(i => !i.end && (norm(i.name).split(' ').some(w => w.length > 3 && !COMMON.has(w) && t.includes(` ${w} `)) || (CALLED[i.kind] && CALLED[i.kind].test(t))));
@@ -34,7 +34,8 @@ export async function hear(p, text, fetcher = typeof fetch !== 'undefined' ? fet
 const FIRST = [['ret', 'ret'], ['bpo', 'bpo'], ['aha', 'aha'], ['bha', 'bha'], ['scr', 'mask'], ['clay', 'mask'], ['vc', 'vc'], ['nia', 'nia']];
 export function kindOf(text, guess = 'other') {
   const f = readLabel(text, { SHELF: [], S: null }, 0).found.map(x => x.id); for (const [a, k] of FIRST) if (f.includes(a) && !(['vc', 'nia'].includes(k) && ['cleanser', 'moist', 'calm', 'spf'].includes(guess))) return k;
-  if (guess === 'other') { const t = norm(text); for (const k of ['spf', 'cleanser', 'calm', 'ha', 'moist']) if (CALLED[k].test(t)) return k; } return guess;
+  if (['other', 'moist'].includes(guess) && /\bspf\s?\d/i.test(text)) return 'spf';
+  if (guess === 'other') { const t = norm(text); for (const k of ['eye', 'lip', 'toner', 'spf', 'cleanser', 'calm', 'ha', 'moist']) if (CALLED[k].test(t)) return k; } return guess;
 }
 const D = (d, l) => new Date(d + 'T12:00:00').toLocaleDateString(l === 'es' ? 'es-MX' : 'en-US', { day: 'numeric', month: 'long' });
 export function answer(p, h, day, lang = 'en') {
