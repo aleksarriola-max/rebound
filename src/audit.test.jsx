@@ -17,6 +17,7 @@ describe('round 1, server', () => {
   it('every endpoint refuses an oversized body that does not declare its size', async () => {
     const mods = import.meta.glob('../functions/api/*.js', { eager: true });
     for (const [f, m] of Object.entries(mods)) {
+      if (!m.onRequestPost) { expect(typeof m.onRequestGet).toBe('function'); continue; }
       const r = await m.onRequestPost({ request: req(JSON.stringify({ pad: 'x'.repeat(1600000) })), env: { AI: { run: async () => ({}) } } });
       expect([f, r.status]).toEqual([f, 413]);
     }
