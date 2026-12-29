@@ -21,7 +21,7 @@ export function shelfLines(text) {
    On a real photo of a mesh pouch the old single reader invented more than twenty brands; the witness gave the invented ones 0.25 or less and the real ones 0.73 or more. */
 const READERS = ['@cf/google/gemma-4-26b-a4b-it', '@cf/qwen/qwen3.8-27b'], WITNESS = '@cf/cloudflare/clef-flash', SURE = .6;
 const words = t => new Set(t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9+]+/).filter(w => w.length > 1));
-const alike = (a, b) => { const x = words(a), y = words(b), n = [...x].filter(w => y.has(w)).length; return n >= Math.min(x.size, y.size) || n / (x.size + y.size - n) >= .5; };
+const tight = t => [...words(t)].join(''), alike = (a, b) => { if (tight(a).includes(tight(b)) || tight(b).includes(tight(a))) return true; const x = words(a), y = words(b), n = [...x].filter(w => y.has(w)).length; return n >= Math.min(x.size, y.size) || n / (x.size + y.size - n) >= .5; };
 export async function readShelf(ai, image, limit = 12000) {
   const cut = p => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('too slow')), limit))]), text = r => { const o = r && (r.response !== undefined ? r.response : r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content); return typeof o === 'string' ? o.trim() : ''; };
   const got = await Promise.allSettled(READERS.map(m => cut(ai.run(m, { messages: [{ role: 'user', content: [{ type: 'text', text: SHELF }, { type: 'image_url', image_url: { url: image } }] }], max_tokens: 600, temperature: 0, chat_template_kwargs: { enable_thinking: false }, ...(m.includes('qwen') ? { reasoning_effort: 'low' } : {}) })).then(text)));
