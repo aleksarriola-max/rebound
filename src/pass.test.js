@@ -47,3 +47,4 @@ describe('small things that would annoy a person', () => {
   });
   it('the summary for a clinic holds only what is in the passport, in both languages', () => { const p = demo(T); for (const l of ['en', 'es']) { const s = summary(p, T, l); for (const i of p.items.filter(i => i.since && !i.end)) expect(s).toContain(i.name); expect(s).not.toMatch(/Maya/); } });
 });
+it('when the model cannot place a label, the plain words on it can', () => { expect(kindOf('Daily Lotion Moisturizing Ceramides + SPF 30 89 ml', 'other')).toBe('spf'); expect(kindOf('Baume calming', 'other')).toBe('calm'); expect(kindOf('Hand towel', 'other')).toBe('other'); expect(kindOf('Night Serum retinol SPF 15', 'other')).toBe('ret'); });

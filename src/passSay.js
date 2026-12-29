@@ -32,7 +32,8 @@ export async function hear(p, text, fetcher = typeof fetch !== 'undefined' ? fet
 /* The product class printed on the label wins over what a model thinks it is: a missed retinoid is the costly mistake. */
 const FIRST = [['ret', 'ret'], ['bpo', 'bpo'], ['aha', 'aha'], ['bha', 'bha'], ['scr', 'mask'], ['clay', 'mask'], ['vc', 'vc'], ['nia', 'nia']];
 export function kindOf(text, guess = 'other') {
-  const f = readLabel(text, { SHELF: [], S: null }, 0).found.map(x => x.id); for (const [a, k] of FIRST) if (f.includes(a) && !(['vc', 'nia'].includes(k) && ['cleanser', 'moist', 'calm', 'spf'].includes(guess))) return k; return guess;
+  const f = readLabel(text, { SHELF: [], S: null }, 0).found.map(x => x.id); for (const [a, k] of FIRST) if (f.includes(a) && !(['vc', 'nia'].includes(k) && ['cleanser', 'moist', 'calm', 'spf'].includes(guess))) return k;
+  if (guess === 'other') { const t = norm(text); for (const k of ['spf', 'cleanser', 'calm', 'ha', 'moist']) if (CALLED[k].test(t)) return k; } return guess;
 }
 const D = (d, l) => new Date(d + 'T12:00:00').toLocaleDateString(l === 'es' ? 'es-MX' : 'en-US', { day: 'numeric', month: 'long' });
 export function answer(p, h, day, lang = 'en') {

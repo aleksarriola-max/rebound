@@ -3,7 +3,7 @@
 set -e; F="$1"; O="$(cd "$(dirname "$0")/.." && pwd)/public/night"; mkdir -p "$O"
 for c in sleep no wait tap calm worse wake stamp; do
   ls "$F"/${c}_*.jpg >/dev/null 2>&1 || continue
-  [ $c = tap ] && rm -f "$F"/tap_04[68].jpg "$F"/tap_05*.jpg  # hold on the open eye
+  [ $c = tap ] && rm -f "$F"/tap_04[6-9].jpg "$F"/tap_05*.jpg  # hold on the open eye
   n=$(ls "$F"/${c}_*.jpg | wc -l); r=12; [ $n -gt 50 ] && r=24; [ $c = tap ] && [ $n -gt 24 ] && r=24  # every frame drawn: 24 a second, else 12
   ffmpeg -nostdin -v error -y -framerate $r -pattern_type glob -i "$F/${c}_*.jpg" -c:v libx264 -preset slow -crf 23 -pix_fmt yuv420p -r 24 -movflags +faststart -an "$O/$c.mp4"
   last=$(ls "$F"/${c}_*.jpg | tail -1); [ $c = sleep ] && last=$(ls "$F"/${c}_*.jpg | head -1)
