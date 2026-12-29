@@ -18,8 +18,8 @@ export function shelfLines(text) {
   return out.length ? out.join('\n') : null;
 }
 /* Several packs in one photo: two quick readers write what they see, then a witness that cannot write anything answers yes or no for each line.
-   On a real photo of a mesh pouch the old single reader invented more than twenty brands; the witness gave the invented ones 0.25 or less and the real ones 0.73 or more. */
-const READERS = ['@cf/google/gemma-4-26b-a4b-it', '@cf/qwen/qwen3.8-27b'], WITNESS = '@cf/cloudflare/clef-flash', SURE = .6;
+   On a real photo of a mesh pouch the old single reader invented more than twenty brands; over 7 photos the witness gave real lines 0.82 or more and invented ones 0.64 or less. */
+const READERS = ['@cf/google/gemma-4-26b-a4b-it', '@cf/qwen/qwen3.8-27b'], WITNESS = '@cf/cloudflare/clef-flash', SURE = .75;
 const words = t => new Set(t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9+]+/).filter(w => w.length > 1));
 const tight = t => [...words(t)].join(''), alike = (a, b) => { if (tight(a).includes(tight(b)) || tight(b).includes(tight(a))) return true; const x = words(a), y = words(b), n = [...x].filter(w => y.has(w)).length; return n >= Math.min(x.size, y.size) || n / (x.size + y.size - n) >= .5; };
 export async function readShelf(ai, image, limit = 12000) {
