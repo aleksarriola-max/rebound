@@ -14,6 +14,8 @@ Truth for group B was written before its first run. For group A it was counted a
 
 After run 3 the witness's bar went from 0.60 to 0.75: on group A it gave every true line 0.82 or more and that one 0.64. The bar was set on group A, so runs after it on group A prove nothing new. Run 4 lost two real packs, so lines between 0.50 and 0.75 are now shown unmarked, as a question: "I'm not sure. This one too?".
 
+A later check on the live site read the brand of one tiny label wrong ("Edenic Extracts" for Edens Garden) and the witness let it through: the person still has to look at the list before it goes in.
+
 Not shown by this: photos from the camera of a phone inside our app, handwriting, other alphabets, very small print (it missed Retinol 0.3), and more than six packs at once. 13 photos is a small test.
 
 Models: gemma-4-26b and qwen3.8-27b read; clef-flash (Cloudflare), which can only answer with a probability, says whether each line is printed in the photo.
