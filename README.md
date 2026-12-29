@@ -8,8 +8,9 @@ You put on a product and stamp it. The passport remembers what you use, says whe
 
 **How it works**
 - **Today:** press a product and an ink stamp lands on it. Five faces for how the skin feels. A bad day asks about warning signs first and offers the clinic.
-- **My products:** each one has a verdict in words. "Calmer since" needs 10 uses and 5 notes before and after. If you started two things the same week, it says "can't tell" (`src/pass.js`). These numbers are our demo rules, not clinical ones.
-- **Passport:** a QR with the products and, if you want, the last notes. No name. It expires in 7 days. The clinic picks a kind of product, sees whether it fits, clashes or repeats, and answers with another QR. The person's own rules run again before accepting.
+- **My bag:** every product someone puts on their face, in one digital bag. One photo of all of them fills it, or press them on the list. It shows what is covered (cleanse, moisturize, protect, serum) and what is not. If a step is missing, it suggests one product: first the one the brand itself puts in the same routine as what you own (with the link), then other lines. It accepts "no, thanks", stays quiet when nothing is missing or the skin had bad days, and never pushes an active (`src/store.js`).
+- **Product passport:** each product has a page and a code (`#/product/lrp-anth`). On a box or a counter, scanning it would put the product in the bag with no typing. Our idea, not an official page.
+- **Passport:** a QR with the products and, if you want, the last notes. No name. It expires in 7 days. The clinic sees the whole bag at once and what is not in it, and answers with another QR. The person's own rules run again before accepting.
 - **AI:** reads a product label from a photo and sorts a spoken or written sentence ("I put on the cream and it stings"). It never stamps without a yes, never writes an answer about the skin, and may raise an alarm but not lower one (`functions/api/pass.js`, `src/passSay.js`).
 
 The start is Ren's story: one question per screen, and the answer happens in the scene. The scenes and the 13 product characters are ours, modelled and animated by code (`blender/night.py`, `blender/faces.py`). Maya and Ren are invented

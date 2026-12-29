@@ -42,6 +42,7 @@ import { openSeal } from './seal.js';
 import { note, clearRun } from './run.js';
 import Contact from './components/Contact.jsx';
 import Story from './views/Story.jsx';
+import { Product } from './views/Bag.jsx';
 import Pass, { Counter, Accept, savePass, loadPass } from './views/Pass.jsx';
 import { add as addDay, gap as gapDay, pageDay, iso, blank, demo as demoPass, KINDS } from './pass.js';
 import { summary as passSummary } from './passSay.js';
@@ -126,7 +127,7 @@ export function sanitize(s) {
 const WAYS = { how: '#/how', pharm: '#/pharmacy', onboard: '#/setup', paper: '#/clinic-setup', break: '#/break' };
 /* URL hash mirrors where you are, so Back works and every view has a link: #/maya/14/whatif */
 function fromHash() {
-  const q = /^#\/(passport|maya-passport|counter|add)(?:\/([\w.-]{1,4000}))?$/.exec(location.hash || ''); if (q) return { screen: 'pass', ph: location.hash };
+  const q = /^#\/(passport|maya-passport|counter|add|product)(?:\/([\w.-]{1,4000}))?$/.exec(location.hash || ''); if (q) return { screen: 'pass', ph: location.hash };
   if (location.hash === '#/judge') return { screen: 'start', begin: true };
   const w = Object.keys(WAYS).find(k => WAYS[k] === location.hash); if (w) return { screen: w };
   const b = /^#\/bottle\/([a-z]+)$/.exec(location.hash || '');
@@ -303,7 +304,8 @@ export default function App() {
   if (S.screen === 'pass' && !gate) {
     const ph = S.ph || '#/passport', [, w, code] = /^#\/([a-z-]+)(?:\/(.*))?$/.exec(ph) || [], to = (h, x) => setS(s => ({ ...s, gift: null, ...x, screen: 'pass', ph: h })), home = () => setS(s => ({ ...s, begin: false, screen: 'start' })), md = w === 'maya-passport' || S.fromDemo === true, own = () => (md ? demoPass() : loadPass() || blank());
     return (<>{w === 'counter' ? <Counter key={ph} code={code} onBack={() => to(S.fromDemo ? '#/maya-passport' : '#/passport')} openAdd={k => to('#/add/' + k)} /> : w === 'add' ? <Accept key={ph} code={code} demoOn={S.fromDemo === true} onHome={home} onDone={(tab, gift) => to(S.fromDemo ? '#/maya-passport' : '#/passport', { passTab: tab, gift: gift || null })} />
-      : <Pass key={ph} start={S.passTab} gift={S.gift} demoOn={w === 'maya-passport'} onHome={home} onContact={onContact} onMakeMine={() => setS(s => ({ ...s, fromDemo: false, gift: null, passTab: 'today', ph: '#/passport' }))} onDetails={() => (w === 'maya-passport' ? demo('maya', { day: 9 }) : setS(s => { const q = loadPass(); if (!q || !q.proc) return s; const ago = Math.max(0, gapDay(q.proc.on, pageDay())), days = Object.values(q.proc.until || {}); return { ...applyPatch(s.custom ? s : clearCustom(s), { custom: minePlan({ proc: q.proc.name, ago, until: days[0] || 21, know: days.length > 0 }), pid: 'custom', started: true, day: Math.min(14, Math.max(1, ago)) }), screen: 'app', tab: 'today' }; }))} openCounter={k => to('#/counter/' + k, { fromDemo: w === 'maya-passport' })} />}
+      : w === 'product' ? <Product key={ph} id={code} demoOn={S.fromDemo === true} onHome={home} openProduct={k => to('#/product/' + k)} onDone={(tab, gift) => to(S.fromDemo ? '#/maya-passport' : '#/passport', { passTab: tab, gift: gift || null })} />
+      : <Pass key={ph} start={S.passTab} gift={S.gift} demoOn={w === 'maya-passport'} onHome={home} onContact={onContact} onMakeMine={() => setS(s => ({ ...s, fromDemo: false, gift: null, passTab: 'today', ph: '#/passport' }))} onDetails={() => (w === 'maya-passport' ? demo('maya', { day: 9 }) : setS(s => { const q = loadPass(); if (!q || !q.proc) return s; const ago = Math.max(0, gapDay(q.proc.on, pageDay())), days = Object.values(q.proc.until || {}); return { ...applyPatch(s.custom ? s : clearCustom(s), { custom: minePlan({ proc: q.proc.name, ago, until: days[0] || 21, know: days.length > 0 }), pid: 'custom', started: true, day: Math.min(14, Math.max(1, ago)) }), screen: 'app', tab: 'today' }; }))} openProduct={k => to('#/product/' + k, { fromDemo: w === 'maya-passport' })} openCounter={k => to('#/counter/' + k, { fromDemo: w === 'maya-passport' })} />}
       {contact && <Contact c={day3} S={md ? { ...S, pid: 'maya' } : { ...S, pid: 'custom' }} up={up} lang={langNow()} summary={passSummary(own(), pageDay(), langNow())} copy={() => copyText(passSummary(own(), pageDay(), langNow()), langNow() === 'es' ? 'Resumen copiado' : 'Summary copied')} onClose={() => setContact(false)} />}
       {msg && <div className="toast" role="status" key={msg}>{msg}</div>}</>);
   }

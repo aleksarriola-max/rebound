@@ -27,14 +27,15 @@ export function mend(x) {
   for (const i of Array.isArray(x.items) ? x.items.slice(0, 24) : []) {
     if (!i || typeof i.id !== 'string' || ids.has(i.id) || !KINDS[i.kind] || !clean(i.name)) continue; ids.add(i.id);
     const slot = (Array.isArray(i.slot) ? i.slot : []).filter(s => s === 'AM' || s === 'PM');
-    o.items.push({ id: i.id.slice(0, 24), name: clean(i.name), kind: i.kind, slot: slot.length ? [...new Set(slot)] : KINDS[i.kind].slot, since: isDay(i.since) ? i.since : null, by: i.by === 'pro' ? 'pro' : 'me', ...(isDay(i.end) ? { end: i.end } : {}) });
+    o.items.push({ id: i.id.slice(0, 24), name: clean(i.name), kind: i.kind, slot: slot.length ? [...new Set(slot)] : KINDS[i.kind].slot, since: isDay(i.since) ? i.since : null, by: i.by === 'pro' ? 'pro' : 'me', ...(i.had === true ? { had: true } : {}), ...(isDay(i.end) ? { end: i.end, ...(['yes', 'no'].includes(i.again) ? { again: i.again } : {}) } : {}) });
   }
   for (const [d, s] of Object.entries(x.stamps && typeof x.stamps === 'object' ? x.stamps : {})) if (isDay(d) && s && typeof s === 'object') { const r = {}; for (const k of ['AM', 'PM']) { const l = (Array.isArray(s[k]) ? s[k] : []).filter(i => ids.has(i)); if (l.length) r[k] = [...new Set(l)]; } if (Object.keys(r).length) o.stamps[d] = r; }
   for (const [d, v] of Object.entries(x.feel && typeof x.feel === 'object' ? x.feel : {})) if (isDay(d) && Number.isInteger(v) && v >= 1 && v <= 5) o.feel[d] = v;
+  const no = Object.entries(x.no && typeof x.no === 'object' ? x.no : {}).filter(([k, d]) => KINDS[k] && isDay(d)); if (no.length) o.no = Object.fromEntries(no);
   const p = x.proc; if (p && isDay(p.on) && typeof p.name === 'string') o.proc = { name: clean(p.name), on: p.on, until: Object.fromEntries(Object.entries(p.until && typeof p.until === 'object' ? p.until : {}).filter(([k, v]) => KINDS[k] && Number.isInteger(v) && v >= 1 && v <= 365)) };
   return o;
 }
-export const addItem = (p, { name, kind, slot, by = 'me' }, day, start = true) => ({ ...p, items: [...p.items, { id: newId(), name: clean(name) || KINDS[kind].en, kind, slot: slot && slot.length ? slot : KINDS[kind].slot, since: start ? day : null, by }] });
+export const addItem = (p, { name, kind, slot, by = 'me', had = false }, day, start = true) => ({ ...p, items: [...p.items, { id: newId(), name: clean(name) || KINDS[kind].en, kind, slot: slot && slot.length ? slot : KINDS[kind].slot, since: start ? day : null, by, ...(had ? { had: true } : {}) }] });
 export const using = p => p.items.filter(i => i.since && !i.end), queued = p => p.items.filter(i => !i.since && !i.end);
 export const usedOn = (p, id, day, slot) => { const s = p.stamps[day] || {}; return slot ? (s[slot] || []).includes(id) : ['AM', 'PM'].some(k => (s[k] || []).includes(id)); };
 export const usesOf = (p, id) => Object.keys(p.stamps).filter(d => usedOn(p, id, d)).length;
@@ -67,7 +68,7 @@ export function fit(p, kind, day) {
   const s = status(p, kind, day), mine = using(p); if (s.st !== 'ok') return { v: s.st, ...s };
   const same = mine.find(i => i.kind === kind); if (same && kind !== 'other') return { v: 'have', with: same.name };
   const c = mine.find(i => CLASH.some(([a, b]) => (a === kind && b === i.kind) || (b === kind && a === i.kind))); if (c) return { v: 'clash', with: c.name };
-  const young = mine.filter(i => gap(i.since, day) < ALONE && gap(i.since, day) >= 0).sort((a, b) => (a.since < b.since ? 1 : -1))[0];
+  const young = mine.filter(i => !i.had && gap(i.since, day) < ALONE && gap(i.since, day) >= 0).sort((a, b) => (a.since < b.since ? 1 : -1))[0];
   if (young && mine.length > 1 && KINDS[kind].active) return { v: 'crowd', with: young.name, left: ALONE - gap(young.since, day) };
   return { v: 'fits' };
 }
@@ -83,13 +84,13 @@ const pack = o => { const t = b64(JSON.stringify(o)); return t + '.' + checkOf(t
 const open = t => { try { const i = String(t).lastIndexOf('.'), b = t.slice(0, i); return t.length < 4000 && i > 0 && checkOf(b) === t.slice(i + 1) ? JSON.parse(un(b)) : null; } catch (e) { return null; } };
 export function share(p, day, { feel = true, days = 7 } = {}) {
   const last = Object.keys(p.feel).filter(d => d <= day).sort().slice(-7).map(d => p.feel[d]);
-  return pack([1, num(day), num(day) + days, using(p).slice(0, 12).map(i => { const r = since(p, i, day); return [KEYS.indexOf(i.kind), i.name.slice(0, 32), num(day) - num(i.since), r.uses, bits(i.slot), feel ? V.indexOf(r.v) : -1, i.by === 'pro' ? 1 : 0]; }), p.proc && gap(p.proc.on, day) >= 0 ? [p.proc.name.slice(0, 24), gap(p.proc.on, day), Object.entries(p.proc.until).map(([k, v]) => [KEYS.indexOf(k), v])] : 0, feel ? last : 0]);
+  return pack([1, num(day), num(day) + days, using(p).slice(0, 20).map(i => { const r = since(p, i, day); return [KEYS.indexOf(i.kind), i.name.slice(0, 32), num(day) - num(i.since), r.uses, bits(i.slot), -1, i.by === 'pro' ? 1 : 0, i.had ? 1 : 0]; }), p.proc && gap(p.proc.on, day) >= 0 ? [p.proc.name.slice(0, 24), gap(p.proc.on, day), Object.entries(p.proc.until).map(([k, v]) => [KEYS.indexOf(k), v])] : 0, feel ? last : 0]);
 }
 /* Opened at the counter: a passport rebuilt from the code, good enough for the same rules to run on it. */
 export function openShare(t, today = iso()) {
   const o = open(t); if (!Array.isArray(o) || o[0] !== 1 || !Number.isInteger(o[1]) || !Number.isInteger(o[2]) || !Array.isArray(o[3])) return { ok: false, why: 'bad' };
   if (o[2] < num(today) || o[2] - o[1] > 31) return { ok: false, why: 'old' };
-  const day = back(o[1]), extra = {}, items = o[3].slice(0, 12).filter(i => Array.isArray(i) && KEYS[i[0]] && Number.isInteger(i[2]) && i[2] >= 0 && i[2] < 4000).map((i, n) => { extra['s' + n] = { days: i[2], uses: Number.isInteger(i[3]) ? i[3] : 0, v: V[i[5]] || null }; return { id: 's' + n, kind: KEYS[i[0]], name: i[1], slot: slots(i[4]), since: back(o[1] - i[2]), by: i[6] ? 'pro' : 'me' }; });
+  const day = back(o[1]), extra = {}, items = o[3].slice(0, 20).filter(i => Array.isArray(i) && KEYS[i[0]] && Number.isInteger(i[2]) && i[2] >= 0 && i[2] < 4000).map((i, n) => { extra['s' + n] = { days: i[2], uses: Number.isInteger(i[3]) ? i[3] : 0, v: V[i[5]] || null }; return { id: 's' + n, ...(i[7] === 1 ? { had: true } : {}), kind: KEYS[i[0]], name: i[1], slot: slots(i[4]), since: back(o[1] - i[2]), by: i[6] ? 'pro' : 'me' }; });
   const q = Array.isArray(o[4]) && Number.isInteger(o[4][1]) ? { name: o[4][0], on: back(o[1] - o[4][1]), until: Object.fromEntries((Array.isArray(o[4][2]) ? o[4][2] : []).filter(x => Array.isArray(x) && KEYS[x[0]]).map(([k, v]) => [KEYS[k], v])) } : null;
   return { ok: true, day, until: back(o[2]), p: mend({ items, proc: q }), extra, feel: Array.isArray(o[5]) ? o[5].filter(v => Number.isInteger(v) && v >= 1 && v <= 5).slice(-7) : null };
 }
@@ -100,8 +101,8 @@ export function openSuggest(t, today = iso()) { const o = open(t); if (!Array.is
 /* Maya's invented passport, 40 days long, so every answer above can be seen. */
 export function demo(today = iso()) {
   const at = n => add(today, -n), p = blank(), I = (id, name, kind, n, by) => p.items.push({ id, name, kind, slot: KINDS[kind].slot, since: at(n), by: by || 'me' });
-  I('cl', 'Hydrating Facial Cleanser', 'cleanser', 40); I('mo', 'Moisturizing Cream', 'moist', 24); I('sp', 'Anthelios SPF 50', 'spf', 40); I('vc', 'C E Ferulic', 'vc', 6, 'pro'); I('re', 'Effaclar Adapalene', 'ret', 40);
-  p.items[4].since = at(6); p.items[4].since = null;
-  for (let n = 40; n >= 1; n--) { const s = { AM: ['cl', 'sp'], PM: ['cl'] }; if (n <= 24 && n % 9) { s.AM.push('mo'); s.PM.push('mo'); } if (n <= 6) s.AM.push('vc'); if (n % 13 === 0) delete s.AM; p.stamps[at(n)] = s; p.feel[at(n)] = n > 24 ? [2, 3, 3, 2, 3][n % 5] : n > 20 ? 3 : [4, 4, 3, 4, 5][n % 5]; }
+  I('cl', 'Toleriane Hydrating Gentle Cleanser', 'cleanser', 40); I('mo', 'Toleriane Double Repair Moisturizer', 'moist', 24); I('vc', 'C E Ferulic', 'vc', 6, 'pro'); I('re', 'Effaclar Adapalene Gel 0.1%', 'ret', 40);
+  p.items[3].since = null;
+  for (let n = 40; n >= 1; n--) { const s = { AM: ['cl'], PM: ['cl'] }; if (n <= 24 && n % 9) { s.AM.push('mo'); s.PM.push('mo'); } if (n <= 6) s.AM.push('vc'); if (n % 13 === 0) delete s.AM; p.stamps[at(n)] = s; p.feel[at(n)] = n > 24 ? [2, 3, 3, 2, 3][n % 5] : n > 20 ? 3 : [4, 4, 3, 4, 5][n % 5]; }
   return mend(p);
 }
