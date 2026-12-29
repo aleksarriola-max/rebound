@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 /* The bathroom shelf. Each clip was made for one answer. The clips come down one after another, in the order of the story.
    A late clip never stops the others: its last picture covers for it, and the clip takes over the moment it can play.
    With reduced motion, or if the browser refuses to play, the pictures tell the same thing. */
-export const CLIPS = ['sleep', 'no', 'wait', 'tap', 'calm', 'worse', 'wake'];
+export const CLIPS = ['sleep', 'no', 'wait', 'tap', 'calm', 'worse', 'wake', 'stamp'];
 const src = (c, x) => `/night/${c}.${x}`;
 const stillNow = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 export default function Scene({ now, at = 'end', alt, children }) {

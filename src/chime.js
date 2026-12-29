@@ -12,6 +12,7 @@ const S = {
   worry: () => { note(392, .1, .3, 'triangle', .05); note(370, .4, .5, 'triangle', .05); },
   read: () => { for (let i = 0; i < 6; i++) note(700 + i * 60, i * .12, .05, 'square', .012); },
   stamp: () => note(150, 0, .16, 'triangle', .14, 70),
+  thud: () => { note(150, 1.02, .18, 'triangle', .16, 62); note(1200, 1.05, .05, 'sine', .02); },
   tick: () => note(860, 0, .035, 'sine', .03),
   wake: () => [523, 659, 784, 1047].forEach((f, i) => note(f, .5 + i * .11, .34, 'triangle', .07)),
 };

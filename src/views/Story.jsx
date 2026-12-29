@@ -10,12 +10,12 @@ import { logEvent } from '../tester.js';
 
 /* Ren sleeps until the clinic's date. One question per screen, and the answer happens in the scene.
    Every date and yes or no comes from the same code the app uses. */
-const ORDER = ['home', 'ask', 'tap', 'morn', 'sheet', 'nights', 'mine'], LAST = ORDER.length - 1;
+const ORDER = ['home', 'ask', 'tap', 'morn', 'sheet', 'nights', 'pass', 'mine'], LAST = ORDER.length - 1;
 /* what the scene plays: [clip, 'start' to wait on its first picture] */
-const SHOW = { home: ['sleep'], ask: ['sleep'], no: ['no'], cream: ['wait'], tap: ['sleep'], tapped: ['tap'], morn: ['calm', 'start'], calm: ['calm'], worse: ['worse'], sheet: ['sleep'], set: ['sleep'], nights: ['sleep'], wake: ['wake'], mine: ['wake', 'end'] };
-const PART = { no: 'ask', cream: 'ask', tapped: 'tap', calm: 'morn', worse: 'morn', set: 'sheet', wake: 'nights' };
-const PREV = { ask: 'home', no: 'ask', cream: 'ask', tap: 'ask', tapped: 'tap', morn: 'tap', calm: 'morn', worse: 'morn', sheet: 'morn', set: 'sheet', nights: 'sheet', wake: 'nights', mine: 'nights' };
-const TUNE = { no: 'no', cream: 'soft', tapped: 'tap', calm: 'soft', worse: 'worry', wake: 'wake' };
+const SHOW = { home: ['sleep'], ask: ['sleep'], no: ['no'], cream: ['wait'], tap: ['sleep'], tapped: ['tap'], morn: ['calm', 'start'], calm: ['calm'], worse: ['worse'], sheet: ['sleep'], set: ['sleep'], nights: ['sleep'], wake: ['wake'], pass: ['stamp', 'start'], stamped: ['stamp'], mine: ['stamp', 'end'] };
+const PART = { no: 'ask', cream: 'ask', tapped: 'tap', calm: 'morn', worse: 'morn', set: 'sheet', wake: 'nights', stamped: 'pass' };
+const PREV = { ask: 'home', no: 'ask', cream: 'ask', tap: 'ask', tapped: 'tap', morn: 'tap', calm: 'morn', worse: 'morn', sheet: 'morn', set: 'sheet', nights: 'sheet', wake: 'nights', pass: 'nights', stamped: 'pass', mine: 'pass' };
+const TUNE = { no: 'no', cream: 'soft', tapped: 'tap', calm: 'soft', worse: 'worry', wake: 'wake', stamped: 'thud' };
 const FACE = { maya: 'Maya', ren: 'Ren', awake: 'Ren', jar: 'Calma' };
 
 function Mini({ c, worse, t }) {
@@ -26,9 +26,9 @@ function Mini({ c, worse, t }) {
     <text x="294" y={Y(e(8)) - 12} textAnchor="end">{t.exp}</text><text x={X(4) + 12} y={Y(a(4)) - 6} className="m">{t.me}</text></svg>);
 }
 
-export default function Story({ plans, day3, begin, onContact, onMine, onLook, onHow, onClinic, onBreak }) {
+export default function Story({ plans, day3, begin, onContact, onMine, onLook, onOpen, onHow, onClinic, onBreak }) {
   const [lang, setLang] = useState(langNow), [at, setAt] = useState(begin ? 'ask' : 'home'), [snd, setSnd] = useState(soundOn), [night, setNight] = useState(4), [read, setRead] = useState(null), [auto, setAuto] = useState(false);
-  const [me, setMe] = useState({ proc: 'Microneedling', ago: 3, until: 21, know: true });
+  const [me, setMe] = useState({ had: null, proc: 'Microneedling', ago: 3, until: 21, know: true });
   const t = STORY[lang], part = PART[at] || at, step = ORDER.indexOf(part), head = useRef(null), first = useRef(true), alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   useEffect(() => { document.documentElement.lang = lang; return () => { document.documentElement.lang = 'en'; }; }, [lang]);
@@ -48,12 +48,12 @@ export default function Story({ plans, day3, begin, onContact, onMine, onLook, o
   const num = (k, lo, hi, label) => (<div className="num"><button aria-label={`${label} −`} disabled={me[k] <= lo} onClick={() => { play('tick'); setMe({ ...me, [k]: me[k] - 1 }); }}>−</button><output>{me[k]}</output><button aria-label={`${label} +`} disabled={me[k] >= hi} onClick={() => { play('tick'); setMe({ ...me, [k]: me[k] + 1 }); }}>+</button></div>);
   const big = (label, f, more) => <button className="big" onClick={f} {...more}>{label}</button>;
   return (
-    <div className="story" data-at={at} data-day={['morn', 'calm', 'worse', 'wake', 'mine'].includes(at) ? '' : undefined}>
+    <div className="story" data-at={at} data-day={['morn', 'calm', 'worse', 'wake'].includes(at) ? '' : undefined}>
       <header className="st-top"><button className="st-logo" onClick={() => go('home')} aria-label={`REBOUND. ${t.home}`}>REBOUND</button>
         <div><button className="st-ic" aria-pressed={snd} aria-label={t.sound} onClick={() => { setSound(!snd); setSnd(!snd); if (!snd) play('pop'); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" />{snd ? <path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" className="o" /> : <path d="M16.5 9.5l5 5m0-5l-5 5" className="o" />}</svg></button>
           <div className="st-lang" role="group" aria-label="Language">{['en', 'es'].map(l => <button key={l} aria-pressed={lang === l} onClick={() => pick(l)}>{l.toUpperCase()}</button>)}</div></div></header>
       <Scene now={now[0]} at={now[1]} alt={t.alt[now[0]]}>
-        {at !== 'mine' && at !== 'home' && part !== 'sheet' && <p className="st-chip" key={part + (at === 'wake')}>{['morn', 'calm', 'worse'].includes(at) ? t.day(4) : at === 'wake' ? t.day(until) : t.night(at === 'nights' ? night : 3)}</p>}
+        {at !== 'mine' && at !== 'home' && part !== 'sheet' && <p className="st-chip" key={part + (at === 'wake')}>{['morn', 'calm', 'worse'].includes(at) ? t.day(4) : at === 'wake' ? t.day(until) : t.night(at === 'nights' ? night : part === 'pass' ? 5 : 3)}</p>}
         {now[0] === 'sleep' && <span className="zzz" aria-hidden="true"><i>z</i><i>z</i><i>z</i></span>}
         {at === 'tap' && <span className="ping" aria-hidden="true" />}
         {part === 'sheet' && <div className={'paper' + (read === 'busy' ? ' scan' : '') + (at === 'set' ? ' done' : '')}>{t.sheet.paper.map((l, i) => (i === 0 ? <b key={i}>{l}</b> : <p key={i} className={i === 1 && read && read !== 'busy' ? 'hit' : ''}>{l}</p>))}{at === 'set' && <em>{t.sheet.okd}</em>}</div>}
@@ -63,14 +63,17 @@ export default function Story({ plans, day3, begin, onContact, onMine, onLook, o
         {step > 0 && <div className="st-steps"><button className="st-back" onClick={() => go(PREV[at])}>‹ {t.back}</button><ol aria-label={t.step(step, LAST)}>{ORDER.slice(1).map((k, i) => <li key={k} className={i + 1 < step ? 'done' : i + 1 === step ? 'now' : ''} />)}</ol><span>{step}/{LAST}</span></div>}
         <div className="st-body" key={at}>
           {at === 'home' ? <>
-            <h1 ref={head} tabIndex={-1}>{t.title}</h1><p className="st-lead">{t.lead}</p>{big(t.go, () => go('ask'))}<p className="st-hint">{t.hint} <button onClick={() => go('mine')}>{t.skip}</button></p><p className="st-fine">{t.who}</p>
+            <h1 ref={head} tabIndex={-1}>{t.title}</h1><p className="st-lead">{t.lead}</p>{big(t.go, () => go('ask'))}<p className="st-hint">{t.hint} <button onClick={onOpen}>{t.skip}</button></p><p className="st-fine">{t.who}</p>
           </> : at === 'mine' ? <>
             <h1 ref={head} tabIndex={-1} className="st-h2">{t.mine.h}</h1>
+            <p className="st-q">{t.mine.q0}</p><div className="st-opts">{[[true, t.mine.yes], [false, t.mine.no]].map(([v, l]) => <button key={l} aria-pressed={me.had === v} onClick={() => { play('pop'); setMe({ ...me, had: v }); }}>{l}</button>)}</div>
+            {me.had && <>
             <p className="st-q">{t.mine.q1}</p><div className="st-opts three">{Object.entries(t.mine.procs).map(([k, l]) => <button key={k} aria-pressed={me.proc === k} onClick={() => { play('pop'); setMe({ ...me, proc: k }); }}>{l}</button>)}</div>
             <div className="st-two"><p className="st-q">{t.mine.q2}</p>{num('ago', 0, 28, t.mine.q2)}</div>
             <div className="st-two"><p className="st-q">{t.mine.q3} <button className="st-link" onClick={() => setMe({ ...me, know: !me.know })}>{me.know ? t.mine.dk : t.mine.know}</button></p>{me.know && num('until', 1, 90, t.mine.q3)}</div>
             <p className="st-now" key={String(me.know) + mineLeft}><img src={me.know && mineLeft <= 0 ? '/night/face-awake.webp' : '/night/face-ren.webp'} alt="" width="56" height="56" />{me.know ? t.mine.now(mineLeft) : t.mine.ask}</p>
-            {big(t.mine.b, () => onMine(me))}<p className="st-hint">{t.mine.keep}</p><button className="st-ghost" onClick={onLook}>{t.mine.look}</button>
+            </>}
+            {big(t.mine.b, () => onMine(me), { disabled: me.had === null })}<p className="st-hint">{t.mine.keep}</p><button className="st-ghost" onClick={onLook}>{t.mine.look}</button>
             <p className="st-foot"><button onClick={onHow}>{t.more.how}</button><button onClick={onClinic}>{t.more.clinic}</button><button onClick={onBreak}>{t.more.brk}</button></p>
           </> : <>
             <div className="st-say"><img src={`/night/face-${x.who}.webp`} alt="" width="72" height="72" /><div><b>{FACE[x.who]}</b><p ref={head} tabIndex={-1}>{say.split(' ').map((w, i) => <span key={i} style={{ animationDelay: `${.15 + i * .045}s` }}>{w} </span>)}</p></div></div>
@@ -85,7 +88,9 @@ export default function Story({ plans, day3, begin, onContact, onMine, onLook, o
             {at === 'sheet' && (!read || read === 'busy' ? big(read ? x.busy : x.b, doRead, { disabled: !!read }) : <><ul className="st-checks"><li>{read === 'ai' ? x.ai : x.aiOff}</li><li>{x.rule}</li><li className="open">{x.person}</li></ul>{big(x.ok, () => { go('set'); play('stamp'); })}</>)}
             {at === 'set' && big(x.b, () => go('nights'))}
             {at === 'nights' && <><div className="st-nights"><b key={night}>{left(night)}</b><span>{t.asleep(left(night))}</span></div><input type="range" min="4" max={until} value={night} aria-label={x.aria} onChange={e => { setAuto(false); play('tick'); setNight(+e.target.value); }} style={{ '--p': `${(night - 4) / (until - 4) * 100}%` }} />{big(x.b, () => setAuto(true), { disabled: auto })}</>}
-            {at === 'wake' && big(x.b, () => go('mine'))}
+            {at === 'wake' && big(x.b, () => go('pass'))}
+            {at === 'pass' && big(x.b, () => go('stamped'))}
+            {at === 'stamped' && big(x.b, () => go('mine'))}
           </>}
         </div>
       </section>

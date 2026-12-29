@@ -30,7 +30,7 @@ const { './views/Proof.jsx': Proof, './views/Rules.jsx': Rules, './views/Brief.j
 const STORE = 'rebound.demo.v2';
 const TABS = ['today', 'whatif', 'shelf', 'checkin', 'more', 'timeline', 'passport', 'clinic', 'learn', 'understood', 'proof', 'rules', 'room', 'brief', 'talk', 'expect', 'report', 'brand', 'lab'];
 const SHARED = ['custom', 'clinicTel', 'feelBy', 'doneBy', 'flagsBy', 'qBy', 'adjBy', 'teachBy', 'over', 'contacted', 'persona', 'mem', 'photoRef', 'labVotes', 'share', 'labWeek'];
-const SCREENS = ['start', 'how', 'onboard', 'app', 'pharm', 'paper', 'break', 'tap'];
+const SCREENS = ['start', 'pass', 'how', 'onboard', 'app', 'pharm', 'paper', 'break', 'tap'];
 const INIT = {
   screen: 'start', seen: {}, tab: 'today', pid: 'maya', day: 14, metric: 'red', wi: 'ret', over: {}, ex: null, flags: [], questions: [], done: {},
   ob: { step: 0, proc: 'Microneedling', name: '', fitz: 'V', instr: '', parsed: null, sens: [], evd: 21, evl: 'Wedding', owned: null },
@@ -42,6 +42,10 @@ import { openSeal } from './seal.js';
 import { note, clearRun } from './run.js';
 import Contact from './components/Contact.jsx';
 import Story from './views/Story.jsx';
+import Pass, { Counter, Accept, savePass, loadPass } from './views/Pass.jsx';
+import { add as addDay, gap as gapDay, pageDay, iso, blank, demo as demoPass, KINDS } from './pass.js';
+import { summary as passSummary } from './passSay.js';
+import { langNow } from './storyText.js';
 import { RenGuide, GUIDE } from './components/Ren.jsx';
 import { readCode } from './passcode.js';
 /* A scanned personal passport becomes a read-only persona for the pharmacist view only; it never replaces this device's own data. */
@@ -99,7 +103,7 @@ function loadSaved() {
   try {
     const s = JSON.parse(localStorage.getItem(STORE) || 'null');
     if (!s || typeof s !== 'object') return null;
-    delete s.begin; return sanitize(liveDay(repair(s, INIT)));
+    delete s.begin; delete s.ph; return sanitize(liveDay(repair(s, INIT)));
   } catch (e) { return null; }
 }
 /* Never trust stored or linked state: unknown values fall back to safe defaults. */
@@ -122,6 +126,7 @@ export function sanitize(s) {
 const WAYS = { how: '#/how', pharm: '#/pharmacy', onboard: '#/setup', paper: '#/clinic-setup', break: '#/break' };
 /* URL hash mirrors where you are, so Back works and every view has a link: #/maya/14/whatif */
 function fromHash() {
+  const q = /^#\/(passport|maya-passport|counter|add)(?:\/([\w.-]{1,4000}))?$/.exec(location.hash || ''); if (q) return { screen: 'pass', ph: location.hash };
   if (location.hash === '#/judge') return { screen: 'start', begin: true };
   const w = Object.keys(WAYS).find(k => WAYS[k] === location.hash); if (w) return { screen: w };
   const b = /^#\/bottle\/([a-z]+)$/.exec(location.hash || '');
@@ -130,7 +135,7 @@ function fromHash() {
   if (!m) return null;
   return { pid: m[1], day: +m[2], tab: m[3], screen: 'app', started: true };
 }
-const hashOf = s => s.screen === 'app' ? `#/${s.pid}/${s.day}/${s.tab}` : WAYS[s.screen] ? WAYS[s.screen] : s.screen === 'tap' ? `#/bottle/${s.tapId}` : '#/';
+const hashOf = s => s.screen === 'pass' ? s.ph || '#/passport' : s.screen === 'app' ? `#/${s.pid}/${s.day}/${s.tab}` : WAYS[s.screen] ? WAYS[s.screen] : s.screen === 'tap' ? `#/bottle/${s.tapId}` : '#/';
 
 /* Routine ticks, red flags and check-in adjustments belong to one person on one day; questions to one person.
    Views read and write plain done / flags / questions / adj; these map them to the scoped stores. */
@@ -161,7 +166,7 @@ export class Boundary extends React.Component {
       <button className="cta" onClick={this.props.onReset}>Reset demo</button></section>);
   }
 }
-export const TITLES = { app: 'Today', onboard: 'Set up my recovery', pharm: 'Pharmacist counter', paper: 'From paper to plan', break: 'Try to break it', tap: 'The bottle that answers you', lab: 'The Lab', today: 'Today', whatif: 'What if', shelf: 'My shelf', checkin: 'Check-in', more: 'More', how: 'How it works', timeline: 'Timeline and reminders', passport: 'Passport', clinic: 'Clinic triage', learn: 'Learn', understood: 'Did I understand?', proof: 'Proof', rules: 'Rules', room: 'Ask the Room', brief: 'Built for Brandstorm 2027', talk: 'Talk with my companion', expect: 'What guides describe', report: 'A problem with a product', brand: 'What the brand sees' };
+export const TITLES = { app: 'Today', onboard: 'Set up my recovery', pharm: 'Pharmacist counter', paper: 'From paper to plan', break: 'Try to break it', tap: 'The bottle that answers you', lab: 'The Lab', today: 'Today', whatif: 'What if', shelf: 'My shelf', checkin: 'Check-in', more: 'More', pass: 'My skin passport', how: 'How it works', timeline: 'Timeline and reminders', passport: 'Passport', clinic: 'Clinic triage', learn: 'Learn', understood: 'Did I understand?', proof: 'Proof', rules: 'Rules', room: 'Ask the Room', brief: 'Built for Brandstorm 2027', talk: 'Talk with my companion', expect: 'What guides describe', report: 'A problem with a product', brand: 'What the brand sees' };
 /* Someone who does not know the date gets none: Ren stays asleep and says to ask the clinic. */
 export const minePlan = m => { const p = planFrom(m.proc, m.know ? [{ id: 'ret', day: m.until }] : [], startFor(m.ago)); return m.know ? p : { ...p, over: { ...p.over, ret: null } }; };
 export default function App() {
@@ -291,13 +296,20 @@ export default function App() {
   const title = S.screen === 'app' ? (S.tab === 'talk' && S.persona ? `Talk with ${S.persona.name}` : TITLES[S.tab] || 'REBOUND') : TITLES[S.screen] || 'REBOUND';
   const mainRef = useRef(null), first = useRef(true);
   useEffect(() => {
-    document.title = S.screen === 'start' ? "REBOUND · The bottle that sleeps until your clinic says so" : `${title} · REBOUND`;
+    document.title = S.screen === 'start' ? "REBOUND · A passport for your skin" : `${title} · REBOUND`;
     if (first.current) { first.current = false; return; }
     mainRef.current && mainRef.current.focus({ preventScroll: true });
   }, [S.screen, S.tab]);
+  if (S.screen === 'pass' && !gate) {
+    const ph = S.ph || '#/passport', [, w, code] = /^#\/([a-z-]+)(?:\/(.*))?$/.exec(ph) || [], to = (h, x) => setS(s => ({ ...s, gift: null, ...x, screen: 'pass', ph: h })), home = () => setS(s => ({ ...s, begin: false, screen: 'start' })), md = w === 'maya-passport' || S.fromDemo === true, own = () => (md ? demoPass() : loadPass() || blank());
+    return (<>{w === 'counter' ? <Counter key={ph} code={code} onBack={() => to(S.fromDemo ? '#/maya-passport' : '#/passport')} openAdd={k => to('#/add/' + k)} /> : w === 'add' ? <Accept key={ph} code={code} demoOn={S.fromDemo === true} onHome={home} onDone={(tab, gift) => to(S.fromDemo ? '#/maya-passport' : '#/passport', { passTab: tab, gift: gift || null })} />
+      : <Pass key={ph} start={S.passTab} gift={S.gift} demoOn={w === 'maya-passport'} onHome={home} onContact={onContact} onMakeMine={() => setS(s => ({ ...s, fromDemo: false, gift: null, passTab: 'today', ph: '#/passport' }))} onDetails={() => (w === 'maya-passport' ? demo('maya', { day: 9 }) : setS(s => { const q = loadPass(); if (!q || !q.proc) return s; const ago = Math.max(0, gapDay(q.proc.on, pageDay())), days = Object.values(q.proc.until || {}); return { ...applyPatch(s.custom ? s : clearCustom(s), { custom: minePlan({ proc: q.proc.name, ago, until: days[0] || 21, know: days.length > 0 }), pid: 'custom', started: true, day: Math.min(14, Math.max(1, ago)) }), screen: 'app', tab: 'today' }; }))} openCounter={k => to('#/counter/' + k, { fromDemo: w === 'maya-passport' })} />}
+      {contact && <Contact c={day3} S={md ? { ...S, pid: 'maya' } : { ...S, pid: 'custom' }} up={up} lang={langNow()} summary={passSummary(own(), pageDay(), langNow())} copy={() => copyText(passSummary(own(), pageDay(), langNow()), langNow() === 'es' ? 'Resumen copiado' : 'Summary copied')} onClose={() => setContact(false)} />}
+      {msg && <div className="toast" role="status" key={msg}>{msg}</div>}</>);
+  }
   if (S.screen === 'start' && !gate) return (
-    <><main className="story-main" ref={mainRef} tabIndex={-1} aria-label="REBOUND"><Story key={S.begin ? 'b' : 'a'} begin={S.begin} plans={tapPlans} day3={day3} onContact={onContact} onLook={() => demo('maya', { day: 9 })} onHow={() => up({ screen: 'how' })} onClinic={() => up({ screen: 'paper' })} onBreak={() => up({ screen: 'break' })}
-      onMine={m => { const plan = minePlan(m); setS(s => applyPatch(clearCustom(s), { custom: plan, pid: 'custom', started: true, screen: 'app', tab: 'today', day: Math.min(14, Math.max(1, m.ago)) })); }} /></main>
+    <><main className="story-main" ref={mainRef} tabIndex={-1} aria-label="REBOUND"><Story key={S.begin ? 'b' : 'a'} begin={S.begin} plans={tapPlans} day3={day3} onContact={onContact} onOpen={() => setS(s => ({ ...s, screen: 'pass', ph: '#/passport', passTab: 'today', fromDemo: false, gift: null }))} onLook={() => setS(s => ({ ...s, screen: 'pass', ph: '#/maya-passport', passTab: 'today', fromDemo: true, gift: null }))} onHow={() => up({ screen: 'how' })} onClinic={() => up({ screen: 'paper' })} onBreak={() => up({ screen: 'break' })}
+      onMine={m => { const had = m.had === true, p = loadPass() || blank(); if (had) p.proc = { name: m.proc, on: addDay(pageDay(), -m.ago), until: m.know ? Object.fromEntries(Object.keys(KINDS).filter(k => KINDS[k].active).map(k => [k, m.until])) : {} }; savePass(p); setS(s => ({ ...(had ? applyPatch(clearCustom(s), { custom: minePlan(m), pid: 'custom', started: true, day: Math.min(14, Math.max(1, m.ago)) }) : s), screen: 'pass', ph: '#/passport', passTab: 'today', fromDemo: false, gift: null })); }} /></main>
     {contact && <Contact c={day3} S={S} up={up} summary={day3.summaryText(4)} copy={() => copyText(day3.summaryText(4), 'Summary copied')} onClose={() => setContact(false)} />}
     {testing && <TesterBar onDone={cancelled => { setTesting(false); toast(cancelled ? 'Test cancelled. Nothing was saved.' : 'Saved on this device. Thank you!'); }} />}{msg && <div className="toast" role="status" key={msg}>{msg}</div>}</>);
   return (
