@@ -39,3 +39,4 @@ Tests written by us, not by patients. No dermatologist has reviewed the rules. T
 - Before publishing, press like a finger at 390x664, 1024x768, 1366x650 and 1440x900 (`eval/press-checkin.mjs`). Instant clicks in tests miss covered buttons.
 - The start is a story, not a page to read: a character, one question per screen, and the answer happens in the scene (`src/views/Story.jsx`). One main button at a time. New ideas go inside the story or under "More", never on the first screen. Aleks rejected the text-first version on Dec 28, 2026.
 - On deeper skin, warmth is drawn darker, never red. Scenes: `blender/night.py`, then `blender/night_pack.sh`.
+- A late video never switches the story to still pictures for good (`src/components/Scene.jsx`). It passed locally and failed live: check the live site in a real browser with `video.on`.

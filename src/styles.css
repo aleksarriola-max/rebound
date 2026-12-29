@@ -744,3 +744,5 @@ main.story-main{display:block;padding:0;outline:0}
 @media (min-width:1100px) and (max-height:720px){.story[data-at=mine] .st-foot{margin:0}.story[data-at=mine] .st-body{gap:8px}.story[data-at=mine] .st-opts button{min-height:46px}.story[data-at=mine] h1.st-h2{font-size:27px}}
 .how-back{color:#FFD48A;background:#2A1730;margin:-14px -14px -12px;padding:12px 20px 0;text-align:left;min-height:48px;position:relative;z-index:2}
 nav.tabs button[aria-current=page]{color:#7C2C10}
+.scene .cover{z-index:1}
+@media (min-width:700px) and (max-width:1099px){.story .scene{width:min(100%,74svh);margin:0 auto;border-radius:0 0 32px 32px;max-height:none}.st-logo{color:var(--i)!important;text-shadow:none!important}.story[data-at=mine] .scene,.story[data-at=sheet] .scene,.story[data-at=worse] .scene,.story[data-at=calm] .scene{width:min(100%,62svh);max-height:none}}
